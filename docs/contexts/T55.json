@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T55",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T44",
+    "T49",
+    "T50",
+    "T53",
+    "T27"
+  ],
+  "role": "QA Automation Engineer",
+  "allowedPaths": [
+    "evals/e2e/workflow.go",
+    "evals/e2e/workflow_test.go"
+  ],
+  "entryPacket": "contexts/T55/01-lifecycle.md",
+  "phases": [
+    {
+      "id": "T55.1",
+      "title": "Cykl review",
+      "packet": "contexts/T55/01-lifecycle.md",
+      "packetSha256": "cf2940a8d497a36b5c046f9d4f348b9c87f149ffd05ad3e38288fb9438437661",
+      "packetEstimatedTokens": 1505,
+      "checkpointFrom": null,
+      "stageOutput": "lifecycle E2E evidence",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT55Stage1 w istniejącym *_test.go karty: go test ./evals/e2e -run ^TestT55Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T55.2",
+      "title": "Parzystość i klawiatura",
+      "packet": "contexts/T55/02-surfaces.md",
+      "packetSha256": "e20d462a58d510594f81395efd429d2c175456e11403571ec9ae6895233d6288",
+      "packetEstimatedTokens": 1498,
+      "checkpointFrom": "T55.1",
+      "stageOutput": "surface/keyboard matrix",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT55Stage2 w istniejącym *_test.go karty: go test ./evals/e2e -run ^TestT55Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T55.3",
+      "title": "Spójność dowodów",
+      "packet": "contexts/T55/03-aggregate.md",
+      "packetSha256": "bce8a76a5c6fb4e7369f849abcc0f47df69a7e07e10a4c333badff3a2ade1a66",
+      "packetEstimatedTokens": 1586,
+      "checkpointFrom": "T55.2",
+      "stageOutput": "E2E acceptance manifest",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT55Stage3 w istniejącym *_test.go karty: go test ./evals/e2e -run ^TestT55Stage3$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T44",
+      "consumer": "T55",
+      "mode": "contract",
+      "requiredExports": [
+        "T44:contract"
+      ],
+      "payload": "palette/search/filter/job handlers i registry integration cases",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T49",
+      "consumer": "T55",
+      "mode": "contract",
+      "requiredExports": [
+        "T49:contract"
+      ],
+      "payload": "events envelope/version/resync and subscriber integration cases",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T50",
+      "consumer": "T55",
+      "mode": "contract",
+      "requiredExports": [
+        "T50:contract"
+      ],
+      "payload": "CI validate artifact/exit-code contract i stale report fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T53",
+      "consumer": "T55",
+      "mode": "contract",
+      "requiredExports": [
+        "T53:contract"
+      ],
+      "payload": "Backup/Restore/Migrate API, DB version transition i rollback evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T27",
+      "consumer": "T55",
+      "mode": "evidence",
+      "requiredExports": [
+        "T27:evidence"
+      ],
+      "payload": "model/profile/pricing versions, quality/cost metrics i holdout evidence digest",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    }
+  ],
+  "exports": [
+    "T55:contract",
+    "T55:fixture",
+    "T55:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T55:check:1",
+      "command": "go test ./evals/e2e -run '^TestWorkflow$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T55:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

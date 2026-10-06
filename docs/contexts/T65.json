@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T65",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T64",
+    "T34",
+    "T26",
+    "T35",
+    "T36",
+    "T69",
+    "T33"
+  ],
+  "role": "Go/Integration Engineer",
+  "allowedPaths": [
+    "internal/transport/localapi/types.go",
+    "internal/transport/localapi/server.go",
+    "internal/transport/localapi/client.go",
+    "internal/transport/localapi/server_test.go",
+    "cmd/changegraph/app.go",
+    "cmd/changegraph/serve.go"
+  ],
+  "entryPacket": "contexts/T65/01-wire.md",
+  "phases": [
+    {
+      "id": "T65.1",
+      "title": "Transport i auth",
+      "packet": "contexts/T65/01-wire.md",
+      "packetSha256": "03b086be8aa87253cfb57b50770597f4ffe8f1f480da33b91b0bb9a77e50da86",
+      "packetEstimatedTokens": 1928,
+      "checkpointFrom": null,
+      "stageOutput": "wire/auth contract",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 80,
+            "end": 102
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "3. Worker i lokalny protokół",
+          "estimatedTokens": 997
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT65Stage1 w istniejącym *_test.go karty: go test ./internal/transport/localapi -run ^TestT65Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T65.2",
+      "title": "Komendy i zapytania",
+      "packet": "contexts/T65/02-dispatch.md",
+      "packetSha256": "305501130d65f2e6f4ba5b31aeff21fa6f5c647ffc7b9ea97210e7b6393d5d27",
+      "packetEstimatedTokens": 1939,
+      "checkpointFrom": "T65.1",
+      "stageOutput": "dispatch/API tests",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 80,
+            "end": 102
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "3. Worker i lokalny protokół",
+          "estimatedTokens": 997
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT65Stage2 w istniejącym *_test.go karty: go test ./internal/transport/localapi -run ^TestT65Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T65.3",
+      "title": "Composition root i proces",
+      "packet": "contexts/T65/03-compose.md",
+      "packetSha256": "adeb5ab294bf99fbaef92feb90df4a6175dcd30b4644f8beeb20ba510aa8870b",
+      "packetEstimatedTokens": 2095,
+      "checkpointFrom": "T65.2",
+      "stageOutput": "worker integration evidence",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 80,
+            "end": 102
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "3. Worker i lokalny protokół",
+          "estimatedTokens": 997
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT65Stage3 w istniejącym *_test.go karty: go test ./internal/transport/localapi -run ^TestT65Stage3$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T64",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T64:contract",
+        "T64:fixture"
+      ],
+      "payload": "worker.Run/StartOrConnect/Endpoint/Config and discovery/auth files semantics",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T34",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T34:contract",
+        "T34:fixture"
+      ],
+      "payload": "Recover/ResumeJob, checkpoint+ledger recovery i kill/restart evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T26",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T26:contract",
+        "T26:fixture"
+      ],
+      "payload": "RetryPolicy/execution wrapper, attemptID/repair limits i error classification",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T35",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T35:contract",
+        "T35:fixture"
+      ],
+      "payload": "RecordFeedback, feedback DTO/history i reanalysis fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T36",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T36:contract",
+        "T36:fixture"
+      ],
+      "payload": "presentation.New/GetView/ViewQuery/ReviewView fields i paging fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T69",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T69:contract",
+        "T69:fixture"
+      ],
+      "payload": "Navigate/NavigationState/SourceReader/GetEvidence/EvidenceView",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T33",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T33:contract",
+        "T33:fixture"
+      ],
+      "payload": "UpdateSnapshot/invalidation rules i stale dependency fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T65:contract",
+    "T65:fixture",
+    "T65:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T65:check:1",
+      "command": "go test ./internal/transport/localapi -run '^TestLocalAPI$' -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T65:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T65:check:3",
+      "command": "go test -race ./internal/transport/localapi -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

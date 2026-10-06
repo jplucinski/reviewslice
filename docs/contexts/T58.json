@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T58",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T56",
+    "T57",
+    "T52"
+  ],
+  "role": "Release/Operations Engineer",
+  "allowedPaths": [
+    "docs/qualification/t58.md"
+  ],
+  "entryPacket": "contexts/T58/01-audit.md",
+  "phases": [
+    {
+      "id": "T58.1",
+      "title": "Audyt gate",
+      "packet": "contexts/T58/01-audit.md",
+      "packetSha256": "d42bef4487abed5b9f680f1152c9783dd97401254057435076094acc90dd5c24",
+      "packetEstimatedTokens": 1225,
+      "checkpointFrom": null,
+      "stageOutput": "gate completeness",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Zapisz qualification check dla tego etapu: kryterium, actual result, revision/platform i evidence URI/hash. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T58.2",
+      "title": "Decyzja wydania",
+      "packet": "contexts/T58/02-release.md",
+      "packetSha256": "28d95ed96db7dcb5a2f0513e4aed2762aadae75814f919431f0098a6e0430322",
+      "packetEstimatedTokens": 1290,
+      "checkpointFrom": "T58.1",
+      "stageOutput": "ReleaseReport",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Zapisz qualification check dla tego etapu: kryterium, actual result, revision/platform i evidence URI/hash. Końcowy etap sprawdza wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T56",
+      "consumer": "T58",
+      "mode": "evidence",
+      "requiredExports": [
+        "T56:evidence"
+      ],
+      "payload": "security/performance metrics and release-blocking findings",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T57",
+      "consumer": "T58",
+      "mode": "evidence",
+      "requiredExports": [
+        "T57:evidence"
+      ],
+      "payload": "usability/quality gate counts and acceptance evidence, no personal data",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T52",
+      "consumer": "T58",
+      "mode": "evidence",
+      "requiredExports": [
+        "T52:evidence"
+      ],
+      "payload": "onboarding paths/versions and walkthrough evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    }
+  ],
+  "exports": [
+    "T58:contract",
+    "T58:fixture",
+    "T58:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T58:qualification",
+      "command": null,
+      "expected": "Każda klauzula Wynik ma wykonany dowód na wymaganej platformie/fixture; raport z revision/version i acceptance"
+    }
+  ]
+}

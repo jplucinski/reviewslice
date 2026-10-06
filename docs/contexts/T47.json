@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T47",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T24",
+    "T07",
+    "T45"
+  ],
+  "role": "LLM/Harness Engineer",
+  "allowedPaths": [
+    "internal/agent/verify.go",
+    "internal/agent/verify_test.go",
+    "internal/transport/localapi/types.go",
+    "internal/transport/localapi/server.go",
+    "internal/transport/localapi/client.go"
+  ],
+  "entryPacket": "contexts/T47/01-main.md",
+  "phases": [
+    {
+      "id": "T47.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T47/01-main.md",
+      "packetSha256": "154766c946d088aa55d23172b38bab639959a877fb677bf65b2f0193679a4963",
+      "packetEstimatedTokens": 1516,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "CONTRACTS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 121,
+            "end": 125
+          },
+          "sha256": "6c36c4ec625bf7e32b73b2ec6872844798d0992502a3495d8c5d091860b4a717",
+          "section": "Zakres roundtrip i trust",
+          "estimatedTokens": 216
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T24",
+      "consumer": "T47",
+      "mode": "contract",
+      "requiredExports": [
+        "T24:contract",
+        "T24:fixture"
+      ],
+      "payload": "Merge i validated fragments; runtime routing/prompt/schema version manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T07",
+      "consumer": "T47",
+      "mode": "contract",
+      "requiredExports": [
+        "T07:contract",
+        "T07:fixture"
+      ],
+      "payload": "Validate signature, Diagnostic codes i wrong-ref fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T45",
+      "consumer": "T47",
+      "mode": "contract",
+      "requiredExports": [
+        "T45:contract",
+        "T45:fixture"
+      ],
+      "payload": "agent.Service/ToolCall/Result/AgentPrincipal, paging i text capabilities",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T47:contract",
+    "T47:fixture",
+    "T47:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T47:check:1",
+      "command": "go test ./internal/agent -run '^TestAuthorGraph$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T47:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

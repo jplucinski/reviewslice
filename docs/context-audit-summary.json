@@ -1,0 +1,25 @@
+{
+  "tasks": 70,
+  "phases": 93,
+  "edges": 173,
+  "evidenceEdges": 21,
+  "maxStarter": 2095,
+  "maxSpecPlusHandoffsEstimate": 3792,
+  "detailPaging": [],
+  "planSchemaValidations": 70,
+  "negativeTransferTests": [
+    "missing_required_check",
+    "stale_revision",
+    "wrong_artifact_hash",
+    "duplicate_artifact",
+    "not_run_as_done",
+    "missing_file",
+    "unaccepted_done",
+    "contract_version_mismatch",
+    "planned_promoted_to_done"
+  ],
+  "tokenCountIsEstimate": true,
+  "productTestsRun": false,
+  "inputThresholdRatio": 0.5,
+  "fullRequestThresholdVerified": false
+}

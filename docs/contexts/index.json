@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "profile": "dev16k",
+  "plans": [
+    {
+      "taskId": "T01",
+      "manifest": "contexts/T01.json",
+      "entryPacket": "contexts/T01/01-main.md"
+    },
+    {
+      "taskId": "T02",
+      "manifest": "contexts/T02.json",
+      "entryPacket": "contexts/T02/01-libraries.md"
+    },
+    {
+      "taskId": "T03",
+      "manifest": "contexts/T03.json",
+      "entryPacket": "contexts/T03/01-main.md"
+    },
+    {
+      "taskId": "T04",
+      "manifest": "contexts/T04.json",
+      "entryPacket": "contexts/T04/01-fixtures.md"
+    },
+    {
+      "taskId": "T05",
+      "manifest": "contexts/T05.json",
+      "entryPacket": "contexts/T05/01-main.md"
+    },
+    {
+      "taskId": "T06",
+      "manifest": "contexts/T06.json",
+      "entryPacket": "contexts/T06/01-main.md"
+    },
+    {
+      "taskId": "T07",
+      "manifest": "contexts/T07.json",
+      "entryPacket": "contexts/T07/01-main.md"
+    },
+    {
+      "taskId": "T08",
+      "manifest": "contexts/T08.json",
+      "entryPacket": "contexts/T08/01-main.md"
+    },
+    {
+      "taskId": "T09",
+      "manifest": "contexts/T09.json",
+      "entryPacket": "contexts/T09/01-main.md"
+    },
+    {
+      "taskId": "T10",
+      "manifest": "contexts/T10.json",
+      "entryPacket": "contexts/T10/01-main.md"
+    },
+    {
+      "taskId": "T11",
+      "manifest": "contexts/T11.json",
+      "entryPacket": "contexts/T11/01-main.md"
+    },
+    {
+      "taskId": "T12",
+      "manifest": "contexts/T12.json",
+      "entryPacket": "contexts/T12/01-main.md"
+    },
+    {
+      "taskId": "T13",
+      "manifest": "contexts/T13.json",
+      "entryPacket": "contexts/T13/01-main.md"
+    },
+    {
+      "taskId": "T14",
+      "manifest": "contexts/T14.json",
+      "entryPacket": "contexts/T14/01-index.md"
+    },
+    {
+      "taskId": "T15",
+      "manifest": "contexts/T15.json",
+      "entryPacket": "contexts/T15/01-main.md"
+    },
+    {
+      "taskId": "T16",
+      "manifest": "contexts/T16.json",
+      "entryPacket": "contexts/T16/01-main.md"
+    },
+    {
+      "taskId": "T17",
+      "manifest": "contexts/T17.json",
+      "entryPacket": "contexts/T17/01-main.md"
+    },
+    {
+      "taskId": "T18",
+      "manifest": "contexts/T18.json",
+      "entryPacket": "contexts/T18/01-main.md"
+    },
+    {
+      "taskId": "T19",
+      "manifest": "contexts/T19.json",
+      "entryPacket": "contexts/T19/01-main.md"
+    },
+    {
+      "taskId": "T20",
+      "manifest": "contexts/T20.json",
+      "entryPacket": "contexts/T20/01-main.md"
+    },
+    {
+      "taskId": "T21",
+      "manifest": "contexts/T21.json",
+      "entryPacket": "contexts/T21/01-main.md"
+    },
+    {
+      "taskId": "T22",
+      "manifest": "contexts/T22.json",
+      "entryPacket": "contexts/T22/01-main.md"
+    },
+    {
+      "taskId": "T23",
+      "manifest": "contexts/T23.json",
+      "entryPacket": "contexts/T23/01-main.md"
+    },
+    {
+      "taskId": "T24",
+      "manifest": "contexts/T24.json",
+      "entryPacket": "contexts/T24/01-merge.md"
+    },
+    {
+      "taskId": "T25",
+      "manifest": "contexts/T25.json",
+      "entryPacket": "contexts/T25/01-main.md"
+    },
+    {
+      "taskId": "T26",
+      "manifest": "contexts/T26.json",
+      "entryPacket": "contexts/T26/01-main.md"
+    },
+    {
+      "taskId": "T27",
+      "manifest": "contexts/T27.json",
+      "entryPacket": "contexts/T27/01-main.md"
+    },
+    {
+      "taskId": "T28",
+      "manifest": "contexts/T28.json",
+      "entryPacket": "contexts/T28/01-main.md"
+    },
+    {
+      "taskId": "T29",
+      "manifest": "contexts/T29.json",
+      "entryPacket": "contexts/T29/01-main.md"
+    },
+    {
+      "taskId": "T30",
+      "manifest": "contexts/T30.json",
+      "entryPacket": "contexts/T30/01-main.md"
+    },
+    {
+      "taskId": "T31",
+      "manifest": "contexts/T31.json",
+      "entryPacket": "contexts/T31/01-main.md"
+    },
+    {
+      "taskId": "T32",
+      "manifest": "contexts/T32.json",
+      "entryPacket": "contexts/T32/01-main.md"
+    },
+    {
+      "taskId": "T33",
+      "manifest": "contexts/T33.json",
+      "entryPacket": "contexts/T33/01-main.md"
+    },
+    {
+      "taskId": "T34",
+      "manifest": "contexts/T34.json",
+      "entryPacket": "contexts/T34/01-main.md"
+    },
+    {
+      "taskId": "T35",
+      "manifest": "contexts/T35.json",
+      "entryPacket": "contexts/T35/01-main.md"
+    },
+    {
+      "taskId": "T36",
+      "manifest": "contexts/T36.json",
+      "entryPacket": "contexts/T36/01-main.md"
+    },
+    {
+      "taskId": "T37",
+      "manifest": "contexts/T37.json",
+      "entryPacket": "contexts/T37/01-main.md"
+    },
+    {
+      "taskId": "T38",
+      "manifest": "contexts/T38.json",
+      "entryPacket": "contexts/T38/01-main.md"
+    },
+    {
+      "taskId": "T39",
+      "manifest": "contexts/T39.json",
+      "entryPacket": "contexts/T39/01-main.md"
+    },
+    {
+      "taskId": "T40",
+      "manifest": "contexts/T40.json",
+      "entryPacket": "contexts/T40/01-main.md"
+    },
+    {
+      "taskId": "T41",
+      "manifest": "contexts/T41.json",
+      "entryPacket": "contexts/T41/01-main.md"
+    },
+    {
+      "taskId": "T42",
+      "manifest": "contexts/T42.json",
+      "entryPacket": "contexts/T42/01-forms.md"
+    },
+    {
+      "taskId": "T43",
+      "manifest": "contexts/T43.json",
+      "entryPacket": "contexts/T43/01-main.md"
+    },
+    {
+      "taskId": "T44",
+      "manifest": "contexts/T44.json",
+      "entryPacket": "contexts/T44/01-search.md"
+    },
+    {
+      "taskId": "T45",
+      "manifest": "contexts/T45.json",
+      "entryPacket": "contexts/T45/01-main.md"
+    },
+    {
+      "taskId": "T46",
+      "manifest": "contexts/T46.json",
+      "entryPacket": "contexts/T46/01-main.md"
+    },
+    {
+      "taskId": "T47",
+      "manifest": "contexts/T47.json",
+      "entryPacket": "contexts/T47/01-main.md"
+    },
+    {
+      "taskId": "T48",
+      "manifest": "contexts/T48.json",
+      "entryPacket": "contexts/T48/01-main.md"
+    },
+    {
+      "taskId": "T49",
+      "manifest": "contexts/T49.json",
+      "entryPacket": "contexts/T49/01-events.md"
+    },
+    {
+      "taskId": "T50",
+      "manifest": "contexts/T50.json",
+      "entryPacket": "contexts/T50/01-main.md"
+    },
+    {
+      "taskId": "T51",
+      "manifest": "contexts/T51.json",
+      "entryPacket": "contexts/T51/01-artifacts.md"
+    },
+    {
+      "taskId": "T52",
+      "manifest": "contexts/T52.json",
+      "entryPacket": "contexts/T52/01-main.md"
+    },
+    {
+      "taskId": "T53",
+      "manifest": "contexts/T53.json",
+      "entryPacket": "contexts/T53/01-main.md"
+    },
+    {
+      "taskId": "T54",
+      "manifest": "contexts/T54.json",
+      "entryPacket": "contexts/T54/01-main.md"
+    },
+    {
+      "taskId": "T55",
+      "manifest": "contexts/T55.json",
+      "entryPacket": "contexts/T55/01-lifecycle.md"
+    },
+    {
+      "taskId": "T56",
+      "manifest": "contexts/T56.json",
+      "entryPacket": "contexts/T56/01-security.md"
+    },
+    {
+      "taskId": "T57",
+      "manifest": "contexts/T57.json",
+      "entryPacket": "contexts/T57/01-study.md"
+    },
+    {
+      "taskId": "T58",
+      "manifest": "contexts/T58.json",
+      "entryPacket": "contexts/T58/01-audit.md"
+    },
+    {
+      "taskId": "T59",
+      "manifest": "contexts/T59.json",
+      "entryPacket": "contexts/T59/01-main.md"
+    },
+    {
+      "taskId": "T60",
+      "manifest": "contexts/T60.json",
+      "entryPacket": "contexts/T60/01-main.md"
+    },
+    {
+      "taskId": "T61",
+      "manifest": "contexts/T61.json",
+      "entryPacket": "contexts/T61/01-main.md"
+    },
+    {
+      "taskId": "T62",
+      "manifest": "contexts/T62.json",
+      "entryPacket": "contexts/T62/01-main.md"
+    },
+    {
+      "taskId": "T63",
+      "manifest": "contexts/T63.json",
+      "entryPacket": "contexts/T63/01-sources.md"
+    },
+    {
+      "taskId": "T64",
+      "manifest": "contexts/T64.json",
+      "entryPacket": "contexts/T64/01-lifecycle.md"
+    },
+    {
+      "taskId": "T65",
+      "manifest": "contexts/T65.json",
+      "entryPacket": "contexts/T65/01-wire.md"
+    },
+    {
+      "taskId": "T66",
+      "manifest": "contexts/T66.json",
+      "entryPacket": "contexts/T66/01-main.md"
+    },
+    {
+      "taskId": "T67",
+      "manifest": "contexts/T67.json",
+      "entryPacket": "contexts/T67/01-main.md"
+    },
+    {
+      "taskId": "T68",
+      "manifest": "contexts/T68.json",
+      "entryPacket": "contexts/T68/01-roles.md"
+    },
+    {
+      "taskId": "T69",
+      "manifest": "contexts/T69.json",
+      "entryPacket": "contexts/T69/01-main.md"
+    },
+    {
+      "taskId": "T70",
+      "manifest": "contexts/T70.json",
+      "entryPacket": "contexts/T70/01-global.md"
+    }
+  ]
+}

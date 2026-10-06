@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T21",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T19",
+    "T20"
+  ],
+  "role": "Security Reviewer",
+  "allowedPaths": [
+    "internal/analysis/secrets.go",
+    "internal/analysis/secrets_test.go"
+  ],
+  "entryPacket": "contexts/T21/01-main.md",
+  "phases": [
+    {
+      "id": "T21.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T21/01-main.md",
+      "packetSha256": "3b423438c4bcf5310f02155f4a36b8ca0396e3f5963475835b8dd7570e4221c3",
+      "packetEstimatedTokens": 1655,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 109,
+            "end": 120
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "5. Koszt, retry i restart",
+          "estimatedTokens": 780
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T19",
+      "consumer": "T21",
+      "mode": "contract",
+      "requiredExports": [
+        "T19:contract",
+        "T19:fixture"
+      ],
+      "payload": "BuildContext/Task/Budget/ContextPackage z deterministic facts i omissions",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T20",
+      "consumer": "T21",
+      "mode": "contract",
+      "requiredExports": [
+        "T20:contract",
+        "T20:fixture"
+      ],
+      "payload": "ModelClient/Request/Response/ProviderError, usage semantics i sanitized HTTP fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T21:contract",
+    "T21:fixture",
+    "T21:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T21:check:1",
+      "command": "go test ./internal/analysis -run '^TestOutgoingManifest$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T21:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

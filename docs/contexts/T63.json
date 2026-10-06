@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T63",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T13",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T59"
+  ],
+  "role": "Go Engineer — analiza Java/Spring",
+  "allowedPaths": [
+    "internal/source/pipeline/pipeline.go",
+    "internal/source/pipeline/pipeline_test.go"
+  ],
+  "entryPacket": "contexts/T63/01-sources.md",
+  "phases": [
+    {
+      "id": "T63.1",
+      "title": "Kolekcja i indeks",
+      "packet": "contexts/T63/01-sources.md",
+      "packetSha256": "d26130342295354f3618faf4311f754dcac561b7e5bb37cfd474281ec40032bc",
+      "packetEstimatedTokens": 1677,
+      "checkpointFrom": null,
+      "stageOutput": "catalog/dependency pipeline",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 103,
+            "end": 108
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "4. Fakty źródłowe przed analizą",
+          "estimatedTokens": 313
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT63Stage1 w istniejącym *_test.go karty: go test ./internal/source/pipeline -run ^TestT63Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T63.2",
+      "title": "Detektory i evidence",
+      "packet": "contexts/T63/02-facts.md",
+      "packetSha256": "870796fa4c92531fedb8ac65c581980860d225a7426e2e5e779de0173d31e5ba",
+      "packetEstimatedTokens": 1783,
+      "checkpointFrom": "T63.1",
+      "stageOutput": "FactBatch integration fixture",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 103,
+            "end": 108
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "4. Fakty źródłowe przed analizą",
+          "estimatedTokens": 313
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT63Stage2 w istniejącym *_test.go karty: go test ./internal/source/pipeline -run ^TestT63Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T13",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T13:contract",
+        "T13:fixture"
+      ],
+      "payload": "path guard/classification API, symlink/rename fixture i safety evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T15",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T15:contract",
+        "T15:fixture"
+      ],
+      "payload": "DetectSpring oraz source.FactBatch schema; transaction/DI fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T16",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T16:contract",
+        "T16:fixture"
+      ],
+      "payload": "DetectContracts i route/event Fact kinds; DTO/event fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T17",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T17:contract",
+        "T17:fixture"
+      ],
+      "payload": "DetectData/MigrationSource i constraint/migration fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T18",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T18:contract",
+        "T18:fixture"
+      ],
+      "payload": "ImportEvidence/ExecutionManifest fields, XML-to-outcome fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T59",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T59:contract",
+        "T59:fixture"
+      ],
+      "payload": "Resolve/DependencyIndex, candidate certainty/unknown i resolution fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T63:contract",
+    "T63:fixture",
+    "T63:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T63:check:1",
+      "command": "go test ./internal/source/pipeline -run '^TestCollectFacts$' -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T63:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

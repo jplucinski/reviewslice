@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T22",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T19",
+    "T67",
+    "T07"
+  ],
+  "role": "LLM/Harness Engineer",
+  "allowedPaths": [
+    "internal/analysis/facts.go",
+    "internal/analysis/facts_test.go",
+    "internal/analysis/service.go"
+  ],
+  "entryPacket": "contexts/T22/01-main.md",
+  "phases": [
+    {
+      "id": "T22.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T22/01-main.md",
+      "packetSha256": "59424268c79bc6f6cc317a5f6175eeb39fe30afd08fd1e45b5575c09d048b952",
+      "packetEstimatedTokens": 1542,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T19",
+      "consumer": "T22",
+      "mode": "contract",
+      "requiredExports": [
+        "T19:contract",
+        "T19:fixture"
+      ],
+      "payload": "BuildContext/Task/Budget/ContextPackage z deterministic facts i omissions",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T67",
+      "consumer": "T22",
+      "mode": "contract",
+      "requiredExports": [
+        "T67:contract",
+        "T67:fixture"
+      ],
+      "payload": "NewModelGate/PriceSource/PriceQuote and denied/unknown-cost fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T07",
+      "consumer": "T22",
+      "mode": "contract",
+      "requiredExports": [
+        "T07:contract",
+        "T07:fixture"
+      ],
+      "payload": "Validate signature, Diagnostic codes i wrong-ref fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T22:contract",
+    "T22:fixture",
+    "T22:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T22:check:1",
+      "command": "go test ./internal/analysis -run '^TestExtractFacts$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T22:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T23",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T22",
+    "T11"
+  ],
+  "role": "LLM/Harness Engineer",
+  "allowedPaths": [
+    "internal/analysis/interpret.go",
+    "internal/analysis/interpret_test.go"
+  ],
+  "entryPacket": "contexts/T23/01-main.md",
+  "phases": [
+    {
+      "id": "T23.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T23/01-main.md",
+      "packetSha256": "d12137bc02c96c4cbb52ce3b289dcc4e844038375dd4cff0d079a6a1caf4a4d9",
+      "packetEstimatedTokens": 1467,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T22",
+      "consumer": "T23",
+      "mode": "contract",
+      "requiredExports": [
+        "T22:contract",
+        "T22:fixture"
+      ],
+      "payload": "analysis.Service constructor/ExtractFacts, source.FactBatch i deterministic merge fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T11",
+      "consumer": "T23",
+      "mode": "contract",
+      "requiredExports": [
+        "T11:contract",
+        "T11:fixture"
+      ],
+      "payload": "ReviewDefinition/ReviewPolicy fields, requirement rules i policy fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T23:contract",
+    "T23:fixture",
+    "T23:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T23:check:1",
+      "command": "go test ./internal/analysis -run '^TestInterpret$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T23:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

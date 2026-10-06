@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T56",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T54",
+    "T55"
+  ],
+  "role": "Security Reviewer",
+  "allowedPaths": [
+    "evals/qualification/performance.go",
+    "evals/qualification/performance_test.go"
+  ],
+  "entryPacket": "contexts/T56/01-security.md",
+  "phases": [
+    {
+      "id": "T56.1",
+      "title": "Security",
+      "packet": "contexts/T56/01-security.md",
+      "packetSha256": "0c88095216030fade9f26104c19a33474744d4a5ae0ee5bd3f4d48562bcddc98",
+      "packetEstimatedTokens": 1508,
+      "checkpointFrom": null,
+      "stageOutput": "security report",
+      "mandatoryDetails": [
+        {
+          "path": "QA-PLAN.md",
+          "selector": {
+            "kind": "lines",
+            "start": 184,
+            "end": 190
+          },
+          "sha256": "0e4e96b098790b4b2fb5db662b16b414e19ae674449f44fae2a9b119b7aeeddf",
+          "section": "6. Performance i koszt",
+          "estimatedTokens": 348
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT56Stage1 w istniejącym *_test.go karty: go test ./evals/qualification -run ^TestT56Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T56.2",
+      "title": "Performance",
+      "packet": "contexts/T56/02-performance.md",
+      "packetSha256": "6ee161b56e7d5218e75a58ce8791bceb2e573ca6bede8532fa84292bc8944380",
+      "packetEstimatedTokens": 1604,
+      "checkpointFrom": "T56.1",
+      "stageOutput": "performance report",
+      "mandatoryDetails": [
+        {
+          "path": "QA-PLAN.md",
+          "selector": {
+            "kind": "lines",
+            "start": 184,
+            "end": 190
+          },
+          "sha256": "0e4e96b098790b4b2fb5db662b16b414e19ae674449f44fae2a9b119b7aeeddf",
+          "section": "6. Performance i koszt",
+          "estimatedTokens": 348
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT56Stage2 w istniejącym *_test.go karty: go test ./evals/qualification -run ^TestT56Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T54",
+      "consumer": "T56",
+      "mode": "contract",
+      "requiredExports": [
+        "T54:contract"
+      ],
+      "payload": "doctor/DiagnosticReport/redaction/runbook contract",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T55",
+      "consumer": "T56",
+      "mode": "evidence",
+      "requiredExports": [
+        "T55:evidence"
+      ],
+      "payload": "E2E build/fixture hashes, scenario results and failures index",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    }
+  ],
+  "exports": [
+    "T56:contract",
+    "T56:fixture",
+    "T56:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T56:check:1",
+      "command": "go test ./evals/qualification -run '^TestPerformance$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T56:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

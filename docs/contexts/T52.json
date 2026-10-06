@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T52",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T51",
+    "T48",
+    "T50",
+    "T60"
+  ],
+  "role": "Release/Operations Engineer",
+  "allowedPaths": [
+    "docs/onboarding.md"
+  ],
+  "entryPacket": "contexts/T52/01-main.md",
+  "phases": [
+    {
+      "id": "T52.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T52/01-main.md",
+      "packetSha256": "3b5d997d1c4546a2b8390eac0c486b1e5afb8aed76460cbd124ed283023aed02",
+      "packetEstimatedTokens": 1303,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T51",
+      "consumer": "T52",
+      "mode": "evidence",
+      "requiredExports": [
+        "T51:evidence"
+      ],
+      "payload": "per-platform binary URIs+SHA256, version/toolchain/SBOM/licences",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T48",
+      "consumer": "T52",
+      "mode": "contract",
+      "requiredExports": [
+        "T48:contract"
+      ],
+      "payload": "host config/skill manifest i real-host capability evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T50",
+      "consumer": "T52",
+      "mode": "contract",
+      "requiredExports": [
+        "T50:contract"
+      ],
+      "payload": "CI validate artifact/exit-code contract i stale report fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T60",
+      "consumer": "T52",
+      "mode": "evidence",
+      "requiredExports": [
+        "T60:evidence"
+      ],
+      "payload": "Formula/Scoop/Winget manifest versions/checksums i install evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    }
+  ],
+  "exports": [
+    "T52:contract",
+    "T52:fixture",
+    "T52:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T52:qualification",
+      "command": null,
+      "expected": "Każda klauzula Wynik ma wykonany dowód na wymaganej platformie/fixture; raport z revision/version i acceptance"
+    }
+  ]
+}

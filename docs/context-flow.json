@@ -1,0 +1,3938 @@
+{
+  "schemaVersion": 1,
+  "tasks": 70,
+  "edges": [
+    {
+      "producer": "T01",
+      "consumer": "T02",
+      "mode": "contract",
+      "requiredExports": [
+        "T01:contract"
+      ],
+      "payload": "go.mod/go.sum/toolchain, layout i polecenia build/check",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T01",
+      "consumer": "T03",
+      "mode": "contract",
+      "requiredExports": [
+        "T01:contract",
+        "T01:fixture"
+      ],
+      "payload": "go.mod/go.sum/toolchain, layout i polecenia build/check",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T01",
+      "consumer": "T04",
+      "mode": "contract",
+      "requiredExports": [
+        "T01:contract"
+      ],
+      "payload": "go.mod/go.sum/toolchain, layout i polecenia build/check",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T01",
+      "consumer": "T05",
+      "mode": "contract",
+      "requiredExports": [
+        "T01:contract",
+        "T01:fixture"
+      ],
+      "payload": "go.mod/go.sum/toolchain, layout i polecenia build/check",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T05",
+      "consumer": "T06",
+      "mode": "contract",
+      "requiredExports": [
+        "T05:contract",
+        "T05:fixture"
+      ],
+      "payload": "ID/SnapshotRef/SourceRef/Provenance/ErrorCode, JSON fields/schema version",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T06",
+      "consumer": "T07",
+      "mode": "contract",
+      "requiredExports": [
+        "T06:contract",
+        "T06:fixture"
+      ],
+      "payload": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T12",
+      "consumer": "T07",
+      "mode": "contract",
+      "requiredExports": [
+        "T12:contract",
+        "T12:fixture"
+      ],
+      "payload": "Collect/Reader signatures, RevisionRange/options, immutable snapshot manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T61",
+      "consumer": "T07",
+      "mode": "contract",
+      "requiredExports": [
+        "T61:contract",
+        "T61:fixture"
+      ],
+      "payload": "source.ChangeSet/Catalog/FactBatch/DependencyIndex fields and Lookup",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T11",
+      "consumer": "T07",
+      "mode": "contract",
+      "requiredExports": [
+        "T11:contract",
+        "T11:fixture"
+      ],
+      "payload": "ReviewDefinition/ReviewPolicy fields, requirement rules i policy fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T06",
+      "consumer": "T08",
+      "mode": "contract",
+      "requiredExports": [
+        "T06:contract"
+      ],
+      "payload": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T08",
+      "consumer": "T09",
+      "mode": "contract",
+      "requiredExports": [
+        "T08:contract",
+        "T08:fixture"
+      ],
+      "payload": "grammar version, productions i pojedynczy canonical example",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T11",
+      "consumer": "T09",
+      "mode": "contract",
+      "requiredExports": [
+        "T11:contract",
+        "T11:fixture"
+      ],
+      "payload": "ReviewDefinition/ReviewPolicy fields, requirement rules i policy fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T09",
+      "consumer": "T10",
+      "mode": "contract",
+      "requiredExports": [
+        "T09:contract",
+        "T09:fixture"
+      ],
+      "payload": "Document/AST/Parse/Compile signatures, diagnostics i parse fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T06",
+      "consumer": "T10",
+      "mode": "contract",
+      "requiredExports": [
+        "T06:contract",
+        "T06:fixture"
+      ],
+      "payload": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T06",
+      "consumer": "T11",
+      "mode": "contract",
+      "requiredExports": [
+        "T06:contract",
+        "T06:fixture"
+      ],
+      "payload": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T08",
+      "consumer": "T11",
+      "mode": "contract",
+      "requiredExports": [
+        "T08:contract",
+        "T08:fixture"
+      ],
+      "payload": "grammar version, productions i pojedynczy canonical example",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T61",
+      "consumer": "T12",
+      "mode": "contract",
+      "requiredExports": [
+        "T61:contract",
+        "T61:fixture"
+      ],
+      "payload": "source.ChangeSet/Catalog/FactBatch/DependencyIndex fields and Lookup",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T12",
+      "consumer": "T13",
+      "mode": "contract",
+      "requiredExports": [
+        "T12:contract",
+        "T12:fixture"
+      ],
+      "payload": "Collect/Reader signatures, RevisionRange/options, immutable snapshot manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T12",
+      "consumer": "T14",
+      "mode": "contract",
+      "requiredExports": [
+        "T12:contract",
+        "T12:fixture"
+      ],
+      "payload": "Collect/Reader signatures, RevisionRange/options, immutable snapshot manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T13",
+      "consumer": "T14",
+      "mode": "contract",
+      "requiredExports": [
+        "T13:contract",
+        "T13:fixture"
+      ],
+      "payload": "path guard/classification API, symlink/rename fixture i safety evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T02",
+      "consumer": "T14",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T61",
+      "consumer": "T14",
+      "mode": "contract",
+      "requiredExports": [
+        "T61:contract",
+        "T61:fixture"
+      ],
+      "payload": "source.ChangeSet/Catalog/FactBatch/DependencyIndex fields and Lookup",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T14",
+      "consumer": "T15",
+      "mode": "contract",
+      "requiredExports": [
+        "T14:contract",
+        "T14:fixture"
+      ],
+      "payload": "Index/Catalog bindings, symbol identity i Java support matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T59",
+      "consumer": "T15",
+      "mode": "contract",
+      "requiredExports": [
+        "T59:contract",
+        "T59:fixture"
+      ],
+      "payload": "Resolve/DependencyIndex, candidate certainty/unknown i resolution fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T14",
+      "consumer": "T16",
+      "mode": "contract",
+      "requiredExports": [
+        "T14:contract",
+        "T14:fixture"
+      ],
+      "payload": "Index/Catalog bindings, symbol identity i Java support matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T59",
+      "consumer": "T16",
+      "mode": "contract",
+      "requiredExports": [
+        "T59:contract",
+        "T59:fixture"
+      ],
+      "payload": "Resolve/DependencyIndex, candidate certainty/unknown i resolution fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T14",
+      "consumer": "T17",
+      "mode": "contract",
+      "requiredExports": [
+        "T14:contract",
+        "T14:fixture"
+      ],
+      "payload": "Index/Catalog bindings, symbol identity i Java support matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T13",
+      "consumer": "T17",
+      "mode": "contract",
+      "requiredExports": [
+        "T13:contract",
+        "T13:fixture"
+      ],
+      "payload": "path guard/classification API, symlink/rename fixture i safety evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T59",
+      "consumer": "T17",
+      "mode": "contract",
+      "requiredExports": [
+        "T59:contract",
+        "T59:fixture"
+      ],
+      "payload": "Resolve/DependencyIndex, candidate certainty/unknown i resolution fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T14",
+      "consumer": "T18",
+      "mode": "contract",
+      "requiredExports": [
+        "T14:contract",
+        "T14:fixture"
+      ],
+      "payload": "Index/Catalog bindings, symbol identity i Java support matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T12",
+      "consumer": "T18",
+      "mode": "contract",
+      "requiredExports": [
+        "T12:contract",
+        "T12:fixture"
+      ],
+      "payload": "Collect/Reader signatures, RevisionRange/options, immutable snapshot manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T63",
+      "consumer": "T19",
+      "mode": "contract",
+      "requiredExports": [
+        "T63:contract",
+        "T63:fixture"
+      ],
+      "payload": "pipeline.CollectFacts/Result and detector integration fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T05",
+      "consumer": "T19",
+      "mode": "contract",
+      "requiredExports": [
+        "T05:contract",
+        "T05:fixture"
+      ],
+      "payload": "ID/SnapshotRef/SourceRef/Provenance/ErrorCode, JSON fields/schema version",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T05",
+      "consumer": "T20",
+      "mode": "contract",
+      "requiredExports": [
+        "T05:contract",
+        "T05:fixture"
+      ],
+      "payload": "ID/SnapshotRef/SourceRef/Provenance/ErrorCode, JSON fields/schema version",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T02",
+      "consumer": "T20",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T19",
+      "consumer": "T21",
+      "mode": "contract",
+      "requiredExports": [
+        "T19:contract",
+        "T19:fixture"
+      ],
+      "payload": "BuildContext/Task/Budget/ContextPackage z deterministic facts i omissions",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T20",
+      "consumer": "T21",
+      "mode": "contract",
+      "requiredExports": [
+        "T20:contract",
+        "T20:fixture"
+      ],
+      "payload": "ModelClient/Request/Response/ProviderError, usage semantics i sanitized HTTP fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T19",
+      "consumer": "T22",
+      "mode": "contract",
+      "requiredExports": [
+        "T19:contract",
+        "T19:fixture"
+      ],
+      "payload": "BuildContext/Task/Budget/ContextPackage z deterministic facts i omissions",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T67",
+      "consumer": "T22",
+      "mode": "contract",
+      "requiredExports": [
+        "T67:contract",
+        "T67:fixture"
+      ],
+      "payload": "NewModelGate/PriceSource/PriceQuote and denied/unknown-cost fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T07",
+      "consumer": "T22",
+      "mode": "contract",
+      "requiredExports": [
+        "T07:contract",
+        "T07:fixture"
+      ],
+      "payload": "Validate signature, Diagnostic codes i wrong-ref fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T22",
+      "consumer": "T23",
+      "mode": "contract",
+      "requiredExports": [
+        "T22:contract",
+        "T22:fixture"
+      ],
+      "payload": "analysis.Service constructor/ExtractFacts, source.FactBatch i deterministic merge fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T11",
+      "consumer": "T23",
+      "mode": "contract",
+      "requiredExports": [
+        "T11:contract",
+        "T11:fixture"
+      ],
+      "payload": "ReviewDefinition/ReviewPolicy fields, requirement rules i policy fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T23",
+      "consumer": "T24",
+      "mode": "contract",
+      "requiredExports": [
+        "T23:contract",
+        "T23:fixture"
+      ],
+      "payload": "Interpret/Fragment/ValidatedFragment i graph semantic fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T68",
+      "consumer": "T24",
+      "mode": "contract",
+      "requiredExports": [
+        "T68:contract",
+        "T68:fixture"
+      ],
+      "payload": "AGENTS/role/skill bundle IDs+versions and host permissions matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T24",
+      "consumer": "T25",
+      "mode": "contract",
+      "requiredExports": [
+        "T24:contract",
+        "T24:fixture"
+      ],
+      "payload": "Merge i validated fragments; runtime routing/prompt/schema version manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T28",
+      "consumer": "T25",
+      "mode": "contract",
+      "requiredExports": [
+        "T28:contract",
+        "T28:fixture"
+      ],
+      "payload": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T66",
+      "consumer": "T25",
+      "mode": "contract",
+      "requiredExports": [
+        "T66:contract",
+        "T66:fixture"
+      ],
+      "payload": "BudgetLedger/Reservation/Settlement/BudgetState, micro-USD and durable schema",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T67",
+      "consumer": "T25",
+      "mode": "contract",
+      "requiredExports": [
+        "T67:contract",
+        "T67:fixture"
+      ],
+      "payload": "NewModelGate/PriceSource/PriceQuote and denied/unknown-cost fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T25",
+      "consumer": "T26",
+      "mode": "contract",
+      "requiredExports": [
+        "T25:contract",
+        "T25:fixture"
+      ],
+      "payload": "Scheduler/AnalysisRunner/job commands, job states i checkpoint shape",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T20",
+      "consumer": "T26",
+      "mode": "contract",
+      "requiredExports": [
+        "T20:contract",
+        "T20:fixture"
+      ],
+      "payload": "ModelClient/Request/Response/ProviderError, usage semantics i sanitized HTTP fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T04",
+      "consumer": "T27",
+      "mode": "evidence",
+      "requiredExports": [
+        "T04:evidence"
+      ],
+      "payload": "dataset manifest, split/hash i fixture IDs; held-out labels poza promptem implementera",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T23",
+      "consumer": "T27",
+      "mode": "contract",
+      "requiredExports": [
+        "T23:contract"
+      ],
+      "payload": "Interpret/Fragment/ValidatedFragment i graph semantic fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T26",
+      "consumer": "T27",
+      "mode": "contract",
+      "requiredExports": [
+        "T26:contract"
+      ],
+      "payload": "RetryPolicy/execution wrapper, attemptID/repair limits i error classification",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T62",
+      "consumer": "T28",
+      "mode": "contract",
+      "requiredExports": [
+        "T62:contract",
+        "T62:fixture"
+      ],
+      "payload": "engine.SessionAggregate/Mutation/SessionStore/CheckpointStore + atomic Commit contract",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T02",
+      "consumer": "T28",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T28",
+      "consumer": "T29",
+      "mode": "contract",
+      "requiredExports": [
+        "T28:contract",
+        "T28:fixture"
+      ],
+      "payload": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T62",
+      "consumer": "T29",
+      "mode": "contract",
+      "requiredExports": [
+        "T62:contract",
+        "T62:fixture"
+      ],
+      "payload": "engine.SessionAggregate/Mutation/SessionStore/CheckpointStore + atomic Commit contract",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T12",
+      "consumer": "T29",
+      "mode": "contract",
+      "requiredExports": [
+        "T12:contract",
+        "T12:fixture"
+      ],
+      "payload": "Collect/Reader signatures, RevisionRange/options, immutable snapshot manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T29",
+      "consumer": "T30",
+      "mode": "contract",
+      "requiredExports": [
+        "T29:contract",
+        "T29:fixture"
+      ],
+      "payload": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T11",
+      "consumer": "T30",
+      "mode": "contract",
+      "requiredExports": [
+        "T11:contract",
+        "T11:fixture"
+      ],
+      "payload": "ReviewDefinition/ReviewPolicy fields, requirement rules i policy fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T29",
+      "consumer": "T31",
+      "mode": "contract",
+      "requiredExports": [
+        "T29:contract",
+        "T29:fixture"
+      ],
+      "payload": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T30",
+      "consumer": "T31",
+      "mode": "contract",
+      "requiredExports": [
+        "T30:contract",
+        "T30:fixture"
+      ],
+      "payload": "CalculateCoverage/GetCoverage, numerator/denominator/waiver fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T29",
+      "consumer": "T32",
+      "mode": "contract",
+      "requiredExports": [
+        "T29:contract",
+        "T29:fixture"
+      ],
+      "payload": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T30",
+      "consumer": "T32",
+      "mode": "contract",
+      "requiredExports": [
+        "T30:contract",
+        "T30:fixture"
+      ],
+      "payload": "CalculateCoverage/GetCoverage, numerator/denominator/waiver fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T31",
+      "consumer": "T33",
+      "mode": "contract",
+      "requiredExports": [
+        "T31:contract",
+        "T31:fixture"
+      ],
+      "payload": "RecordDecision/ProposeDecision, Actor channel guards i decision fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T24",
+      "consumer": "T33",
+      "mode": "contract",
+      "requiredExports": [
+        "T24:contract",
+        "T24:fixture"
+      ],
+      "payload": "Merge i validated fragments; runtime routing/prompt/schema version manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T14",
+      "consumer": "T33",
+      "mode": "contract",
+      "requiredExports": [
+        "T14:contract",
+        "T14:fixture"
+      ],
+      "payload": "Index/Catalog bindings, symbol identity i Java support matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T59",
+      "consumer": "T33",
+      "mode": "contract",
+      "requiredExports": [
+        "T59:contract",
+        "T59:fixture"
+      ],
+      "payload": "Resolve/DependencyIndex, candidate certainty/unknown i resolution fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T25",
+      "consumer": "T34",
+      "mode": "contract",
+      "requiredExports": [
+        "T25:contract",
+        "T25:fixture"
+      ],
+      "payload": "Scheduler/AnalysisRunner/job commands, job states i checkpoint shape",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T28",
+      "consumer": "T34",
+      "mode": "contract",
+      "requiredExports": [
+        "T28:contract",
+        "T28:fixture"
+      ],
+      "payload": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T29",
+      "consumer": "T34",
+      "mode": "contract",
+      "requiredExports": [
+        "T29:contract",
+        "T29:fixture"
+      ],
+      "payload": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T64",
+      "consumer": "T34",
+      "mode": "contract",
+      "requiredExports": [
+        "T64:contract",
+        "T64:fixture"
+      ],
+      "payload": "worker.Run/StartOrConnect/Endpoint/Config and discovery/auth files semantics",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T31",
+      "consumer": "T35",
+      "mode": "contract",
+      "requiredExports": [
+        "T31:contract",
+        "T31:fixture"
+      ],
+      "payload": "RecordDecision/ProposeDecision, Actor channel guards i decision fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T24",
+      "consumer": "T35",
+      "mode": "contract",
+      "requiredExports": [
+        "T24:contract",
+        "T24:fixture"
+      ],
+      "payload": "Merge i validated fragments; runtime routing/prompt/schema version manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T30",
+      "consumer": "T36",
+      "mode": "contract",
+      "requiredExports": [
+        "T30:contract",
+        "T30:fixture"
+      ],
+      "payload": "CalculateCoverage/GetCoverage, numerator/denominator/waiver fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T31",
+      "consumer": "T36",
+      "mode": "contract",
+      "requiredExports": [
+        "T31:contract",
+        "T31:fixture"
+      ],
+      "payload": "RecordDecision/ProposeDecision, Actor channel guards i decision fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T32",
+      "consumer": "T36",
+      "mode": "contract",
+      "requiredExports": [
+        "T32:contract",
+        "T32:fixture"
+      ],
+      "payload": "RecordVisit/depth events i visitedDistinct fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T36",
+      "consumer": "T37",
+      "mode": "contract",
+      "requiredExports": [
+        "T36:contract",
+        "T36:fixture"
+      ],
+      "payload": "presentation.New/GetView/ViewQuery/ReviewView fields i paging fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T10",
+      "consumer": "T37",
+      "mode": "contract",
+      "requiredExports": [
+        "T10:contract",
+        "T10:fixture"
+      ],
+      "payload": "Format/import/export version, roundtrip fixture i trust rules",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T65",
+      "consumer": "T38",
+      "mode": "contract",
+      "requiredExports": [
+        "T65:contract",
+        "T65:fixture"
+      ],
+      "payload": "localapi.NewHandler/NewClient/Call, wire DTO/operation enum and app constructors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T37",
+      "consumer": "T38",
+      "mode": "contract",
+      "requiredExports": [
+        "T37:contract",
+        "T37:fixture"
+      ],
+      "payload": "RenderReport/options, canonical export fixture/schema/hash",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T35",
+      "consumer": "T38",
+      "mode": "contract",
+      "requiredExports": [
+        "T35:contract",
+        "T35:fixture"
+      ],
+      "payload": "RecordFeedback, feedback DTO/history i reanalysis fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T36",
+      "consumer": "T39",
+      "mode": "contract",
+      "requiredExports": [
+        "T36:contract",
+        "T36:fixture"
+      ],
+      "payload": "presentation.New/GetView/ViewQuery/ReviewView fields i paging fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T65",
+      "consumer": "T39",
+      "mode": "contract",
+      "requiredExports": [
+        "T65:contract",
+        "T65:fixture"
+      ],
+      "payload": "localapi.NewHandler/NewClient/Call, wire DTO/operation enum and app constructors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T02",
+      "consumer": "T39",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T39",
+      "consumer": "T40",
+      "mode": "contract",
+      "requiredExports": [
+        "T39:contract",
+        "T39:fixture"
+      ],
+      "payload": "tui.Model/Update/Cmd/View/client port i focus/state contracts",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T32",
+      "consumer": "T40",
+      "mode": "contract",
+      "requiredExports": [
+        "T32:contract",
+        "T32:fixture"
+      ],
+      "payload": "RecordVisit/depth events i visitedDistinct fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T69",
+      "consumer": "T40",
+      "mode": "contract",
+      "requiredExports": [
+        "T69:contract",
+        "T69:fixture"
+      ],
+      "payload": "Navigate/NavigationState/SourceReader/GetEvidence/EvidenceView",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T70",
+      "consumer": "T40",
+      "mode": "contract",
+      "requiredExports": [
+        "T70:contract",
+        "T70:fixture"
+      ],
+      "payload": "ActionID/InputScope/BindingSpec/ResolveAction/registry/help and input consumption rules",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T39",
+      "consumer": "T41",
+      "mode": "contract",
+      "requiredExports": [
+        "T39:contract",
+        "T39:fixture"
+      ],
+      "payload": "tui.Model/Update/Cmd/View/client port i focus/state contracts",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T69",
+      "consumer": "T41",
+      "mode": "contract",
+      "requiredExports": [
+        "T69:contract",
+        "T69:fixture"
+      ],
+      "payload": "Navigate/NavigationState/SourceReader/GetEvidence/EvidenceView",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T70",
+      "consumer": "T41",
+      "mode": "contract",
+      "requiredExports": [
+        "T70:contract",
+        "T70:fixture"
+      ],
+      "payload": "ActionID/InputScope/BindingSpec/ResolveAction/registry/help and input consumption rules",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T40",
+      "consumer": "T42",
+      "mode": "contract",
+      "requiredExports": [
+        "T40:contract",
+        "T40:fixture"
+      ],
+      "payload": "navigation ActionID mapping i focus/history behavior cases",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T31",
+      "consumer": "T42",
+      "mode": "contract",
+      "requiredExports": [
+        "T31:contract",
+        "T31:fixture"
+      ],
+      "payload": "RecordDecision/ProposeDecision, Actor channel guards i decision fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T35",
+      "consumer": "T42",
+      "mode": "contract",
+      "requiredExports": [
+        "T35:contract",
+        "T35:fixture"
+      ],
+      "payload": "RecordFeedback, feedback DTO/history i reanalysis fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T39",
+      "consumer": "T43",
+      "mode": "contract",
+      "requiredExports": [
+        "T39:contract",
+        "T39:fixture"
+      ],
+      "payload": "tui.Model/Update/Cmd/View/client port i focus/state contracts",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T40",
+      "consumer": "T43",
+      "mode": "contract",
+      "requiredExports": [
+        "T40:contract",
+        "T40:fixture"
+      ],
+      "payload": "navigation ActionID mapping i focus/history behavior cases",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T41",
+      "consumer": "T43",
+      "mode": "contract",
+      "requiredExports": [
+        "T41:contract",
+        "T41:fixture"
+      ],
+      "payload": "EvidenceView renderer/viewport state i source display cases",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T42",
+      "consumer": "T44",
+      "mode": "contract",
+      "requiredExports": [
+        "T42:contract",
+        "T42:fixture"
+      ],
+      "payload": "forms/confirm/quit handlers, draft/commandID semantics i conflict fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T25",
+      "consumer": "T44",
+      "mode": "contract",
+      "requiredExports": [
+        "T25:contract",
+        "T25:fixture"
+      ],
+      "payload": "Scheduler/AnalysisRunner/job commands, job states i checkpoint shape",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T36",
+      "consumer": "T45",
+      "mode": "contract",
+      "requiredExports": [
+        "T36:contract",
+        "T36:fixture"
+      ],
+      "payload": "presentation.New/GetView/ViewQuery/ReviewView fields i paging fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T38",
+      "consumer": "T45",
+      "mode": "contract",
+      "requiredExports": [
+        "T38:contract",
+        "T38:fixture"
+      ],
+      "payload": "CLI command/exit-code contract, client deps i helper launch recipe",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T65",
+      "consumer": "T45",
+      "mode": "contract",
+      "requiredExports": [
+        "T65:contract",
+        "T65:fixture"
+      ],
+      "payload": "localapi.NewHandler/NewClient/Call, wire DTO/operation enum and app constructors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T45",
+      "consumer": "T46",
+      "mode": "contract",
+      "requiredExports": [
+        "T45:contract",
+        "T45:fixture"
+      ],
+      "payload": "agent.Service/ToolCall/Result/AgentPrincipal, paging i text capabilities",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T21",
+      "consumer": "T46",
+      "mode": "contract",
+      "requiredExports": [
+        "T21:contract",
+        "T21:fixture"
+      ],
+      "payload": "PrepareOutgoing/PrepareOutgoingRequest i OutgoingPolicy, redaction fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T24",
+      "consumer": "T47",
+      "mode": "contract",
+      "requiredExports": [
+        "T24:contract",
+        "T24:fixture"
+      ],
+      "payload": "Merge i validated fragments; runtime routing/prompt/schema version manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T07",
+      "consumer": "T47",
+      "mode": "contract",
+      "requiredExports": [
+        "T07:contract",
+        "T07:fixture"
+      ],
+      "payload": "Validate signature, Diagnostic codes i wrong-ref fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T45",
+      "consumer": "T47",
+      "mode": "contract",
+      "requiredExports": [
+        "T45:contract",
+        "T45:fixture"
+      ],
+      "payload": "agent.Service/ToolCall/Result/AgentPrincipal, paging i text capabilities",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T46",
+      "consumer": "T48",
+      "mode": "contract",
+      "requiredExports": [
+        "T46:contract"
+      ],
+      "payload": "MCP stdio launch/capabilities/schema i agent credential integration",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T47",
+      "consumer": "T48",
+      "mode": "contract",
+      "requiredExports": [
+        "T47:contract"
+      ],
+      "payload": "VerifyAuthorGraph/import contract i forged provenance fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T68",
+      "consumer": "T48",
+      "mode": "contract",
+      "requiredExports": [
+        "T68:contract"
+      ],
+      "payload": "AGENTS/role/skill bundle IDs+versions and host permissions matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T46",
+      "consumer": "T49",
+      "mode": "contract",
+      "requiredExports": [
+        "T46:contract",
+        "T46:fixture"
+      ],
+      "payload": "MCP stdio launch/capabilities/schema i agent credential integration",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T42",
+      "consumer": "T49",
+      "mode": "contract",
+      "requiredExports": [
+        "T42:contract",
+        "T42:fixture"
+      ],
+      "payload": "forms/confirm/quit handlers, draft/commandID semantics i conflict fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T34",
+      "consumer": "T49",
+      "mode": "contract",
+      "requiredExports": [
+        "T34:contract",
+        "T34:fixture"
+      ],
+      "payload": "Recover/ResumeJob, checkpoint+ledger recovery i kill/restart evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T65",
+      "consumer": "T49",
+      "mode": "contract",
+      "requiredExports": [
+        "T65:contract",
+        "T65:fixture"
+      ],
+      "payload": "localapi.NewHandler/NewClient/Call, wire DTO/operation enum and app constructors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T37",
+      "consumer": "T50",
+      "mode": "contract",
+      "requiredExports": [
+        "T37:contract",
+        "T37:fixture"
+      ],
+      "payload": "RenderReport/options, canonical export fixture/schema/hash",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T38",
+      "consumer": "T50",
+      "mode": "contract",
+      "requiredExports": [
+        "T38:contract",
+        "T38:fixture"
+      ],
+      "payload": "CLI command/exit-code contract, client deps i helper launch recipe",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T33",
+      "consumer": "T50",
+      "mode": "contract",
+      "requiredExports": [
+        "T33:contract",
+        "T33:fixture"
+      ],
+      "payload": "UpdateSnapshot/invalidation rules i stale dependency fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T38",
+      "consumer": "T51",
+      "mode": "contract",
+      "requiredExports": [
+        "T38:contract"
+      ],
+      "payload": "CLI command/exit-code contract, client deps i helper launch recipe",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T43",
+      "consumer": "T51",
+      "mode": "evidence",
+      "requiredExports": [
+        "T43:evidence"
+      ],
+      "payload": "terminal capability matrix, fallback behavior i restoration evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T46",
+      "consumer": "T51",
+      "mode": "evidence",
+      "requiredExports": [
+        "T46:evidence"
+      ],
+      "payload": "MCP stdio launch/capabilities/schema i agent credential integration",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T02",
+      "consumer": "T51",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T51",
+      "consumer": "T52",
+      "mode": "evidence",
+      "requiredExports": [
+        "T51:evidence"
+      ],
+      "payload": "per-platform binary URIs+SHA256, version/toolchain/SBOM/licences",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T48",
+      "consumer": "T52",
+      "mode": "contract",
+      "requiredExports": [
+        "T48:contract"
+      ],
+      "payload": "host config/skill manifest i real-host capability evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T50",
+      "consumer": "T52",
+      "mode": "contract",
+      "requiredExports": [
+        "T50:contract"
+      ],
+      "payload": "CI validate artifact/exit-code contract i stale report fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T60",
+      "consumer": "T52",
+      "mode": "evidence",
+      "requiredExports": [
+        "T60:evidence"
+      ],
+      "payload": "Formula/Scoop/Winget manifest versions/checksums i install evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T28",
+      "consumer": "T53",
+      "mode": "contract",
+      "requiredExports": [
+        "T28:contract",
+        "T28:fixture"
+      ],
+      "payload": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T51",
+      "consumer": "T53",
+      "mode": "evidence",
+      "requiredExports": [
+        "T51:evidence"
+      ],
+      "payload": "per-platform binary URIs+SHA256, version/toolchain/SBOM/licences",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T65",
+      "consumer": "T53",
+      "mode": "contract",
+      "requiredExports": [
+        "T65:contract",
+        "T65:fixture"
+      ],
+      "payload": "localapi.NewHandler/NewClient/Call, wire DTO/operation enum and app constructors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T34",
+      "consumer": "T54",
+      "mode": "contract",
+      "requiredExports": [
+        "T34:contract",
+        "T34:fixture"
+      ],
+      "payload": "Recover/ResumeJob, checkpoint+ledger recovery i kill/restart evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T51",
+      "consumer": "T54",
+      "mode": "evidence",
+      "requiredExports": [
+        "T51:evidence"
+      ],
+      "payload": "per-platform binary URIs+SHA256, version/toolchain/SBOM/licences",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T21",
+      "consumer": "T54",
+      "mode": "contract",
+      "requiredExports": [
+        "T21:contract",
+        "T21:fixture"
+      ],
+      "payload": "PrepareOutgoing/PrepareOutgoingRequest i OutgoingPolicy, redaction fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T44",
+      "consumer": "T55",
+      "mode": "contract",
+      "requiredExports": [
+        "T44:contract"
+      ],
+      "payload": "palette/search/filter/job handlers i registry integration cases",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T49",
+      "consumer": "T55",
+      "mode": "contract",
+      "requiredExports": [
+        "T49:contract"
+      ],
+      "payload": "events envelope/version/resync and subscriber integration cases",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T50",
+      "consumer": "T55",
+      "mode": "contract",
+      "requiredExports": [
+        "T50:contract"
+      ],
+      "payload": "CI validate artifact/exit-code contract i stale report fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T53",
+      "consumer": "T55",
+      "mode": "contract",
+      "requiredExports": [
+        "T53:contract"
+      ],
+      "payload": "Backup/Restore/Migrate API, DB version transition i rollback evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T27",
+      "consumer": "T55",
+      "mode": "evidence",
+      "requiredExports": [
+        "T27:evidence"
+      ],
+      "payload": "model/profile/pricing versions, quality/cost metrics i holdout evidence digest",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T54",
+      "consumer": "T56",
+      "mode": "contract",
+      "requiredExports": [
+        "T54:contract"
+      ],
+      "payload": "doctor/DiagnosticReport/redaction/runbook contract",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T55",
+      "consumer": "T56",
+      "mode": "evidence",
+      "requiredExports": [
+        "T55:evidence"
+      ],
+      "payload": "E2E build/fixture hashes, scenario results and failures index",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T55",
+      "consumer": "T57",
+      "mode": "evidence",
+      "requiredExports": [
+        "T55:evidence"
+      ],
+      "payload": "E2E build/fixture hashes, scenario results and failures index",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T27",
+      "consumer": "T57",
+      "mode": "evidence",
+      "requiredExports": [
+        "T27:evidence"
+      ],
+      "payload": "model/profile/pricing versions, quality/cost metrics i holdout evidence digest",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T56",
+      "consumer": "T58",
+      "mode": "evidence",
+      "requiredExports": [
+        "T56:evidence"
+      ],
+      "payload": "security/performance metrics and release-blocking findings",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T57",
+      "consumer": "T58",
+      "mode": "evidence",
+      "requiredExports": [
+        "T57:evidence"
+      ],
+      "payload": "usability/quality gate counts and acceptance evidence, no personal data",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T52",
+      "consumer": "T58",
+      "mode": "evidence",
+      "requiredExports": [
+        "T52:evidence"
+      ],
+      "payload": "onboarding paths/versions and walkthrough evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T14",
+      "consumer": "T59",
+      "mode": "contract",
+      "requiredExports": [
+        "T14:contract",
+        "T14:fixture"
+      ],
+      "payload": "Index/Catalog bindings, symbol identity i Java support matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T02",
+      "consumer": "T59",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T51",
+      "consumer": "T60",
+      "mode": "evidence",
+      "requiredExports": [
+        "T51:evidence"
+      ],
+      "payload": "per-platform binary URIs+SHA256, version/toolchain/SBOM/licences",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T05",
+      "consumer": "T61",
+      "mode": "contract",
+      "requiredExports": [
+        "T05:contract",
+        "T05:fixture"
+      ],
+      "payload": "ID/SnapshotRef/SourceRef/Provenance/ErrorCode, JSON fields/schema version",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T06",
+      "consumer": "T62",
+      "mode": "contract",
+      "requiredExports": [
+        "T06:contract",
+        "T06:fixture"
+      ],
+      "payload": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T11",
+      "consumer": "T62",
+      "mode": "contract",
+      "requiredExports": [
+        "T11:contract",
+        "T11:fixture"
+      ],
+      "payload": "ReviewDefinition/ReviewPolicy fields, requirement rules i policy fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T13",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T13:contract",
+        "T13:fixture"
+      ],
+      "payload": "path guard/classification API, symlink/rename fixture i safety evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T15",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T15:contract",
+        "T15:fixture"
+      ],
+      "payload": "DetectSpring oraz source.FactBatch schema; transaction/DI fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T16",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T16:contract",
+        "T16:fixture"
+      ],
+      "payload": "DetectContracts i route/event Fact kinds; DTO/event fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T17",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T17:contract",
+        "T17:fixture"
+      ],
+      "payload": "DetectData/MigrationSource i constraint/migration fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T18",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T18:contract",
+        "T18:fixture"
+      ],
+      "payload": "ImportEvidence/ExecutionManifest fields, XML-to-outcome fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T59",
+      "consumer": "T63",
+      "mode": "contract",
+      "requiredExports": [
+        "T59:contract",
+        "T59:fixture"
+      ],
+      "payload": "Resolve/DependencyIndex, candidate certainty/unknown i resolution fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T29",
+      "consumer": "T64",
+      "mode": "contract",
+      "requiredExports": [
+        "T29:contract",
+        "T29:fixture"
+      ],
+      "payload": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T64",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T64:contract",
+        "T64:fixture"
+      ],
+      "payload": "worker.Run/StartOrConnect/Endpoint/Config and discovery/auth files semantics",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T34",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T34:contract",
+        "T34:fixture"
+      ],
+      "payload": "Recover/ResumeJob, checkpoint+ledger recovery i kill/restart evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T26",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T26:contract",
+        "T26:fixture"
+      ],
+      "payload": "RetryPolicy/execution wrapper, attemptID/repair limits i error classification",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T35",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T35:contract",
+        "T35:fixture"
+      ],
+      "payload": "RecordFeedback, feedback DTO/history i reanalysis fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T36",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T36:contract",
+        "T36:fixture"
+      ],
+      "payload": "presentation.New/GetView/ViewQuery/ReviewView fields i paging fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T69",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T69:contract",
+        "T69:fixture"
+      ],
+      "payload": "Navigate/NavigationState/SourceReader/GetEvidence/EvidenceView",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T33",
+      "consumer": "T65",
+      "mode": "contract",
+      "requiredExports": [
+        "T33:contract",
+        "T33:fixture"
+      ],
+      "payload": "UpdateSnapshot/invalidation rules i stale dependency fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T28",
+      "consumer": "T66",
+      "mode": "contract",
+      "requiredExports": [
+        "T28:contract",
+        "T28:fixture"
+      ],
+      "payload": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T20",
+      "consumer": "T66",
+      "mode": "contract",
+      "requiredExports": [
+        "T20:contract",
+        "T20:fixture"
+      ],
+      "payload": "ModelClient/Request/Response/ProviderError, usage semantics i sanitized HTTP fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T66",
+      "consumer": "T67",
+      "mode": "contract",
+      "requiredExports": [
+        "T66:contract",
+        "T66:fixture"
+      ],
+      "payload": "BudgetLedger/Reservation/Settlement/BudgetState, micro-USD and durable schema",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T21",
+      "consumer": "T67",
+      "mode": "contract",
+      "requiredExports": [
+        "T21:contract",
+        "T21:fixture"
+      ],
+      "payload": "PrepareOutgoing/PrepareOutgoingRequest i OutgoingPolicy, redaction fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T03",
+      "consumer": "T68",
+      "mode": "contract",
+      "requiredExports": [
+        "T03:contract",
+        "T03:fixture"
+      ],
+      "payload": "Manifest/Handoff schema, validation API i permission errors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T36",
+      "consumer": "T69",
+      "mode": "contract",
+      "requiredExports": [
+        "T36:contract",
+        "T36:fixture"
+      ],
+      "payload": "presentation.New/GetView/ViewQuery/ReviewView fields i paging fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T18",
+      "consumer": "T69",
+      "mode": "contract",
+      "requiredExports": [
+        "T18:contract",
+        "T18:fixture"
+      ],
+      "payload": "ImportEvidence/ExecutionManifest fields, XML-to-outcome fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T12",
+      "consumer": "T69",
+      "mode": "contract",
+      "requiredExports": [
+        "T12:contract",
+        "T12:fixture"
+      ],
+      "payload": "Collect/Reader signatures, RevisionRange/options, immutable snapshot manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T39",
+      "consumer": "T70",
+      "mode": "contract",
+      "requiredExports": [
+        "T39:contract",
+        "T39:fixture"
+      ],
+      "payload": "tui.Model/Update/Cmd/View/client port i focus/state contracts",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "artifacts": [
+    {
+      "artifactId": "T01:contract",
+      "producer": "T01",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "go.mod/go.sum/toolchain, layout i polecenia build/check",
+      "plannedUri": "handoffs/T01/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T01:fixture",
+      "producer": "T01",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T01/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T01:evidence",
+      "producer": "T01",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T01/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T02:contract",
+      "producer": "T02",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "plannedUri": "handoffs/T02/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T02:fixture",
+      "producer": "T02",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T02/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T02:evidence",
+      "producer": "T02",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T02/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T03:contract",
+      "producer": "T03",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Manifest/Handoff schema, validation API i permission errors",
+      "plannedUri": "handoffs/T03/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T03:fixture",
+      "producer": "T03",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T03/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T03:evidence",
+      "producer": "T03",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T03/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T04:contract",
+      "producer": "T04",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "dataset manifest, split/hash i fixture IDs; held-out labels poza promptem implementera",
+      "plannedUri": "handoffs/T04/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T04:fixture",
+      "producer": "T04",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T04/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T04:evidence",
+      "producer": "T04",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T04/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T05:contract",
+      "producer": "T05",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "ID/SnapshotRef/SourceRef/Provenance/ErrorCode, JSON fields/schema version",
+      "plannedUri": "handoffs/T05/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T05:fixture",
+      "producer": "T05",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T05/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T05:evidence",
+      "producer": "T05",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T05/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T06:contract",
+      "producer": "T06",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "plannedUri": "handoffs/T06/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T06:fixture",
+      "producer": "T06",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T06/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T06:evidence",
+      "producer": "T06",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T06/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T07:contract",
+      "producer": "T07",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Validate signature, Diagnostic codes i wrong-ref fixture",
+      "plannedUri": "handoffs/T07/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T07:fixture",
+      "producer": "T07",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T07/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T07:evidence",
+      "producer": "T07",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T07/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T08:contract",
+      "producer": "T08",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "grammar version, productions i pojedynczy canonical example",
+      "plannedUri": "handoffs/T08/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T08:fixture",
+      "producer": "T08",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T08/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T08:evidence",
+      "producer": "T08",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T08/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T09:contract",
+      "producer": "T09",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Document/AST/Parse/Compile signatures, diagnostics i parse fixture",
+      "plannedUri": "handoffs/T09/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T09:fixture",
+      "producer": "T09",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T09/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T09:evidence",
+      "producer": "T09",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T09/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T10:contract",
+      "producer": "T10",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Format/import/export version, roundtrip fixture i trust rules",
+      "plannedUri": "handoffs/T10/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T10:fixture",
+      "producer": "T10",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T10/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T10:evidence",
+      "producer": "T10",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T10/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T11:contract",
+      "producer": "T11",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "ReviewDefinition/ReviewPolicy fields, requirement rules i policy fixture",
+      "plannedUri": "handoffs/T11/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T11:fixture",
+      "producer": "T11",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T11/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T11:evidence",
+      "producer": "T11",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T11/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T12:contract",
+      "producer": "T12",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Collect/Reader signatures, RevisionRange/options, immutable snapshot manifest",
+      "plannedUri": "handoffs/T12/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T12:fixture",
+      "producer": "T12",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T12/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T12:evidence",
+      "producer": "T12",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T12/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T13:contract",
+      "producer": "T13",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "path guard/classification API, symlink/rename fixture i safety evidence",
+      "plannedUri": "handoffs/T13/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T13:fixture",
+      "producer": "T13",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T13/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T13:evidence",
+      "producer": "T13",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T13/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T14:contract",
+      "producer": "T14",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Index/Catalog bindings, symbol identity i Java support matrix",
+      "plannedUri": "handoffs/T14/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T14:fixture",
+      "producer": "T14",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T14/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T14:evidence",
+      "producer": "T14",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T14/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T15:contract",
+      "producer": "T15",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "DetectSpring oraz source.FactBatch schema; transaction/DI fixture",
+      "plannedUri": "handoffs/T15/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T15:fixture",
+      "producer": "T15",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T15/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T15:evidence",
+      "producer": "T15",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T15/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T16:contract",
+      "producer": "T16",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "DetectContracts i route/event Fact kinds; DTO/event fixture",
+      "plannedUri": "handoffs/T16/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T16:fixture",
+      "producer": "T16",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T16/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T16:evidence",
+      "producer": "T16",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T16/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T17:contract",
+      "producer": "T17",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "DetectData/MigrationSource i constraint/migration fixture",
+      "plannedUri": "handoffs/T17/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T17:fixture",
+      "producer": "T17",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T17/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T17:evidence",
+      "producer": "T17",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T17/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T18:contract",
+      "producer": "T18",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "ImportEvidence/ExecutionManifest fields, XML-to-outcome fixture",
+      "plannedUri": "handoffs/T18/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T18:fixture",
+      "producer": "T18",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T18/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T18:evidence",
+      "producer": "T18",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T18/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T19:contract",
+      "producer": "T19",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "BuildContext/Task/Budget/ContextPackage z deterministic facts i omissions",
+      "plannedUri": "handoffs/T19/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T19:fixture",
+      "producer": "T19",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T19/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T19:evidence",
+      "producer": "T19",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T19/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T20:contract",
+      "producer": "T20",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "ModelClient/Request/Response/ProviderError, usage semantics i sanitized HTTP fixtures",
+      "plannedUri": "handoffs/T20/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T20:fixture",
+      "producer": "T20",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T20/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T20:evidence",
+      "producer": "T20",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T20/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T21:contract",
+      "producer": "T21",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "PrepareOutgoing/PrepareOutgoingRequest i OutgoingPolicy, redaction fixture",
+      "plannedUri": "handoffs/T21/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T21:fixture",
+      "producer": "T21",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T21/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T21:evidence",
+      "producer": "T21",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T21/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T22:contract",
+      "producer": "T22",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "analysis.Service constructor/ExtractFacts, source.FactBatch i deterministic merge fixture",
+      "plannedUri": "handoffs/T22/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T22:fixture",
+      "producer": "T22",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T22/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T22:evidence",
+      "producer": "T22",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T22/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T23:contract",
+      "producer": "T23",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Interpret/Fragment/ValidatedFragment i graph semantic fixture",
+      "plannedUri": "handoffs/T23/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T23:fixture",
+      "producer": "T23",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T23/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T23:evidence",
+      "producer": "T23",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T23/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T24:contract",
+      "producer": "T24",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Merge i validated fragments; runtime routing/prompt/schema version manifest",
+      "plannedUri": "handoffs/T24/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T24:fixture",
+      "producer": "T24",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T24/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T24:evidence",
+      "producer": "T24",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T24/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T25:contract",
+      "producer": "T25",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Scheduler/AnalysisRunner/job commands, job states i checkpoint shape",
+      "plannedUri": "handoffs/T25/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T25:fixture",
+      "producer": "T25",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T25/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T25:evidence",
+      "producer": "T25",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T25/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T26:contract",
+      "producer": "T26",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "RetryPolicy/execution wrapper, attemptID/repair limits i error classification",
+      "plannedUri": "handoffs/T26/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T26:fixture",
+      "producer": "T26",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T26/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T26:evidence",
+      "producer": "T26",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T26/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T27:contract",
+      "producer": "T27",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "model/profile/pricing versions, quality/cost metrics i holdout evidence digest",
+      "plannedUri": "handoffs/T27/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T27:fixture",
+      "producer": "T27",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T27/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T27:evidence",
+      "producer": "T27",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T27/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T28:contract",
+      "producer": "T28",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "plannedUri": "handoffs/T28/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T28:fixture",
+      "producer": "T28",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T28/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T28:evidence",
+      "producer": "T28",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T28/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T29:contract",
+      "producer": "T29",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "plannedUri": "handoffs/T29/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T29:fixture",
+      "producer": "T29",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T29/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T29:evidence",
+      "producer": "T29",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T29/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T30:contract",
+      "producer": "T30",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "CalculateCoverage/GetCoverage, numerator/denominator/waiver fixtures",
+      "plannedUri": "handoffs/T30/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T30:fixture",
+      "producer": "T30",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T30/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T30:evidence",
+      "producer": "T30",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T30/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T31:contract",
+      "producer": "T31",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "RecordDecision/ProposeDecision, Actor channel guards i decision fixture",
+      "plannedUri": "handoffs/T31/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T31:fixture",
+      "producer": "T31",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T31/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T31:evidence",
+      "producer": "T31",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T31/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T32:contract",
+      "producer": "T32",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "RecordVisit/depth events i visitedDistinct fixture",
+      "plannedUri": "handoffs/T32/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T32:fixture",
+      "producer": "T32",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T32/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T32:evidence",
+      "producer": "T32",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T32/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T33:contract",
+      "producer": "T33",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "UpdateSnapshot/invalidation rules i stale dependency fixture",
+      "plannedUri": "handoffs/T33/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T33:fixture",
+      "producer": "T33",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T33/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T33:evidence",
+      "producer": "T33",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T33/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T34:contract",
+      "producer": "T34",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Recover/ResumeJob, checkpoint+ledger recovery i kill/restart evidence",
+      "plannedUri": "handoffs/T34/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T34:fixture",
+      "producer": "T34",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T34/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T34:evidence",
+      "producer": "T34",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T34/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T35:contract",
+      "producer": "T35",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "RecordFeedback, feedback DTO/history i reanalysis fixture",
+      "plannedUri": "handoffs/T35/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T35:fixture",
+      "producer": "T35",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T35/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T35:evidence",
+      "producer": "T35",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T35/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T36:contract",
+      "producer": "T36",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "presentation.New/GetView/ViewQuery/ReviewView fields i paging fixture",
+      "plannedUri": "handoffs/T36/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T36:fixture",
+      "producer": "T36",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T36/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T36:evidence",
+      "producer": "T36",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T36/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T37:contract",
+      "producer": "T37",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "RenderReport/options, canonical export fixture/schema/hash",
+      "plannedUri": "handoffs/T37/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T37:fixture",
+      "producer": "T37",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T37/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T37:evidence",
+      "producer": "T37",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T37/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T38:contract",
+      "producer": "T38",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "CLI command/exit-code contract, client deps i helper launch recipe",
+      "plannedUri": "handoffs/T38/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T38:fixture",
+      "producer": "T38",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T38/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T38:evidence",
+      "producer": "T38",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T38/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T39:contract",
+      "producer": "T39",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "tui.Model/Update/Cmd/View/client port i focus/state contracts",
+      "plannedUri": "handoffs/T39/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T39:fixture",
+      "producer": "T39",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T39/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T39:evidence",
+      "producer": "T39",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T39/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T40:contract",
+      "producer": "T40",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "navigation ActionID mapping i focus/history behavior cases",
+      "plannedUri": "handoffs/T40/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T40:fixture",
+      "producer": "T40",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T40/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T40:evidence",
+      "producer": "T40",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T40/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T41:contract",
+      "producer": "T41",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "EvidenceView renderer/viewport state i source display cases",
+      "plannedUri": "handoffs/T41/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T41:fixture",
+      "producer": "T41",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T41/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T41:evidence",
+      "producer": "T41",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T41/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T42:contract",
+      "producer": "T42",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "forms/confirm/quit handlers, draft/commandID semantics i conflict fixture",
+      "plannedUri": "handoffs/T42/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T42:fixture",
+      "producer": "T42",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T42/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T42:evidence",
+      "producer": "T42",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T42/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T43:contract",
+      "producer": "T43",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "terminal capability matrix, fallback behavior i restoration evidence",
+      "plannedUri": "handoffs/T43/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T43:fixture",
+      "producer": "T43",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T43/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T43:evidence",
+      "producer": "T43",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T43/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T44:contract",
+      "producer": "T44",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "palette/search/filter/job handlers i registry integration cases",
+      "plannedUri": "handoffs/T44/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T44:fixture",
+      "producer": "T44",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T44/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T44:evidence",
+      "producer": "T44",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T44/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T45:contract",
+      "producer": "T45",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "agent.Service/ToolCall/Result/AgentPrincipal, paging i text capabilities",
+      "plannedUri": "handoffs/T45/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T45:fixture",
+      "producer": "T45",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T45/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T45:evidence",
+      "producer": "T45",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T45/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T46:contract",
+      "producer": "T46",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "MCP stdio launch/capabilities/schema i agent credential integration",
+      "plannedUri": "handoffs/T46/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T46:fixture",
+      "producer": "T46",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T46/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T46:evidence",
+      "producer": "T46",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T46/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T47:contract",
+      "producer": "T47",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "VerifyAuthorGraph/import contract i forged provenance fixture",
+      "plannedUri": "handoffs/T47/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T47:fixture",
+      "producer": "T47",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T47/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T47:evidence",
+      "producer": "T47",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T47/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T48:contract",
+      "producer": "T48",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "host config/skill manifest i real-host capability evidence",
+      "plannedUri": "handoffs/T48/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T48:fixture",
+      "producer": "T48",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T48/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T48:evidence",
+      "producer": "T48",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T48/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T49:contract",
+      "producer": "T49",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "events envelope/version/resync and subscriber integration cases",
+      "plannedUri": "handoffs/T49/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T49:fixture",
+      "producer": "T49",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T49/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T49:evidence",
+      "producer": "T49",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T49/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T50:contract",
+      "producer": "T50",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "CI validate artifact/exit-code contract i stale report fixture",
+      "plannedUri": "handoffs/T50/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T50:fixture",
+      "producer": "T50",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T50/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T50:evidence",
+      "producer": "T50",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T50/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T51:contract",
+      "producer": "T51",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "per-platform binary URIs+SHA256, version/toolchain/SBOM/licences",
+      "plannedUri": "handoffs/T51/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T51:fixture",
+      "producer": "T51",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T51/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T51:evidence",
+      "producer": "T51",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T51/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T52:contract",
+      "producer": "T52",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "onboarding paths/versions and walkthrough evidence",
+      "plannedUri": "handoffs/T52/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T52:fixture",
+      "producer": "T52",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T52/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T52:evidence",
+      "producer": "T52",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T52/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T53:contract",
+      "producer": "T53",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Backup/Restore/Migrate API, DB version transition i rollback evidence",
+      "plannedUri": "handoffs/T53/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T53:fixture",
+      "producer": "T53",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T53/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T53:evidence",
+      "producer": "T53",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T53/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T54:contract",
+      "producer": "T54",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "doctor/DiagnosticReport/redaction/runbook contract",
+      "plannedUri": "handoffs/T54/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T54:fixture",
+      "producer": "T54",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T54/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T54:evidence",
+      "producer": "T54",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T54/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T55:contract",
+      "producer": "T55",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "E2E build/fixture hashes, scenario results and failures index",
+      "plannedUri": "handoffs/T55/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T55:fixture",
+      "producer": "T55",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T55/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T55:evidence",
+      "producer": "T55",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T55/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T56:contract",
+      "producer": "T56",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "security/performance metrics and release-blocking findings",
+      "plannedUri": "handoffs/T56/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T56:fixture",
+      "producer": "T56",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T56/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T56:evidence",
+      "producer": "T56",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T56/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T57:contract",
+      "producer": "T57",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "usability/quality gate counts and acceptance evidence, no personal data",
+      "plannedUri": "handoffs/T57/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T57:fixture",
+      "producer": "T57",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T57/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T57:evidence",
+      "producer": "T57",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T57/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T58:contract",
+      "producer": "T58",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "release manifest/signoff/unresolved items and support owner",
+      "plannedUri": "handoffs/T58/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T58:fixture",
+      "producer": "T58",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T58/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T58:evidence",
+      "producer": "T58",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T58/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T59:contract",
+      "producer": "T59",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Resolve/DependencyIndex, candidate certainty/unknown i resolution fixture",
+      "plannedUri": "handoffs/T59/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T59:fixture",
+      "producer": "T59",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T59/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T59:evidence",
+      "producer": "T59",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T59/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T60:contract",
+      "producer": "T60",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Formula/Scoop/Winget manifest versions/checksums i install evidence",
+      "plannedUri": "handoffs/T60/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T60:fixture",
+      "producer": "T60",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T60/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T60:evidence",
+      "producer": "T60",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T60/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T61:contract",
+      "producer": "T61",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "source.ChangeSet/Catalog/FactBatch/DependencyIndex fields and Lookup",
+      "plannedUri": "handoffs/T61/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T61:fixture",
+      "producer": "T61",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T61/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T61:evidence",
+      "producer": "T61",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T61/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T62:contract",
+      "producer": "T62",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "engine.SessionAggregate/Mutation/SessionStore/CheckpointStore + atomic Commit contract",
+      "plannedUri": "handoffs/T62/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T62:fixture",
+      "producer": "T62",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T62/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T62:evidence",
+      "producer": "T62",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T62/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T63:contract",
+      "producer": "T63",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "pipeline.CollectFacts/Result and detector integration fixture",
+      "plannedUri": "handoffs/T63/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T63:fixture",
+      "producer": "T63",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T63/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T63:evidence",
+      "producer": "T63",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T63/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T64:contract",
+      "producer": "T64",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "worker.Run/StartOrConnect/Endpoint/Config and discovery/auth files semantics",
+      "plannedUri": "handoffs/T64/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T64:fixture",
+      "producer": "T64",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T64/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T64:evidence",
+      "producer": "T64",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T64/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T65:contract",
+      "producer": "T65",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "localapi.NewHandler/NewClient/Call, wire DTO/operation enum and app constructors",
+      "plannedUri": "handoffs/T65/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T65:fixture",
+      "producer": "T65",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T65/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T65:evidence",
+      "producer": "T65",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T65/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T66:contract",
+      "producer": "T66",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "BudgetLedger/Reservation/Settlement/BudgetState, micro-USD and durable schema",
+      "plannedUri": "handoffs/T66/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T66:fixture",
+      "producer": "T66",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T66/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T66:evidence",
+      "producer": "T66",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T66/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T67:contract",
+      "producer": "T67",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "NewModelGate/PriceSource/PriceQuote and denied/unknown-cost fixture",
+      "plannedUri": "handoffs/T67/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T67:fixture",
+      "producer": "T67",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T67/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T67:evidence",
+      "producer": "T67",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T67/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T68:contract",
+      "producer": "T68",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "AGENTS/role/skill bundle IDs+versions and host permissions matrix",
+      "plannedUri": "handoffs/T68/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T68:fixture",
+      "producer": "T68",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T68/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T68:evidence",
+      "producer": "T68",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T68/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T69:contract",
+      "producer": "T69",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "Navigate/NavigationState/SourceReader/GetEvidence/EvidenceView",
+      "plannedUri": "handoffs/T69/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T69:fixture",
+      "producer": "T69",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T69/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T69:evidence",
+      "producer": "T69",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T69/evidence.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T70:contract",
+      "producer": "T70",
+      "kind": "contract",
+      "contractVersion": 1,
+      "recipe": "ActionID/InputScope/BindingSpec/ResolveAction/registry/help and input consumption rules",
+      "plannedUri": "handoffs/T70/contract.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T70:fixture",
+      "producer": "T70",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "recipe": "fixture IDs, input/snapshot hashes and expected result; held-out restricted",
+      "plannedUri": "handoffs/T70/fixture.json",
+      "status": "planned"
+    },
+    {
+      "artifactId": "T70:evidence",
+      "producer": "T70",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "recipe": "check name/status, revision/buildHash, exitCode and log URI+hash",
+      "plannedUri": "handoffs/T70/evidence.json",
+      "status": "planned"
+    }
+  ],
+  "note": "planned artifact URIs are future outputs, not existing product evidence"
+}

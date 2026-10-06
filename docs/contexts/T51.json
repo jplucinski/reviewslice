@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T51",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T38",
+    "T43",
+    "T46",
+    "T02"
+  ],
+  "role": "Release/Operations Engineer",
+  "allowedPaths": [
+    "build/release.md",
+    ".goreleaser.yaml",
+    ".github/workflows/release.yml",
+    "build/release-manifest.schema.json"
+  ],
+  "entryPacket": "contexts/T51/01-artifacts.md",
+  "phases": [
+    {
+      "id": "T51.1",
+      "title": "Artefakty OS/arch",
+      "packet": "contexts/T51/01-artifacts.md",
+      "packetSha256": "9dc6791fe552f509867cd869a650f9f7a2580ea98e454c6d53a9c2e55b727d34",
+      "packetEstimatedTokens": 1398,
+      "checkpointFrom": null,
+      "stageOutput": "per-target release artifacts",
+      "mandatoryDetails": [
+        {
+          "path": "GO-DESIGN.md",
+          "selector": {
+            "kind": "lines",
+            "start": 65,
+            "end": 73
+          },
+          "sha256": "792c18f092b9713c5d78ed1d22d1fa4857aad0adabeb4e26d0e6aa556f73fe17",
+          "section": "7. Jeden program i instalacja",
+          "estimatedTokens": 627
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Zapisz qualification check dla tego etapu: kryterium, actual result, revision/platform i evidence URI/hash. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T51.2",
+      "title": "Manifest wydania",
+      "packet": "contexts/T51/02-manifest.md",
+      "packetSha256": "58ff87f20a22d2ed53d4c134359b0f0515542eec2758ffb2811d2cc9e4bf2e8a",
+      "packetEstimatedTokens": 1459,
+      "checkpointFrom": "T51.1",
+      "stageOutput": "release manifest",
+      "mandatoryDetails": [
+        {
+          "path": "GO-DESIGN.md",
+          "selector": {
+            "kind": "lines",
+            "start": 65,
+            "end": 73
+          },
+          "sha256": "792c18f092b9713c5d78ed1d22d1fa4857aad0adabeb4e26d0e6aa556f73fe17",
+          "section": "7. Jeden program i instalacja",
+          "estimatedTokens": 627
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Zapisz qualification check dla tego etapu: kryterium, actual result, revision/platform i evidence URI/hash. Końcowy etap sprawdza wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T38",
+      "consumer": "T51",
+      "mode": "contract",
+      "requiredExports": [
+        "T38:contract"
+      ],
+      "payload": "CLI command/exit-code contract, client deps i helper launch recipe",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T43",
+      "consumer": "T51",
+      "mode": "evidence",
+      "requiredExports": [
+        "T43:evidence"
+      ],
+      "payload": "terminal capability matrix, fallback behavior i restoration evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T46",
+      "consumer": "T51",
+      "mode": "evidence",
+      "requiredExports": [
+        "T46:evidence"
+      ],
+      "payload": "MCP stdio launch/capabilities/schema i agent credential integration",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T02",
+      "consumer": "T51",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    }
+  ],
+  "exports": [
+    "T51:contract",
+    "T51:fixture",
+    "T51:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T51:qualification",
+      "command": null,
+      "expected": "Każda klauzula Wynik ma wykonany dowód na wymaganej platformie/fixture; raport z revision/version i acceptance"
+    }
+  ]
+}

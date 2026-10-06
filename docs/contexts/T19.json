@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T19",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T63",
+    "T05"
+  ],
+  "role": "LLM/Harness Engineer",
+  "allowedPaths": [
+    "internal/analysis/context.go",
+    "internal/analysis/context_test.go",
+    "internal/analysis/context_types.go"
+  ],
+  "entryPacket": "contexts/T19/01-main.md",
+  "phases": [
+    {
+      "id": "T19.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T19/01-main.md",
+      "packetSha256": "cb4613420957179cfcd613ceedf1947bfca6389fdbedf314fa33a101ff02f0cd",
+      "packetEstimatedTokens": 1630,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T63",
+      "consumer": "T19",
+      "mode": "contract",
+      "requiredExports": [
+        "T63:contract",
+        "T63:fixture"
+      ],
+      "payload": "pipeline.CollectFacts/Result and detector integration fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T05",
+      "consumer": "T19",
+      "mode": "contract",
+      "requiredExports": [
+        "T05:contract",
+        "T05:fixture"
+      ],
+      "payload": "ID/SnapshotRef/SourceRef/Provenance/ErrorCode, JSON fields/schema version",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T19:contract",
+    "T19:fixture",
+    "T19:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T19:check:1",
+      "command": "go test ./internal/analysis -run '^TestContextBudget$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T19:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

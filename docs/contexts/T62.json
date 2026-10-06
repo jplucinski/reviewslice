@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T62",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T06",
+    "T11"
+  ],
+  "role": "Go/Storage Engineer",
+  "allowedPaths": [
+    "internal/engine/types.go",
+    "internal/engine/store.go",
+    "internal/engine/store_contract_test.go"
+  ],
+  "entryPacket": "contexts/T62/01-main.md",
+  "phases": [
+    {
+      "id": "T62.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T62/01-main.md",
+      "packetSha256": "8d00b499527f96a58a081cc9544eecb5ab08f534a6382d7e942cf3595df550a7",
+      "packetEstimatedTokens": 1744,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 69,
+            "end": 79
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "Kontrakt zapisu przed SQLite",
+          "estimatedTokens": 311
+        },
+        {
+          "path": "CONTRACTS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 28,
+            "end": 51
+          },
+          "sha256": "6c36c4ec625bf7e32b73b2ec6872844798d0992502a3495d8c5d091860b4a717",
+          "section": "2. Model C1",
+          "estimatedTokens": 640
+        },
+        {
+          "path": "CONTRACTS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 149,
+            "end": 156
+          },
+          "sha256": "6c36c4ec625bf7e32b73b2ec6872844798d0992502a3495d8c5d091860b4a717",
+          "section": "7. Stany C10",
+          "estimatedTokens": 227
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T06",
+      "consumer": "T62",
+      "mode": "contract",
+      "requiredExports": [
+        "T06:contract",
+        "T06:fixture"
+      ],
+      "payload": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T11",
+      "consumer": "T62",
+      "mode": "contract",
+      "requiredExports": [
+        "T11:contract",
+        "T11:fixture"
+      ],
+      "payload": "ReviewDefinition/ReviewPolicy fields, requirement rules i policy fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T62:contract",
+    "T62:fixture",
+    "T62:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T62:check:1",
+      "command": "go test ./internal/engine -run '^TestStoreContract$' -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T62:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

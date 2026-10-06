@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T04",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T01"
+  ],
+  "role": "QA Automation Engineer",
+  "allowedPaths": [
+    "evals/dataset.md"
+  ],
+  "entryPacket": "contexts/T04/01-fixtures.md",
+  "phases": [
+    {
+      "id": "T04.1",
+      "title": "Dataset i podział",
+      "packet": "contexts/T04/01-fixtures.md",
+      "packetSha256": "95e7abf72f9a60875fc295b57f92232005a966cf5c67267d3524ef87bed42052",
+      "packetEstimatedTokens": 1185,
+      "checkpointFrom": null,
+      "stageOutput": "dataset manifest",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Zapisz qualification check dla tego etapu: kryterium, actual result, revision/platform i evidence URI/hash. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T04.2",
+      "title": "Oznaczenia i baseline",
+      "packet": "contexts/T04/02-labels.md",
+      "packetSha256": "4c0292fee7f7e63d451cc2f19fffccf7b2c67779805d96d8ff05d7695af0b65d",
+      "packetEstimatedTokens": 1261,
+      "checkpointFrom": "T04.1",
+      "stageOutput": "annotation agreement/baseline",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Zapisz qualification check dla tego etapu: kryterium, actual result, revision/platform i evidence URI/hash. Końcowy etap sprawdza wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T01",
+      "consumer": "T04",
+      "mode": "contract",
+      "requiredExports": [
+        "T01:contract"
+      ],
+      "payload": "go.mod/go.sum/toolchain, layout i polecenia build/check",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T04:contract",
+    "T04:fixture",
+    "T04:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T04:qualification",
+      "command": null,
+      "expected": "Każda klauzula Wynik ma wykonany dowód na wymaganej platformie/fixture; raport z revision/version i acceptance"
+    }
+  ]
+}

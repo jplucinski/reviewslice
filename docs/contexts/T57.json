@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T57",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T55",
+    "T27"
+  ],
+  "role": "Product Owner",
+  "allowedPaths": [
+    "docs/qualification/t57.md"
+  ],
+  "entryPacket": "contexts/T57/01-study.md",
+  "phases": [
+    {
+      "id": "T57.1",
+      "title": "Badanie użyteczności",
+      "packet": "contexts/T57/01-study.md",
+      "packetSha256": "341957e4165992e673def478641229446b2700c1f919c91bbb7d3ffc2453d84a",
+      "packetEstimatedTokens": 1423,
+      "checkpointFrom": null,
+      "stageOutput": "study records",
+      "mandatoryDetails": [
+        {
+          "path": "QA-PLAN.md",
+          "selector": {
+            "kind": "lines",
+            "start": 173,
+            "end": 183
+          },
+          "sha256": "0e4e96b098790b4b2fb5db662b16b414e19ae674449f44fae2a9b119b7aeeddf",
+          "section": "5. Ewaluacja modeli",
+          "estimatedTokens": 604
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Zapisz qualification check dla tego etapu: kryterium, actual result, revision/platform i evidence URI/hash. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T57.2",
+      "title": "Odbiór jakości i czasu",
+      "packet": "contexts/T57/02-acceptance.md",
+      "packetSha256": "ab4d411fe70f332a61267cd5d49b335c66fa1cfefbe4260800d5e0ff20e44453",
+      "packetEstimatedTokens": 1493,
+      "checkpointFrom": "T57.1",
+      "stageOutput": "usability/quality decision",
+      "mandatoryDetails": [
+        {
+          "path": "QA-PLAN.md",
+          "selector": {
+            "kind": "lines",
+            "start": 173,
+            "end": 183
+          },
+          "sha256": "0e4e96b098790b4b2fb5db662b16b414e19ae674449f44fae2a9b119b7aeeddf",
+          "section": "5. Ewaluacja modeli",
+          "estimatedTokens": 604
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Zapisz qualification check dla tego etapu: kryterium, actual result, revision/platform i evidence URI/hash. Końcowy etap sprawdza wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T55",
+      "consumer": "T57",
+      "mode": "evidence",
+      "requiredExports": [
+        "T55:evidence"
+      ],
+      "payload": "E2E build/fixture hashes, scenario results and failures index",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T27",
+      "consumer": "T57",
+      "mode": "evidence",
+      "requiredExports": [
+        "T27:evidence"
+      ],
+      "payload": "model/profile/pricing versions, quality/cost metrics i holdout evidence digest",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    }
+  ],
+  "exports": [
+    "T57:contract",
+    "T57:fixture",
+    "T57:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T57:qualification",
+      "command": null,
+      "expected": "Każda klauzula Wynik ma wykonany dowód na wymaganej platformie/fixture; raport z revision/version i acceptance"
+    }
+  ]
+}

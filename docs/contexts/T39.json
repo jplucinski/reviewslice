@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T39",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T36",
+    "T65",
+    "T02"
+  ],
+  "role": "TUI/UX Engineer",
+  "allowedPaths": [
+    "internal/tui/model.go",
+    "internal/tui/model_test.go",
+    "internal/tui/client.go"
+  ],
+  "entryPacket": "contexts/T39/01-main.md",
+  "phases": [
+    {
+      "id": "T39.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T39/01-main.md",
+      "packetSha256": "94f8a9300f7c6513ae29c6c0aa9626c55b6b233e983de256a4bb6f436ed89fc3",
+      "packetEstimatedTokens": 1764,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 5,
+            "end": 12
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "1. Fokus i priorytet",
+          "estimatedTokens": 406
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T36",
+      "consumer": "T39",
+      "mode": "contract",
+      "requiredExports": [
+        "T36:contract",
+        "T36:fixture"
+      ],
+      "payload": "presentation.New/GetView/ViewQuery/ReviewView fields i paging fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T65",
+      "consumer": "T39",
+      "mode": "contract",
+      "requiredExports": [
+        "T65:contract",
+        "T65:fixture"
+      ],
+      "payload": "localapi.NewHandler/NewClient/Call, wire DTO/operation enum and app constructors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T02",
+      "consumer": "T39",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    }
+  ],
+  "exports": [
+    "T39:contract",
+    "T39:fixture",
+    "T39:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T39:check:1",
+      "command": "go test ./internal/tui -run '^TestColumns$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T39:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T39:check:3",
+      "command": "go test -race ./internal/tui -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

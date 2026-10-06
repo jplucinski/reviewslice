@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T14",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T12",
+    "T13",
+    "T02",
+    "T61"
+  ],
+  "role": "Go Engineer — analiza Java/Spring",
+  "allowedPaths": [
+    "internal/source/java/index.go",
+    "internal/source/java/index_test.go",
+    "internal/source/java/queries/*.scm",
+    "internal/source/java/queries.go"
+  ],
+  "entryPacket": "contexts/T14/01-index.md",
+  "phases": [
+    {
+      "id": "T14.1",
+      "title": "Indeks składni",
+      "packet": "contexts/T14/01-index.md",
+      "packetSha256": "ef733cec8549f3bf0fbd53e8ce235baae13edf5ccfe5690ef739336c19e49f85",
+      "packetEstimatedTokens": 1510,
+      "checkpointFrom": null,
+      "stageOutput": "Catalog+index fixture",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 103,
+            "end": 108
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "4. Fakty źródłowe przed analizą",
+          "estimatedTokens": 313
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT14Stage1 w istniejącym *_test.go karty: go test ./internal/source/java -run ^TestT14Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T14.2",
+      "title": "Pamięć i diagnostyka",
+      "packet": "contexts/T14/02-lifetime.md",
+      "packetSha256": "63af5b6f5adbd5ea57b37359d31ee1340ac7ea9e120c0a2248aa6ff9a49556f9",
+      "packetEstimatedTokens": 1608,
+      "checkpointFrom": "T14.1",
+      "stageOutput": "lifetime/unsupported checks",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 103,
+            "end": 108
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "4. Fakty źródłowe przed analizą",
+          "estimatedTokens": 313
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT14Stage2 w istniejącym *_test.go karty: go test ./internal/source/java -run ^TestT14Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T12",
+      "consumer": "T14",
+      "mode": "contract",
+      "requiredExports": [
+        "T12:contract",
+        "T12:fixture"
+      ],
+      "payload": "Collect/Reader signatures, RevisionRange/options, immutable snapshot manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T13",
+      "consumer": "T14",
+      "mode": "contract",
+      "requiredExports": [
+        "T13:contract",
+        "T13:fixture"
+      ],
+      "payload": "path guard/classification API, symlink/rename fixture i safety evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T02",
+      "consumer": "T14",
+      "mode": "evidence",
+      "requiredExports": [
+        "T02:evidence"
+      ],
+      "payload": "ADR wersji, platform matrix, parser limitations i licence evidence",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    },
+    {
+      "producer": "T61",
+      "consumer": "T14",
+      "mode": "contract",
+      "requiredExports": [
+        "T61:contract",
+        "T61:fixture"
+      ],
+      "payload": "source.ChangeSet/Catalog/FactBatch/DependencyIndex fields and Lookup",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T14:contract",
+    "T14:fixture",
+    "T14:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T14:check:1",
+      "command": "go test ./internal/source/java -run '^TestIndex$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T14:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

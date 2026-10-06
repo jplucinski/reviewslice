@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T60",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T51"
+  ],
+  "role": "Release/Operations Engineer",
+  "allowedPaths": [
+    "build/packaging/channels.md",
+    "build/packaging/Formula/changegraph.rb",
+    "build/packaging/bucket/changegraph.json"
+  ],
+  "entryPacket": "contexts/T60/01-main.md",
+  "phases": [
+    {
+      "id": "T60.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T60/01-main.md",
+      "packetSha256": "c3ad2afc4042f6043cb691117079f2f75aede0a9ff64418f68f0ff1b5916c6b8",
+      "packetEstimatedTokens": 1477,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "GO-DESIGN.md",
+          "selector": {
+            "kind": "lines",
+            "start": 65,
+            "end": 73
+          },
+          "sha256": "792c18f092b9713c5d78ed1d22d1fa4857aad0adabeb4e26d0e6aa556f73fe17",
+          "section": "7. Jeden program i instalacja",
+          "estimatedTokens": 627
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T51",
+      "consumer": "T60",
+      "mode": "evidence",
+      "requiredExports": [
+        "T51:evidence"
+      ],
+      "payload": "per-platform binary URIs+SHA256, version/toolchain/SBOM/licences",
+      "load": "evidence summary only",
+      "maxSummaryTokens": 60
+    }
+  ],
+  "exports": [
+    "T60:contract",
+    "T60:fixture",
+    "T60:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T60:qualification",
+      "command": null,
+      "expected": "Każda klauzula Wynik ma wykonany dowód na wymaganej platformie/fixture; raport z revision/version i acceptance"
+    }
+  ]
+}

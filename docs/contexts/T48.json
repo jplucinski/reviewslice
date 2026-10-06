@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T48",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T46",
+    "T47",
+    "T68"
+  ],
+  "role": "Integration Engineer",
+  "allowedPaths": [
+    "docs/qualification/t48.md",
+    "integrations/mcp/host-config.example.json",
+    "integrations/mcp/README.md",
+    "integrations/skills/manifest.json"
+  ],
+  "entryPacket": "contexts/T48/01-main.md",
+  "phases": [
+    {
+      "id": "T48.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T48/01-main.md",
+      "packetSha256": "ce32c3b652dc7b3604c34ae5b068b17ef9351947cb8dbf1cb106e960f6066f6d",
+      "packetEstimatedTokens": 1304,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T46",
+      "consumer": "T48",
+      "mode": "contract",
+      "requiredExports": [
+        "T46:contract"
+      ],
+      "payload": "MCP stdio launch/capabilities/schema i agent credential integration",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T47",
+      "consumer": "T48",
+      "mode": "contract",
+      "requiredExports": [
+        "T47:contract"
+      ],
+      "payload": "VerifyAuthorGraph/import contract i forged provenance fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T68",
+      "consumer": "T48",
+      "mode": "contract",
+      "requiredExports": [
+        "T68:contract"
+      ],
+      "payload": "AGENTS/role/skill bundle IDs+versions and host permissions matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T48:contract",
+    "T48:fixture",
+    "T48:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T48:qualification",
+      "command": null,
+      "expected": "Każda klauzula Wynik ma wykonany dowód na wymaganej platformie/fixture; raport z revision/version i acceptance"
+    }
+  ]
+}

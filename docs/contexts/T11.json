@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T11",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T06",
+    "T08"
+  ],
+  "role": "Backend/Storage Engineer",
+  "allowedPaths": [
+    "internal/definition/policy.go",
+    "internal/definition/policy_test.go",
+    "internal/definition/types.go"
+  ],
+  "entryPacket": "contexts/T11/01-main.md",
+  "phases": [
+    {
+      "id": "T11.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T11/01-main.md",
+      "packetSha256": "d1119e7b95e7b445c11df54bd5592e1c4d0385bbab838eb93764d2bb9aa796ab",
+      "packetEstimatedTokens": 1473,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "PRD.md",
+          "selector": {
+            "kind": "lines",
+            "start": 81,
+            "end": 91
+          },
+          "sha256": "5cf2a57b40509d4b9d2591b0079005c835b52a652d0c8f6737059872bb1b68c4",
+          "section": "7. Review coverage — semantyka obowiązkowa",
+          "estimatedTokens": 505
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T06",
+      "consumer": "T11",
+      "mode": "contract",
+      "requiredExports": [
+        "T06:contract",
+        "T06:fixture"
+      ],
+      "payload": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T08",
+      "consumer": "T11",
+      "mode": "contract",
+      "requiredExports": [
+        "T08:contract",
+        "T08:fixture"
+      ],
+      "payload": "grammar version, productions i pojedynczy canonical example",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T11:contract",
+    "T11:fixture",
+    "T11:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T11:check:1",
+      "command": "go test ./internal/definition -run '^TestPolicy$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T11:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

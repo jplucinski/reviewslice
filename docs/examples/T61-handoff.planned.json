@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T61",
+  "status": "planned",
+  "stageId": null,
+  "snapshot": {
+    "revision": null,
+    "treeSha256": null,
+    "buildSha256": null
+  },
+  "summary": "Przykład struktury. Source contract i tests jeszcze nie istnieją. Nie przekazywać jako done.",
+  "artifacts": [],
+  "checks": [],
+  "requiredCheckNames": [
+    "TestSourceContract"
+  ],
+  "completedCriteria": [],
+  "remainingCriteria": [
+    "SourceCatalog/FactBatch contract",
+    "roundtrip fixture",
+    "review"
+  ],
+  "unresolved": [],
+  "nextAction": "Implementuj T61 po zaakceptowanym T05.",
+  "acceptance": {
+    "status": "pending",
+    "reviewRef": null
+  }
+}

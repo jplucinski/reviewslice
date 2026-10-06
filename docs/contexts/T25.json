@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T25",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T24",
+    "T28",
+    "T66",
+    "T67"
+  ],
+  "role": "Backend/Storage Engineer",
+  "allowedPaths": [
+    "internal/engine/scheduler.go",
+    "internal/engine/scheduler_test.go",
+    "internal/engine/jobs.go"
+  ],
+  "entryPacket": "contexts/T25/01-main.md",
+  "phases": [
+    {
+      "id": "T25.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T25/01-main.md",
+      "packetSha256": "6681af57570d86bd9b63d0e6529609cc680fb38de937f84b3e7ec6e22522c229",
+      "packetEstimatedTokens": 1821,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 109,
+            "end": 120
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "5. Koszt, retry i restart",
+          "estimatedTokens": 780
+        },
+        {
+          "path": "CONTRACTS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 149,
+            "end": 156
+          },
+          "sha256": "6c36c4ec625bf7e32b73b2ec6872844798d0992502a3495d8c5d091860b4a717",
+          "section": "7. Stany C10",
+          "estimatedTokens": 227
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T24",
+      "consumer": "T25",
+      "mode": "contract",
+      "requiredExports": [
+        "T24:contract",
+        "T24:fixture"
+      ],
+      "payload": "Merge i validated fragments; runtime routing/prompt/schema version manifest",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T28",
+      "consumer": "T25",
+      "mode": "contract",
+      "requiredExports": [
+        "T28:contract",
+        "T28:fixture"
+      ],
+      "payload": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T66",
+      "consumer": "T25",
+      "mode": "contract",
+      "requiredExports": [
+        "T66:contract",
+        "T66:fixture"
+      ],
+      "payload": "BudgetLedger/Reservation/Settlement/BudgetState, micro-USD and durable schema",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T67",
+      "consumer": "T25",
+      "mode": "contract",
+      "requiredExports": [
+        "T67:contract",
+        "T67:fixture"
+      ],
+      "payload": "NewModelGate/PriceSource/PriceQuote and denied/unknown-cost fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T25:contract",
+    "T25:fixture",
+    "T25:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T25:check:1",
+      "command": "go test ./internal/engine -run '^TestSchedule$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T25:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T25:check:3",
+      "command": "go test -race ./internal/engine -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

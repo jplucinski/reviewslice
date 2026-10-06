@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T10",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T09",
+    "T06"
+  ],
+  "role": "Protocol Engineer",
+  "allowedPaths": [
+    "internal/cgl/format.go",
+    "internal/cgl/format_test.go"
+  ],
+  "entryPacket": "contexts/T10/01-main.md",
+  "phases": [
+    {
+      "id": "T10.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T10/01-main.md",
+      "packetSha256": "ac7520ad8258ff3d1fa668c02f3844edaf7ab97a23e5f2973d9dfda512e64508",
+      "packetEstimatedTokens": 1443,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "CONTRACTS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 130,
+            "end": 148
+          },
+          "sha256": "6c36c4ec625bf7e32b73b2ec6872844798d0992502a3495d8c5d091860b4a717",
+          "section": "6. CGL: zamknięta gramatyka authoringu",
+          "estimatedTokens": 529
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T09",
+      "consumer": "T10",
+      "mode": "contract",
+      "requiredExports": [
+        "T09:contract",
+        "T09:fixture"
+      ],
+      "payload": "Document/AST/Parse/Compile signatures, diagnostics i parse fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T06",
+      "consumer": "T10",
+      "mode": "contract",
+      "requiredExports": [
+        "T06:contract",
+        "T06:fixture"
+      ],
+      "payload": "Graph/Node/Edge/Assessment/Evidence/requirements fields oraz invariant fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T10:contract",
+    "T10:fixture",
+    "T10:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T10:check:1",
+      "command": "go test ./internal/cgl -run '^TestRoundTrip$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T10:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

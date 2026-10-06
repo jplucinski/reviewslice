@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T70",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T39"
+  ],
+  "role": "Go/TUI Engineer",
+  "allowedPaths": [
+    "internal/tui/keymap.go",
+    "internal/tui/actions_registry.go",
+    "internal/tui/keymap_test.go",
+    "internal/tui/help.go",
+    "internal/tui/help_test.go",
+    "internal/tui/model.go"
+  ],
+  "entryPacket": "contexts/T70/01-global.md",
+  "phases": [
+    {
+      "id": "T70.1",
+      "title": "Rejestr i nawigacja",
+      "packet": "contexts/T70/01-global.md",
+      "packetSha256": "87110845d12c4e8f8380126e52252ddc4d384c752bd38d63b9ad54eaa7260791",
+      "packetEstimatedTokens": 992,
+      "checkpointFrom": null,
+      "stageOutput": "Rejestr i nawigacja; registry/fixture/check evidence",
+      "mandatoryDetails": [
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 5,
+            "end": 12
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "1. Fokus i priorytet",
+          "estimatedTokens": 406
+        },
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 13,
+            "end": 34
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "2. Przeglądanie — akcje ogólne",
+          "estimatedTokens": 669
+        },
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 35,
+            "end": 48
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "3. Kategorie i kolumny",
+          "estimatedTokens": 387
+        },
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 99,
+            "end": 104
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "8. Implementacja w Go i właściciele",
+          "estimatedTokens": 365
+        }
+      ],
+      "readPolicy": "Load complete required binding tables for active scope only; checkpoint between phases.",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "TestKeyRouting/global with actual execution; final stage runs all parent checks"
+    },
+    {
+      "id": "T70.2",
+      "title": "Viewport, tekst i modal",
+      "packet": "contexts/T70/02-scopes.md",
+      "packetSha256": "5b25ce5b0a2faaa07fb119d1a57f5efb14c5221c56e90e8899b75824dc60366c",
+      "packetEstimatedTokens": 998,
+      "checkpointFrom": "T70.1",
+      "stageOutput": "Viewport, tekst i modal; registry/fixture/check evidence",
+      "mandatoryDetails": [
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 49,
+            "end": 62
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "4. Kod, diff i dowody",
+          "estimatedTokens": 394
+        },
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 63,
+            "end": 70
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "5. Wyszukiwanie, paleta i filtry",
+          "estimatedTokens": 387
+        },
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 71,
+            "end": 90
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "6. Formularze decyzji i potwierdzenia",
+          "estimatedTokens": 780
+        }
+      ],
+      "readPolicy": "Load complete required binding tables for active scope only; checkpoint between phases.",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "TestKeyRouting/scopes with actual execution; final stage runs all parent checks"
+    },
+    {
+      "id": "T70.3",
+      "title": "Pomoc, fallback i odbiór",
+      "packet": "contexts/T70/03-help.md",
+      "packetSha256": "df2ea46f5615573146d830bab96a055365431ec49e3131346665d4fa0a490375",
+      "packetEstimatedTokens": 1037,
+      "checkpointFrom": "T70.2",
+      "stageOutput": "Pomoc, fallback i odbiór; registry/fixture/check evidence",
+      "mandatoryDetails": [
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 91,
+            "end": 98
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "7. Terminale i zakres konfiguracji",
+          "estimatedTokens": 372
+        },
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 105,
+            "end": 121
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "9. Wymagane przypadki QA",
+          "estimatedTokens": 596
+        }
+      ],
+      "readPolicy": "Load complete required binding tables for active scope only; checkpoint between phases.",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "TestHelp with actual execution; final stage runs all parent checks"
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T39",
+      "consumer": "T70",
+      "mode": "contract",
+      "requiredExports": [
+        "T39:contract",
+        "T39:fixture"
+      ],
+      "payload": "tui.Model/Update/Cmd/View/client port i focus/state contracts",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T70:contract",
+    "T70:fixture",
+    "T70:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T70:check:1",
+      "command": "go test ./internal/tui -run '^(TestKeyRouting|TestHelp)$' -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T70:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

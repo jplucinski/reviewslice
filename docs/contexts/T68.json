@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T68",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T03"
+  ],
+  "role": "Go/Harness Engineer",
+  "allowedPaths": [
+    "AGENTS.md",
+    ".agents/roles/*.md",
+    ".agents/skills/*/SKILL.md",
+    ".agents/skills/*/references/*.md",
+    "harness/role-permissions.yaml",
+    "internal/harness/bundle_test.go",
+    "harness/context-profiles.json"
+  ],
+  "entryPacket": "contexts/T68/01-roles.md",
+  "phases": [
+    {
+      "id": "T68.1",
+      "title": "Role i AGENTS",
+      "packet": "contexts/T68/01-roles.md",
+      "packetSha256": "7caaa940f70de7bc784d2f8507683923e395adb11e7a8ff0899e84e37e67122d",
+      "packetEstimatedTokens": 1468,
+      "checkpointFrom": null,
+      "stageOutput": "roles/permissions",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT68Stage1 w istniejącym *_test.go karty: go test ./internal/harness -run ^TestT68Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T68.2",
+      "title": "Development skills",
+      "packet": "contexts/T68/02-skills.md",
+      "packetSha256": "eb49985f93e1c091c1a732c5b6d2b3d64fe8730f6cba488ad40efea3742764b7",
+      "packetEstimatedTokens": 1479,
+      "checkpointFrom": "T68.1",
+      "stageOutput": "skill bundle",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT68Stage2 w istniejącym *_test.go karty: go test ./internal/harness -run ^TestT68Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T68.3",
+      "title": "Próba małego kontekstu",
+      "packet": "contexts/T68/03-trial.md",
+      "packetSha256": "9b810ebade3d07a1377d36d81f0328e25c4ca9244a8eb731d9d4bcd570ed5041",
+      "packetEstimatedTokens": 1673,
+      "checkpointFrom": "T68.2",
+      "stageOutput": "harness trial evidence",
+      "mandatoryDetails": [],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT68Stage3 w istniejącym *_test.go karty: go test ./internal/harness -run ^TestT68Stage3$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T03",
+      "consumer": "T68",
+      "mode": "contract",
+      "requiredExports": [
+        "T03:contract",
+        "T03:fixture"
+      ],
+      "payload": "Manifest/Handoff schema, validation API i permission errors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T68:contract",
+    "T68:fixture",
+    "T68:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T68:check:1",
+      "command": "go test ./internal/harness -run '^TestDevelopmentBundle$' -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T68:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

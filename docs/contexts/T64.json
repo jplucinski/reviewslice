@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T64",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T29"
+  ],
+  "role": "Go/Platform Engineer",
+  "allowedPaths": [
+    "internal/worker/lifecycle.go",
+    "internal/worker/discovery.go",
+    "internal/worker/lock_unix.go",
+    "internal/worker/lock_windows.go",
+    "internal/worker/lifecycle_test.go"
+  ],
+  "entryPacket": "contexts/T64/01-lifecycle.md",
+  "phases": [
+    {
+      "id": "T64.1",
+      "title": "Proces i blokada",
+      "packet": "contexts/T64/01-lifecycle.md",
+      "packetSha256": "1a2a4539b678dafa13ed47827c7dd77b22d02ae4f447f8d11b17f2f917976156",
+      "packetEstimatedTokens": 1460,
+      "checkpointFrom": null,
+      "stageOutput": "lifecycle tests",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 80,
+            "end": 102
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "3. Worker i lokalny protokół",
+          "estimatedTokens": 997
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT64Stage1 w istniejącym *_test.go karty: go test ./internal/worker -run ^TestT64Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T64.2",
+      "title": "Discovery i ACL",
+      "packet": "contexts/T64/02-credentials.md",
+      "packetSha256": "c5eb46ed46aebebc689a0e93dcae650739b7fa59a70cdf8058ee02d167742cb2",
+      "packetEstimatedTokens": 1606,
+      "checkpointFrom": "T64.1",
+      "stageOutput": "auth/discovery tests",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 80,
+            "end": 102
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "3. Worker i lokalny protokół",
+          "estimatedTokens": 997
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT64Stage2 w istniejącym *_test.go karty: go test ./internal/worker -run ^TestT64Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T29",
+      "consumer": "T64",
+      "mode": "contract",
+      "requiredExports": [
+        "T29:contract",
+        "T29:fixture"
+      ],
+      "payload": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T64:contract",
+    "T64:fixture",
+    "T64:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T64:check:1",
+      "command": "go test ./internal/worker -run '^TestWorkerLifecycle$' -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T64:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T64:check:3",
+      "command": "go test -race ./internal/worker -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

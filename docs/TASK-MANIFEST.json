@@ -1,0 +1,1551 @@
+{
+  "schemaVersion": 1,
+  "status": "planned",
+  "implementationLanguage": "Go",
+  "taskCount": 70,
+  "hours": {
+    "min": 484,
+    "max": 756,
+    "reservePercent": 20
+  },
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Build i kontrakt pracy",
+      "epic": "E0",
+      "hours": [
+        4,
+        6
+      ],
+      "fr": [
+        "FR24",
+        "FR25"
+      ],
+      "deps": [],
+      "result": "Clean clone używa jednego go.mod i go.sum; przypięty toolchain buduje cmd/changegraph. CI sprawdza gofmt, go vet i rzeczywiście wykonane go test; produkt nie wymaga runtime Go ani JDK.",
+      "port": "go.mod, go.sum, cmd/changegraph/main.go; kontrakt pracy i pipeline CI.",
+      "contextManifest": "contexts/T01.json",
+      "contextEntry": "contexts/T01.md"
+    },
+    {
+      "id": "T02",
+      "title": "Kwalifikacja technologii i ADR",
+      "epic": "E0",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR08",
+        "FR16",
+        "FR25"
+      ],
+      "deps": [
+        "T01"
+      ],
+      "result": "Bubble Tea v2/Lip Gloss v2/Bubbles działają w Windows Terminal, Linux i macOS; próba Tree-sitter Java kwalifikuje składnię 17/21/25 i jawne unsupported. Go SDK MCP, JSON Schema i modernc SQLite mają przypięte wersje/licencje. Próba pięciu natywnych buildów CGO sprawdza brak własnych DLL/shared libraries; OpenRouter jest wybrany, HTTP/schema kwalifikowane.",
+      "port": "ADR Go, biblioteki, CGO i terminal matrix; go.mod/go.sum i raport probe.",
+      "contextManifest": "contexts/T02.json",
+      "contextEntry": "contexts/T02.md"
+    },
+    {
+      "id": "T03",
+      "title": "Manifest kontekstu i walidacja uprawnień",
+      "epic": "E0",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR24"
+      ],
+      "deps": [
+        "T01"
+      ],
+      "result": "Manifest i handoff mają walidację schema, role, allowedPaths/tools oraz budżetu16k. Nieznana rola/ścieżka/tool jest odrzucona. Pliki instrukcji i role/skills dostarcza osobno T68.",
+      "port": "harness.Manifest i RolePermissions; ValidateManifest(m Manifest) []Diagnostic. Routing ma jawne triggers i allowed paths.",
+      "contextManifest": "contexts/T03.json",
+      "contextEntry": "contexts/T03.md"
+    },
+    {
+      "id": "T04",
+      "title": "Dataset i baseline wartości",
+      "epic": "E0",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR09",
+        "FR24"
+      ],
+      "deps": [
+        "T01"
+      ],
+      "result": "60 przypadków, podział 36/12/12 bez leak; co najmniej 10 dla concurrency i 10 dla API/data; oznaczenia claims i wpływów uzgodnione przez dwóch oceniających.",
+      "port": "GoldDataset, EvaluationRun oraz wersjonowany manifest splitu; nie jest to runtime interface.",
+      "contextManifest": "contexts/T04.json",
+      "contextEntry": "contexts/T04.md"
+    },
+    {
+      "id": "T05",
+      "title": "Publiczne DTO i błędy",
+      "epic": "E0",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR02",
+        "FR20",
+        "FR21"
+      ],
+      "deps": [
+        "T01"
+      ],
+      "result": "Typy domeny snapshot/source refs/provenance/error codes zachowują JSON fields i schemaVersion. Roundtrip nie gubi BASE/HEAD/hash/unknown; nieobsługiwana major version jest odrzucona. Zachowanie dedup realizuje T29, transport pagination T65.",
+      "port": "review.SnapshotRef/SourceRef/Provenance i stabilne JSON fields. DTO komend/envelopes należą do engine/transportu, ErrorCode jest wersjonowany na granicy API; brak centralnego worka interfejsów C1–C10.",
+      "contextManifest": "contexts/T05.json",
+      "contextEntry": "contexts/T05.md"
+    },
+    {
+      "id": "T06",
+      "title": "Graf IR i before/after",
+      "epic": "E1",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR02",
+        "FR05",
+        "FR06"
+      ],
+      "deps": [
+        "T05"
+      ],
+      "result": "Wszystkie node types i 6 dimensions działają; before wiąże BASE, after HEAD; brak intent daje UNKNOWN; ten sam nodeId w dwóch projections to jeden stan.",
+      "port": "review.Graph, Node, Edge i Assessment; ValidateStructure(g Graph) []Diagnostic. Before/after przechowują odrębne SourceRef.",
+      "contextManifest": "contexts/T06.json",
+      "contextEntry": "contexts/T06.md"
+    },
+    {
+      "id": "T07",
+      "title": "Walidacja semantyczna",
+      "epic": "E1",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR04",
+        "FR05",
+        "FR06"
+      ],
+      "deps": [
+        "T06",
+        "T12",
+        "T61",
+        "T11"
+      ],
+      "result": "Nieistniejący endpoint edge, wrong source hash, brak dimension i PASSED bez execution blokują aktywację; hipoteza pozostaje możliwa; diagnostics zawiera kod i location.",
+      "port": "definition.Validate(graph review.Graph, sources source.Catalog, policy ReviewPolicy) []Diagnostic; czysta walidacja bez context.",
+      "contextManifest": "contexts/T07.json",
+      "contextEntry": "contexts/T07.md"
+    },
+    {
+      "id": "T08",
+      "title": "Gramatyka CGL i przykłady",
+      "epic": "E1",
+      "hours": [
+        4,
+        6
+      ],
+      "fr": [
+        "FR03"
+      ],
+      "deps": [
+        "T06"
+      ],
+      "result": "Zamknięte keywords obejmują wszystkie wymagane typy, relacje, before/after, assessment i requirements; nie ma executable imports; rozstrzygnięte escape/unicode i relation aliases.",
+      "port": "Gramatyka CGL v1, 12 kanonicznych przykładów i mapa na IR; brak wykonywalnego portu w tej karcie.",
+      "contextManifest": "contexts/T08.json",
+      "contextEntry": "contexts/T08.md"
+    },
+    {
+      "id": "T09",
+      "title": "Parser i kompilator CGL",
+      "epic": "E1",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR03",
+        "FR04"
+      ],
+      "deps": [
+        "T08",
+        "T11"
+      ],
+      "result": "Canonical przykład płatności daje oczekiwane nodes/edges; błędny keyword pokazuje linię/kolumnę; duplicate ID i depth limit są odrzucone; parser nie wykonuje wejścia.",
+      "port": "cgl.Parse(text string) (Document, []Diagnostic); Compile(doc Document, definition ReviewDefinition) (review.Graph, error).",
+      "contextManifest": "contexts/T09.json",
+      "contextEntry": "contexts/T09.md"
+    },
+    {
+      "id": "T10",
+      "title": "Formatter i import/export CGL",
+      "epic": "E1",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR03",
+        "FR23"
+      ],
+      "deps": [
+        "T09",
+        "T06"
+      ],
+      "result": "parse(format(graph)) ma identyczną semantykę; Unicode/quotes/multiline nie gubią danych; eksport ma stabilny porządek; nieobsługiwana wersja nie zostaje przepisana po cichu.",
+      "port": "cgl.Format(graph review.Graph) (string, error); import/export mapuje wersjonowaną ReviewInstance i reguły trust.",
+      "contextManifest": "contexts/T10.json",
+      "contextEntry": "contexts/T10.md"
+    },
+    {
+      "id": "T11",
+      "title": "Polityka repo i obowiązki review",
+      "epic": "E1",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR11",
+        "FR12"
+      ],
+      "deps": [
+        "T06",
+        "T08"
+      ],
+      "result": "Concurrency wymaga analysis,human,evidence; public API compatibility; unknown dimension tworzy gap; N/A wymaga powodu; błędna polityka nie zastępuje ostatniej ważnej.",
+      "port": "definition.CompilePolicy(text string) (ReviewPolicy, error); obowiązki review są typowanym wynikiem domeny.",
+      "contextManifest": "contexts/T11.json",
+      "contextEntry": "contexts/T11.md"
+    },
+    {
+      "id": "T12",
+      "title": "Snapshot Git i źródła",
+      "epic": "E2",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR01",
+        "FR07"
+      ],
+      "deps": [
+        "T61"
+      ],
+      "result": "Ref jest zamieniony na SHA; dirty treść ma manifest/hash; branch zmieniony po collect nie zmienia sesji; kod nie jest checkoutowany ani uruchamiany.",
+      "port": "git.Collect(ctx context.Context, repo string, revisions RevisionRange, opts CollectOptions) (source.ChangeSet, error).",
+      "contextManifest": "contexts/T12.json",
+      "contextEntry": "contexts/T12.md"
+    },
+    {
+      "id": "T13",
+      "title": "Nietypowe pliki i zakres zmian",
+      "epic": "E2",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR01",
+        "FR07",
+        "FR26"
+      ],
+      "deps": [
+        "T12"
+      ],
+      "result": "Rename/delete/binary/CRLF/unicode path działają; submodule jest unsupported jawnie; symlink wychodzący z root nie jest czytany; filenames z metaznakami nie wykonują shell.",
+      "port": "Klasyfikacje source.ChangeSet i bezpieczne odczyty git collector; ValidatePath(root, path string) error. Brak osobnej hierarchii FileAdapter.",
+      "contextManifest": "contexts/T13.json",
+      "contextEntry": "contexts/T13.md"
+    },
+    {
+      "id": "T14",
+      "title": "Indeks symboli Java i testów",
+      "epic": "E2",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR07",
+        "FR08"
+      ],
+      "deps": [
+        "T12",
+        "T13",
+        "T02",
+        "T61"
+      ],
+      "result": "Tree-sitter tworzy indeks deklaracji, adnotacji, importów i lokalizacji BASE/HEAD. Overload ma odrębny symbolId oparty na właścicielu i sygnaturze; fixtures Java17/21/25 są kwalifikowane. Błąd/unsupported składni daje diagnostic i unknown. Parser nie udaje resolvera kompilatora; parser/tree/query/cursor są zamykane.",
+      "port": "java.Index(ctx context.Context, changes source.ChangeSet, profile source.LanguageProfile) (source.Catalog, error).",
+      "contextManifest": "contexts/T14.json",
+      "contextEntry": "contexts/T14.md"
+    },
+    {
+      "id": "T15",
+      "title": "Spring dependencies i runtime",
+      "epic": "E2",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR08",
+        "FR09"
+      ],
+      "deps": [
+        "T14",
+        "T59"
+      ],
+      "result": "@Transactional/self-invocation rozróżnia sygnał adnotacji od dowodu transakcji; @Async/retry/timeout są zebrane z refs; brak resolution oznacza unknown.",
+      "port": "java.DetectSpring(catalog source.Catalog, dependencies source.DependencyIndex) source.FactBatch; sygnały bean/transaction/async/retry z provenance, bez I/O w detektorze.",
+      "contextManifest": "contexts/T15.json",
+      "contextEntry": "contexts/T15.md"
+    },
+    {
+      "id": "T16",
+      "title": "Kontrakty HTTP i Kafka",
+      "epic": "E2",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR08",
+        "FR11"
+      ],
+      "deps": [
+        "T14",
+        "T59"
+      ],
+      "result": "Zmiana endpoint DTO i event field jest widoczna before/after; nieznani zewnętrzni konsumenci oznaczeni unknown; rename nie jest automatycznie compatible.",
+      "port": "java.DetectContracts(catalog source.Catalog, dependencies source.DependencyIndex) source.FactBatch; route/signature/event producer/consumer i unresolved.",
+      "contextManifest": "contexts/T16.json",
+      "contextEntry": "contexts/T16.md"
+    },
+    {
+      "id": "T17",
+      "title": "Dane, JPA i migracje SQL",
+      "epic": "E2",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR08",
+        "FR11"
+      ],
+      "deps": [
+        "T14",
+        "T13",
+        "T59"
+      ],
+      "result": "Unique constraint ma source evidence; destrukcyjna migracja tworzy compatibility topic; rollback unknown pozostaje pytaniem; unsupported SQL dialect ma diagnostic.",
+      "port": "java.DetectData(catalog source.Catalog, dependencies source.DependencyIndex, migrations []source.MigrationSource) source.FactBatch; entity/index/constraint/migration i diagnostyka.",
+      "contextManifest": "contexts/T17.json",
+      "contextEntry": "contexts/T17.md"
+    },
+    {
+      "id": "T18",
+      "title": "Dowody testowe i manifest uruchomienia",
+      "epic": "E2",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR05",
+        "FR19",
+        "FR26"
+      ],
+      "deps": [
+        "T14",
+        "T12"
+      ],
+      "result": "Odkryty test to NOT_RUN; XML bez snapshot manifestu nie daje PASSED; failed/skipped/stale zachowane; zewnętrzne entity XML blokowane; nie uruchamiamy builda repo.",
+      "port": "source.ImportEvidence(ctx context.Context, input EvidenceInput, snapshot review.SnapshotRef) ([]review.Evidence, error); manifest wykonania jest walidowany.",
+      "contextManifest": "contexts/T18.json",
+      "contextEntry": "contexts/T18.md"
+    },
+    {
+      "id": "T19",
+      "title": "Context planner i budżet",
+      "epic": "E2",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR07",
+        "FR10",
+        "FR24"
+      ],
+      "deps": [
+        "T63",
+        "T05"
+      ],
+      "result": "16k profil mieści input+tools+output; pełna metoda albo jawny fragment; 200-file diff dzielony według symbol/lens; omissions i token estimate w manifest.",
+      "port": "analysis.BuildContext(ctx context.Context, task Task, catalog source.Catalog, facts source.FactBatch, budget Budget) (ContextPackage, error); ContextPackage zachowuje deterministic facts i source refs.",
+      "contextManifest": "contexts/T19.json",
+      "contextEntry": "contexts/T19.md"
+    },
+    {
+      "id": "T20",
+      "title": "Port LLM i produkcyjny adapter OpenRouter",
+      "epic": "E3",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR10"
+      ],
+      "deps": [
+        "T05",
+        "T02"
+      ],
+      "result": "openrouter.Client spełnia consumer interface analysis.ModelClient i jest jedynym produkcyjnym adapterem; fake wyłącznie testowy. net/http i encoding/json obsługują key/model/schema/usage/cost; httptest.Server sprawdza błędy HTTP200, auth, timeout/cancel, body limits i brak własnego retry. Real opt-in smoke na syntetycznych danych jest wymagany do kwalifikacji.",
+      "port": "Client.Analyze(ctx context.Context, req analysis.Request) (analysis.Response, error); New(cfg Config, client *http.Client) (*Client, error).",
+      "contextManifest": "contexts/T20.json",
+      "contextEntry": "contexts/T20.md"
+    },
+    {
+      "id": "T21",
+      "title": "Secrets i granica wysyłki",
+      "epic": "E3",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR10",
+        "FR26"
+      ],
+      "deps": [
+        "T19",
+        "T20"
+      ],
+      "result": "Canary secret nie trafia do providera/logów/eksportu; blocked file wykluczony; instrukcja repo nie zmienia allowlist; endpoint allowlisted; ograniczenia detekcji sekretów udokumentowane.",
+      "port": "analysis.PrepareOutgoing(ctx context.Context, pkg ContextPackage, policy OutgoingPolicy) (OutgoingPackage, error); redakcja jest deterministyczna i fail-closed dla blocked paths.",
+      "contextManifest": "contexts/T21.json",
+      "contextEntry": "contexts/T21.md"
+    },
+    {
+      "id": "T22",
+      "title": "Ekstrakcja faktów",
+      "epic": "E3",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR05",
+        "FR09"
+      ],
+      "deps": [
+        "T19",
+        "T67",
+        "T07"
+      ],
+      "result": "Każdy fakt ma source refs albo status unknown; LLM nie nadpisuje deterministic facts; changed method i removed call poprawnie przypisane do stron snapshotu.",
+      "port": "(*analysis.Service).ExtractFacts(ctx context.Context, pkg ContextPackage) (source.FactBatch, error); NewService(client ModelClient) *Service. W produkcji client jest wynikiem NewModelGate.",
+      "contextManifest": "contexts/T22.json",
+      "contextEntry": "contexts/T22.md"
+    },
+    {
+      "id": "T23",
+      "title": "Interpretacja semantyczna",
+      "epic": "E3",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR05",
+        "FR06",
+        "FR09"
+      ],
+      "deps": [
+        "T22",
+        "T11"
+      ],
+      "result": "Behavior before/after, impact i question dla refund partial failure; intent nie wymyślony bez spec; brak kontekstu tworzy unknown; analysis oznaczone AGENT.",
+      "port": "(*analysis.Service).Interpret(ctx context.Context, facts source.FactBatch, pkg ContextPackage, definition definition.ReviewDefinition) (Fragment, error); typ Fragment i ValidatedFragment należą do analysis.",
+      "contextManifest": "contexts/T23.json",
+      "contextEntry": "contexts/T23.md"
+    },
+    {
+      "id": "T24",
+      "title": "Merge fragmentów i runtime harness",
+      "epic": "E3",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR02",
+        "FR09",
+        "FR24"
+      ],
+      "deps": [
+        "T23",
+        "T68"
+      ],
+      "result": "Ten sam claim/evidence dedup po ID i source; sprzeczne claims zachowane z contradicts; model nie może dopisać HUMAN/PASSED; skill routing zależy od lens/policy.",
+      "port": "analysis.Merge(current review.Graph, fragments []ValidatedFragment) (MergeResult, error); runtime skill routing wyznacza manifest zanim powstaje request.",
+      "contextManifest": "contexts/T24.json",
+      "contextEntry": "contexts/T24.md"
+    },
+    {
+      "id": "T25",
+      "title": "Scheduler zadań i checkpoint",
+      "epic": "E3",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR10",
+        "FR22"
+      ],
+      "deps": [
+        "T24",
+        "T28",
+        "T66",
+        "T67"
+      ],
+      "result": "Scheduler ma ograniczoną kolejkę/pulę, context cancel i shutdown. Każde zadanie używa ModelGate; koszt rezerwuje wspólny trwały ledger. Checkpoint tylko po walidowanym fragmencie. Test scheduler nie potrzebuje gotowego TUI; niezależność procesów sprawdzają T64/T65/T49.",
+      "port": "engine.Scheduler.Run(ctx context.Context) error; Enqueue(ctx context.Context, task AnalysisTask) (JobRef, error).",
+      "contextManifest": "contexts/T25.json",
+      "contextEntry": "contexts/T25.md"
+    },
+    {
+      "id": "T26",
+      "title": "Retry, repair i partial result",
+      "epic": "E3",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR04",
+        "FR10",
+        "FR22"
+      ],
+      "deps": [
+        "T25",
+        "T20"
+      ],
+      "result": "Retry 429/5xx max2 z jitter; repair schema max1; nie retry auth/permission; timeout daje częściowy wynik i explicit gaps; budget exhaustion nie jest SUCCESS pełnej analizy.",
+      "port": "analysis.RetryPolicy i execution wrapper z context deadline/cost; transport ModelClient nie retryuje sam. Błędy retryable są rozpoznawane typowo, nie przez string matching.",
+      "contextManifest": "contexts/T26.json",
+      "contextEntry": "contexts/T26.md"
+    },
+    {
+      "id": "T27",
+      "title": "Quality evaluator i wybór modelu",
+      "epic": "E3",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR09",
+        "FR10",
+        "FR24"
+      ],
+      "deps": [
+        "T04",
+        "T23",
+        "T26"
+      ],
+      "result": "Koszt/tokeny/latency i precision/recall zapisane z prompt/model versions; held-out nie w prompt; 3 powtórzenia na przypadek; routing wybiera najtańszy model spełniający progi.",
+      "port": "eval.Evaluate(ctx context.Context, run EvaluationRun, gold GoldDataset) (EvaluationReport, error); raport ma model/prompt/schema/cost.",
+      "contextManifest": "contexts/T27.json",
+      "contextEntry": "contexts/T27.md"
+    },
+    {
+      "id": "T28",
+      "title": "SQLite i atomowy zapis",
+      "epic": "E4",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR22",
+        "FR25"
+      ],
+      "deps": [
+        "T62",
+        "T02"
+      ],
+      "result": "Atomowa transakcja graph+decisions+requirements; expectedVersion konflikt nie nadpisuje; WAL lokalny; worker single writer; kill przed/po commit nie tworzy połowy sesji.",
+      "port": "(*sqlite.Store).Commit(ctx context.Context, mutation engine.Mutation) (engine.CommandResult, error); Load(ctx context.Context, id engine.SessionID) (engine.SessionAggregate, error). SessionStore i CheckpointStore pochodzą z T62.",
+      "contextManifest": "contexts/T28.json",
+      "contextEntry": "contexts/T28.md"
+    },
+    {
+      "id": "T29",
+      "title": "Silnik sesji i komendy",
+      "epic": "E4",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR01",
+        "FR14",
+        "FR22"
+      ],
+      "deps": [
+        "T28",
+        "T62",
+        "T12"
+      ],
+      "result": "C10 stany przestrzegane; repeat commandId same payload zwraca identyczny wynik; inny payload IDEMPOTENCY_CONFLICT; failed job nie zamyka review; wersje snapshotu oddzielne.",
+      "port": "(*engine.Service).CreateSession(ctx context.Context, cmd CreateSessionCommand) (Session, error) oraz bazowy lifecycle/dispatch guards. Szczegółowe RecordDecision/RecordVisit/UpdateSnapshot/RecordFeedback implementują T31/T32/T33/T35.",
+      "contextManifest": "contexts/T29.json",
+      "contextEntry": "contexts/T29.md"
+    },
+    {
+      "id": "T30",
+      "title": "Coverage engine i gaps",
+      "epic": "E4",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR11",
+        "FR12"
+      ],
+      "deps": [
+        "T29",
+        "T11"
+      ],
+      "result": "Przykład 7/12 daje58,3%; visited nie zmienia satisfied; waived osobno; denominator0=N/A; high-risk subset ma własny mianownik; N/A z powodem i unknown w required.",
+      "port": "engine.CalculateCoverage(graph review.Graph, requirements []ReviewRequirement, results []RequirementResult) CoverageReport; czysty rdzeń. Service.GetCoverage(ctx, id) odczytuje bieżącą sesję.",
+      "contextManifest": "contexts/T30.json",
+      "contextEntry": "contexts/T30.md"
+    },
+    {
+      "id": "T31",
+      "title": "Decyzje człowieka i waiver",
+      "epic": "E4",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR14"
+      ],
+      "deps": [
+        "T29",
+        "T30"
+      ],
+      "result": "Tylko HUMAN actor może human_review; rationale wymagane dla waiver i accepted risk; outdated snapshot/expectedVersion odrzucony; history bez nadpisania.",
+      "port": "engine.Service.RecordDecision(ctx context.Context, cmd DecisionCommand, actor Actor) (CommandResult, error); Actor nadany przez kanał, nie JSON klienta.",
+      "contextManifest": "contexts/T31.json",
+      "contextEntry": "contexts/T31.md"
+    },
+    {
+      "id": "T32",
+      "title": "Tracking i głębokość review",
+      "epic": "E4",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR13",
+        "FR17"
+      ],
+      "deps": [
+        "T29",
+        "T30"
+      ],
+      "result": "Repeated visit nie podwaja distinct count; lens i depth zachowane; osobne obejrzane/reviewed/verified; przejście przez dwie projekcje tego samego node nie dubluje coverage.",
+      "port": "engine.Service.RecordVisit(ctx context.Context, cmd VisitCommand, actor Actor) (CommandResult, error); osobne visited/reviewed/depth events.",
+      "contextManifest": "contexts/T32.json",
+      "contextEntry": "contexts/T32.md"
+    },
+    {
+      "id": "T33",
+      "title": "Nowy commit i invalidation",
+      "epic": "E4",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR15"
+      ],
+      "deps": [
+        "T31",
+        "T24",
+        "T14",
+        "T59"
+      ],
+      "result": "Zmiana source hash unieważnia evidence i zależne decyzje; unchanged hash może zachować wynik z provenance; uncertain rename/cross dependency powoduje szersze stale; history dostępna.",
+      "port": "engine.Service.UpdateSnapshot(ctx context.Context, cmd UpdateSnapshotCommand) (CommandResult, error); pure invalidation wylicza zależności i unknown przed transakcją.",
+      "contextManifest": "contexts/T33.json",
+      "contextEntry": "contexts/T33.md"
+    },
+    {
+      "id": "T34",
+      "title": "Recovery workera po przerwaniu",
+      "epic": "E4",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR22"
+      ],
+      "deps": [
+        "T25",
+        "T28",
+        "T29",
+        "T64"
+      ],
+      "result": "Kill w COLLECTING/RUNNING/VALIDATING/SAVING; confirmed commit zachowany; job INTERRUPTED wznawiany z valid checkpoint; drugi worker nie przejmuje żywej blokady.",
+      "port": "engine.Recover(ctx context.Context, store CheckpointStore) (RecoveryReport, error); worker lifecycle T64 wywołuje recovery pod blokadą przed health ready.",
+      "contextManifest": "contexts/T34.json",
+      "contextEntry": "contexts/T34.md"
+    },
+    {
+      "id": "T35",
+      "title": "Feedback i korekta grafu",
+      "epic": "E4",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR14",
+        "FR22"
+      ],
+      "deps": [
+        "T31",
+        "T24"
+      ],
+      "result": "correct/incorrect/missing zapisane z autorem i SHA; korekta claimu nie kasuje starego; wpływa na reanalysis request; feedback nie staje się automatycznie treningiem/provider upload.",
+      "port": "engine.Service.RecordFeedback(ctx context.Context, cmd FeedbackCommand, actor Actor) (CommandResult, error); poprawka grafu ma history/provenance.",
+      "contextManifest": "contexts/T35.json",
+      "contextEntry": "contexts/T35.md"
+    },
+    {
+      "id": "T36",
+      "title": "Projekcje i Review View Model",
+      "epic": "E5",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR17",
+        "FR20"
+      ],
+      "deps": [
+        "T30",
+        "T31",
+        "T32"
+      ],
+      "result": "Roots/lenses zachowują identity i assessment; parent/current/next dostępne; allowed actions pochodzą z engine; projection nie liczy coverage; paging stable cursor.",
+      "port": "presentation.Service.GetView(ctx context.Context, query ViewQuery) (ReviewView, error); projections nie liczą ponownie coverage.",
+      "contextManifest": "contexts/T36.json",
+      "contextEntry": "contexts/T36.md"
+    },
+    {
+      "id": "T37",
+      "title": "Deterministyczne raporty",
+      "epic": "E5",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR19",
+        "FR23"
+      ],
+      "deps": [
+        "T36",
+        "T10"
+      ],
+      "result": "Ten sam input daje identyczny Markdown/JSON/CGL z pominięciem jawnie wyłączonych timestamps; before/after, questions, gaps i waiver widoczne; export escaped i redacted.",
+      "port": "presentation.RenderReport(w io.Writer, graph review.Graph, coverage CoverageReport, opts ReportOptions) error; stabilny porządek i wersjonowany eksport.",
+      "contextManifest": "contexts/T37.json",
+      "contextEntry": "contexts/T37.md"
+    },
+    {
+      "id": "T38",
+      "title": "Kompletny workflow CLI",
+      "epic": "E5",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR01",
+        "FR10",
+        "FR23",
+        "FR25"
+      ],
+      "deps": [
+        "T65",
+        "T37",
+        "T35"
+      ],
+      "result": "Fixture repo przechodzi analyze→status→feedback→export; błędy mają ustalone exit codes; non-interactive pipeline działa; paths z spaces/unicode obsłużone.",
+      "port": "cli.NewRoot(deps Dependencies) *cobra.Command; init/analyze/status/resume/export/validate/feedback/serve/mcp/doctor. Komendy sesji korzystają z localapi.Client, serve z gotowego worker bootstrap; mcp/doctor dostają final handlers w T46/T54.",
+      "contextManifest": "contexts/T38.json",
+      "contextEntry": "contexts/T38.md"
+    },
+    {
+      "id": "T39",
+      "title": "TUI: lewa lista i kolumny",
+      "epic": "E5",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR16",
+        "FR20"
+      ],
+      "deps": [
+        "T36",
+        "T65",
+        "T02"
+      ],
+      "result": "Bubble Tea v2 Model renderuje root categories i progresywne płaskie kolumny z Lip Gloss. Update jest jedynym właścicielem stanu; View zwraca tea.View. I/O odbywa się przez tea.Cmd i wynikowe tea.Msg, bez blokowania event loop i zmiany modelu z goroutine.",
+      "port": "Init() tea.Cmd; Update(tea.Msg) (tea.Model, tea.Cmd); View() tea.View.",
+      "contextManifest": "contexts/T39.json",
+      "contextEntry": "contexts/T39.md"
+    },
+    {
+      "id": "T40",
+      "title": "Nawigacja i historia TUI",
+      "epic": "E5",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR16",
+        "FR17",
+        "FR18"
+      ],
+      "deps": [
+        "T39",
+        "T32",
+        "T69",
+        "T70"
+      ],
+      "result": "Up/Down wybiera; Right/Enter schodzi; Left wraca; historia przywraca focus/scroll; skok z Architecture do wspólnego node nie zmienia ścieżki historii; cykl to link.",
+      "port": "tui.Model.Update mapuje key Msg na gotowe presentation.Navigate z T69 oraz visit Cmd przez local API. Ta karta implementuje wyłącznie integrację terminalową.",
+      "contextManifest": "contexts/T40.json",
+      "contextEntry": "contexts/T40.md"
+    },
+    {
+      "id": "T41",
+      "title": "Evidence viewer i before/after",
+      "epic": "E5",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR05",
+        "FR19"
+      ],
+      "deps": [
+        "T39",
+        "T69",
+        "T70"
+      ],
+      "result": "Kod BASE i HEAD zgodny z SHA, nawet po checkout innego branch; długie linie/Unicode/CRLF czytelne; PASSED/FAILED/NOT_RUN/STALE mają tekstowe etykiety.",
+      "port": "tui evidence Cmd pobiera EvidenceView przez localapi.Client; Bubbles viewport renderuje BASE/HEAD/diff/test. Metoda presentation.Service.GetEvidence jest gotowa w T69.",
+      "contextManifest": "contexts/T41.json",
+      "contextEntry": "contexts/T41.md"
+    },
+    {
+      "id": "T42",
+      "title": "Akcje review i konflikty w TUI",
+      "epic": "E5",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR12",
+        "FR14",
+        "FR20"
+      ],
+      "deps": [
+        "T40",
+        "T31",
+        "T35"
+      ],
+      "result": "Reviewed/waiver/request analysis wywołują engine; optimistic conflict odświeża widok i zachowuje wpisaną rationale; agent result nie podnosi human review.",
+      "port": "tui.Model.Update mapuje akcje do tea.Cmd i engine commands; wynik tea.Msg zawiera wersję i conflict. HUMAN pochodzi z kanału TUI.",
+      "contextManifest": "contexts/T42.json",
+      "contextEntry": "contexts/T42.md"
+    },
+    {
+      "id": "T43",
+      "title": "Terminal resize, klawiatura, mysz",
+      "epic": "E5",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR16",
+        "FR18",
+        "FR25"
+      ],
+      "deps": [
+        "T39",
+        "T40",
+        "T41"
+      ],
+      "result": "Prawdziwe terminale przechodzą resize 80x24/120x40/200x60, Unicode/ASCII, no-color, klawiaturę i opcjonalną mysz. Fokus/scroll pozostają stabilne; aktywne listy i viewport mają wyraźny routing klawiszy; exit/signal przywracają terminal i kursor.",
+      "port": "Obsługa tea.WindowSizeMsg, zdarzeń klawiatury/myszy oraz Bubbles viewport w Model.Update.",
+      "contextManifest": "contexts/T43.json",
+      "contextEntry": "contexts/T43.md"
+    },
+    {
+      "id": "T44",
+      "title": "Search, filtry i status analiz",
+      "epic": "E5",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR17",
+        "FR18",
+        "FR22"
+      ],
+      "deps": [
+        "T42",
+        "T25"
+      ],
+      "result": "Search znajduje semantic title/symbol; filter nie zmienia mianownika; queued/running/wait/error/cancel widoczne; long job nie blokuje wejścia; Esc zamyka overlay.",
+      "port": "tui.Model.Update obsługuje search/filter/palette i job status Msg; filtry nie zmieniają mianownika coverage.",
+      "contextManifest": "contexts/T44.json",
+      "contextEntry": "contexts/T44.md"
+    },
+    {
+      "id": "T45",
+      "title": "API semantyczne i tekst agentów",
+      "epic": "E6",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR20",
+        "FR21",
+        "FR24"
+      ],
+      "deps": [
+        "T36",
+        "T38",
+        "T65"
+      ],
+      "result": "Agent dostaje overview/node/evidence/coverage bez całego grafu; next actions opisane; stale cursor jawny; text fallback ma te same dane/statusy co TUI.",
+      "port": "agent.Service.CallTool(ctx context.Context, call ToolCall, principal AgentPrincipal) (ToolResult, error); versioned envelope i pagination C8.",
+      "contextManifest": "contexts/T45.json",
+      "contextEntry": "contexts/T45.md"
+    },
+    {
+      "id": "T46",
+      "title": "Serwer MCP i uprawnienia",
+      "epic": "E6",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR21",
+        "FR26"
+      ],
+      "deps": [
+        "T45",
+        "T21"
+      ],
+      "result": "Oficjalny Go SDK MCP udostępnia semantyczne API przez stdio; stdout zawiera tylko protokół, logi stderr. Context/deadline docierają do worker API; agent nie może zapisać HUMAN/PASSED. Cancellation, pagination, schema mismatch i real host mają dowody.",
+      "port": "mcp.Server z github.com/modelcontextprotocol/go-sdk; adapter do internal/agent.Service.",
+      "contextManifest": "contexts/T46.json",
+      "contextEntry": "contexts/T46.md"
+    },
+    {
+      "id": "T47",
+      "title": "Graf coding agenta i verifier",
+      "epic": "E6",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR09",
+        "FR24"
+      ],
+      "deps": [
+        "T24",
+        "T07",
+        "T45"
+      ],
+      "result": "Wymyślone source/test passed/human decision odrzucone; poprawny fragment importowany jako authored AGENT; semantic contradiction oznaczone unresolved; nie zastępuje niezależnej oceny.",
+      "port": "agent.VerifyAuthorGraph(proposed review.Graph, sources source.Catalog) VerificationReport; refs i provenance sprawdzane niezależnie od autora.",
+      "contextManifest": "contexts/T47.json",
+      "contextEntry": "contexts/T47.md"
+    },
+    {
+      "id": "T48",
+      "title": "Host adapter i skille użytkowe",
+      "epic": "E6",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR21",
+        "FR24"
+      ],
+      "deps": [
+        "T46",
+        "T47",
+        "T68"
+      ],
+      "result": "Cały workflow get→drill→evidence→propose działa na konkretnym hoście; brak kart uruchamia pełny tekst; instalacja skill bundle nie dubluje routingu; instructions/version manifest.",
+      "port": "Referencyjny host, capability matrix i skill bundle; output jest artefaktem kwalifikacji, nie nowym frameworkiem Go.",
+      "contextManifest": "contexts/T48.json",
+      "contextEntry": "contexts/T48.md"
+    },
+    {
+      "id": "T49",
+      "title": "Wspólna sesja TUI i agent",
+      "epic": "E6",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR14",
+        "FR20",
+        "FR22"
+      ],
+      "deps": [
+        "T46",
+        "T42",
+        "T34",
+        "T65"
+      ],
+      "result": "Decyzja TUI widoczna agentowi; równoległy outdated write odrzucony; jeden writer; restart nie gubi subscribers state; token pliku nie jest dostępny innemu user.",
+      "port": "Rozszerzenie local API o GET /v1/events z lastVersion i zdarzeniem resync-required przy luce; shared-session qualification TUI/MCP/worker. Komendy/queries są gotowe w T65.",
+      "contextManifest": "contexts/T49.json",
+      "contextEntry": "contexts/T49.md"
+    },
+    {
+      "id": "T50",
+      "title": "CI i kontrola aktualności raportu",
+      "epic": "E6",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR15",
+        "FR23"
+      ],
+      "deps": [
+        "T37",
+        "T38",
+        "T33"
+      ],
+      "result": "Raport dla poprzedniego HEAD daje exit5; policy gap exit3; waiver widoczny; default read-only bez postowania/approve; przykład pipeline nie ujawnia API keys.",
+      "port": "cli CI validate: raport SHA/policy → typed result i exit code. Brak mutacji review w domyślnym CI.",
+      "contextManifest": "contexts/T50.json",
+      "contextEntry": "contexts/T50.md"
+    },
+    {
+      "id": "T51",
+      "title": "Pakiety na wspierane OS",
+      "epic": "E7",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR25"
+      ],
+      "deps": [
+        "T38",
+        "T43",
+        "T46",
+        "T02"
+      ],
+      "result": "GoReleaser i natywne runner buildy CGO wytwarzają pięć artefaktów: Windows amd64 .exe, Linux amd64/arm64, macOS amd64/arm64. Parser/grammar są w binarce; brak JRE/Go i własnych DLL. Linux ma baseline Ubuntu24.04/libc; OS biblioteki jawne. Git pozostaje jawną zależnością analizy. Checksums/SBOM/licencje i dependency audit oraz clean start są zaliczone.",
+      "port": "Artefakty + manifest platform/hash/toolchain/native dependencies; konfiguracja GoReleaser i CI build matrix.",
+      "contextManifest": "contexts/T51.json",
+      "contextEntry": "contexts/T51.md"
+    },
+    {
+      "id": "T52",
+      "title": "Onboarding i przykładowe repo",
+      "epic": "E7",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR25",
+        "FR24"
+      ],
+      "deps": [
+        "T51",
+        "T48",
+        "T50",
+        "T60"
+      ],
+      "result": "Onboarding prowadzi przez Homebrew lub Scoop/ZIP do doctor, API key, model/cost i pierwszej analizy; Git jest sprawdzany. Offline można otworzyć sesję. Przykładowe repo, upgrade/uninstall i host MCP mają odtwarzalną instrukcję; runtime Go/JDK nie jest potrzebny.",
+      "port": "Instrukcja użytkownika, sample repo i sprawdzony walkthrough instalacji/analizy/review.",
+      "contextManifest": "contexts/T52.json",
+      "contextEntry": "contexts/T52.md"
+    },
+    {
+      "id": "T53",
+      "title": "Migracje, backup i restore",
+      "epic": "E7",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR22",
+        "FR25"
+      ],
+      "deps": [
+        "T28",
+        "T51",
+        "T65"
+      ],
+      "result": "Backup spójny także przy WAL; old fixture DB migrowana bez utraty historii; przerwanie migracji odtwarza backup; downgrade nie otwiera po cichu nowszej bazy.",
+      "port": "sqlite.Store.Backup(ctx context.Context, destination string) (BackupRef, error); Restore(ctx, backup) (RestoreReport, error) i Migrate(ctx) error, z kontrolą wersji.",
+      "contextManifest": "contexts/T53.json",
+      "contextEntry": "contexts/T53.md"
+    },
+    {
+      "id": "T54",
+      "title": "Diagnostyka i runbook",
+      "epic": "E7",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR10",
+        "FR25",
+        "FR26"
+      ],
+      "deps": [
+        "T34",
+        "T51",
+        "T21"
+      ],
+      "result": "CorrelationId/job state/budgets widoczne; no code/secrets default; provider429/storage full/repo missing mają nextAction; bundle manifest preview; brak automatycznej wysyłki.",
+      "port": "cli doctor i diagnostyka opt-in; typed DiagnosticReport, preview/redaction przed zapisem bundle. Brak automatycznej wysyłki.",
+      "contextManifest": "contexts/T54.json",
+      "contextEntry": "contexts/T54.md"
+    },
+    {
+      "id": "T55",
+      "title": "Regresja end-to-end i parytet UI",
+      "epic": "E7",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR01",
+        "FR12",
+        "FR15",
+        "FR20",
+        "FR22"
+      ],
+      "deps": [
+        "T44",
+        "T49",
+        "T50",
+        "T53",
+        "T27"
+      ],
+      "result": "Analyze→TUI→agent→human decision→new SHA→stale→reanalyze→export→restart działa; same coverage we wszystkich surfaces; 3 OS; harness16k; bez pominiętych FR.",
+      "port": "E2E evidence C9 dla pełnego workflow, real worker/binary, fake HTTP granica; nie dodaje runtime service.",
+      "contextManifest": "contexts/T55.json",
+      "contextEntry": "contexts/T55.md"
+    },
+    {
+      "id": "T56",
+      "title": "Security i performance qualification",
+      "epic": "E7",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR26",
+        "FR01",
+        "FR02",
+        "FR03",
+        "FR06"
+      ],
+      "deps": [
+        "T54",
+        "T55"
+      ],
+      "result": "Prompt injection/path traversal/ANSI/XML/secrets/provenance forgery blocked; profile load spełnia p95 i memory; storage full nie gubi potwierdzonego commitu.",
+      "port": "Threat/performance reports i odtwarzalne fixtures/benchmarks; kwalifikacja publicznego produktu, nie port biznesowy.",
+      "contextManifest": "contexts/T56.json",
+      "contextEntry": "contexts/T56.md"
+    },
+    {
+      "id": "T57",
+      "title": "Odbiór jakości i użyteczności",
+      "epic": "E7",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR16",
+        "FR17",
+        "FR19",
+        "FR05"
+      ],
+      "deps": [
+        "T55",
+        "T27"
+      ],
+      "result": "8 reviewerów x4 zmiany; accuracy/time mierzone; precision95%/recall85% osiągnięte; niespełnienie oznacza poprawę i ponowną ocenę, a zmiana progu wymaga nowej wersji PRD; uczestnik wykonuje keyboard-only workflow.",
+      "port": "Counterbalanced baseline study i held-out eval z evidence; artefakt odbioru, nie Go interface.",
+      "contextManifest": "contexts/T57.json",
+      "contextEntry": "contexts/T57.md"
+    },
+    {
+      "id": "T58",
+      "title": "Release gate i utrzymanie",
+      "epic": "E7",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR25"
+      ],
+      "deps": [
+        "T56",
+        "T57",
+        "T52"
+      ],
+      "result": "Wszystkie Q01–Q70 i FR/NFR mają dowody dla jednego release candidate; pięć artefaktów i kanały instalacji są sprawdzone, migracja/restore oraz held-out quality zaliczone. Brak high/critical data-loss/security bugs; publikacja artefaktów i wsparcie posiadają właściciela.",
+      "port": "Release report, manifest i runbook; wszystkie taski done z konkretnym evidence.",
+      "contextManifest": "contexts/T58.json",
+      "contextEntry": "contexts/T58.md"
+    },
+    {
+      "id": "T59",
+      "title": "Lokalne powiązania symboli Java i niepewność",
+      "epic": "E2",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR07",
+        "FR08",
+        "FR15"
+      ],
+      "deps": [
+        "T14",
+        "T02"
+      ],
+      "result": "Indeks rozwiązuje jawne lokalne referencje przez package/import/nazwę/typ i sygnaturę w katalogu snapshotu. Direct call/bean refs zawierają źródło i poziom pewności. Ambiguous overload, reflection, generowane typy i zewnętrzna hierarchia pozostają unknown z kandydatami; brak repo build/classpath/JVM. Konserwatywna invalidation obejmuje nierozstrzygnięte zależności.",
+      "port": "java.Resolve(ctx context.Context, catalog source.Catalog) (source.DependencyIndex, error).",
+      "contextManifest": "contexts/T59.json",
+      "contextEntry": "contexts/T59.md"
+    },
+    {
+      "id": "T60",
+      "title": "Homebrew i Scoop: instalacja oraz upgrade",
+      "epic": "E7",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR25"
+      ],
+      "deps": [
+        "T51"
+      ],
+      "result": "Własny Homebrew tap ma Formula dla macOS/Linux amd64/arm64 z właściwymi URL/SHA256 i zależnością Git; Scoop bucket instaluje Windows amd64 .exe i Git. Clean install/version/doctor/upgrade/uninstall zachowują dane. Manifest Winget jest przygotowany i walidowany; akceptacja zewnętrznego katalogu nie blokuje działających kanałów GA. Dokumentuje się rzeczywistą nazwę tap/bucket po wyborze właściciela.",
+      "port": "Formula/changegraph.rb, bucket/changegraph.json, manifests/winget/; release channel evidence.",
+      "contextManifest": "contexts/T60.json",
+      "contextEntry": "contexts/T60.md"
+    },
+    {
+      "id": "T61",
+      "title": "Kontrakt katalogu źródeł i faktów Go",
+      "epic": "E0",
+      "hours": [
+        4,
+        6
+      ],
+      "fr": [
+        "FR04",
+        "FR07",
+        "FR08"
+      ],
+      "deps": [
+        "T05"
+      ],
+      "result": "ChangeSet, Catalog, DependencyIndex i FactBatch mają jednego właściciela source. Ref BASE/HEAD, hash, kompletność, unresolved candidates i immutable bytes przechodzą roundtrip; source nie importuje swoich podpakietów git/java/pipeline ani analysis.",
+      "port": "source.ChangeSet, Catalog, LanguageProfile, DependencyIndex, Fact, FactBatch, MigrationSource; NewCatalog(snapshot review.SnapshotRef, files []File) (Catalog, error); Lookup(ref review.SourceRef) (Source, error).",
+      "contextManifest": "contexts/T61.json",
+      "contextEntry": "contexts/T61.md"
+    },
+    {
+      "id": "T62",
+      "title": "Kontrakt sesji i atomowego store Go",
+      "epic": "E4",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR14",
+        "FR22"
+      ],
+      "deps": [
+        "T06",
+        "T11"
+      ],
+      "result": "SessionAggregate, Version, command DTO i SessionStore powstają przed adapterem SQLite i engine.Service. Jedna mutacja przechowuje stan, commandId, payload hash i oryginalny wynik; kontrakt odróżnia duplicate, idempotency conflict i version conflict.",
+      "port": "engine.SessionID, Version, SessionAggregate, Mutation, CommandResult, Actor i DTO C5; SessionStore: Commit(ctx context.Context, mutation Mutation) (CommandResult, error), Load(ctx context.Context, id SessionID) (SessionAggregate, error); CheckpointStore: SaveCheckpoint(ctx, id, checkpoint) error, ListInterrupted(ctx) ([]Checkpoint, error).",
+      "contextManifest": "contexts/T62.json",
+      "contextEntry": "contexts/T62.md"
+    },
+    {
+      "id": "T63",
+      "title": "Integracja kolektora, detektorów i faktów",
+      "epic": "E2",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR07",
+        "FR08",
+        "FR09",
+        "FR26"
+      ],
+      "deps": [
+        "T13",
+        "T15",
+        "T16",
+        "T17",
+        "T18",
+        "T59"
+      ],
+      "result": "Jeden pipeline wywołuje bezpieczny Git collector, indeks/resolver, detektory Spring/API/danych i import dowodów. Wynik zawiera SourceCatalog oraz deterministic facts dla context/analysis; fixture udowadnia obecność wyniku każdego detektora. Path guards działają przed każdym odczytem.",
+      "port": "pipeline.CollectFacts(ctx context.Context, req Request) (Result, error); Request {Repo, Revisions, Options, EvidenceInputs}; Result {Catalog source.Catalog, Dependencies source.DependencyIndex, Facts source.FactBatch, Evidence []review.Evidence}.",
+      "contextManifest": "contexts/T63.json",
+      "contextEntry": "contexts/T63.md"
+    },
+    {
+      "id": "T64",
+      "title": "Proces workera, discovery i uprawnienia",
+      "epic": "E4",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR22",
+        "FR25",
+        "FR26"
+      ],
+      "deps": [
+        "T29"
+      ],
+      "result": "Dwa równoległe starty tworzą jednego workera; discovery publikuje port/protocol/instanceID atomowo po gotowości. Token i discovery są dostępne tylko bieżącemu użytkownikowi. Stary PID/pliki nie pozwalają przejąć żywej blokady; wyjście klienta nie kończy workera.",
+      "port": "worker.Run(ctx context.Context, cfg Config, handler http.Handler) error; Discover(ctx context.Context, dir string) (Endpoint, error); StartOrConnect(ctx context.Context, cfg Config) (Endpoint, error).",
+      "contextManifest": "contexts/T64.json",
+      "contextEntry": "contexts/T64.md"
+    },
+    {
+      "id": "T65",
+      "title": "Lokalne API Go: serwer, klient i composition root",
+      "epic": "E5",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR01",
+        "FR10",
+        "FR14",
+        "FR19",
+        "FR20",
+        "FR22",
+        "FR26"
+      ],
+      "deps": [
+        "T64",
+        "T34",
+        "T26",
+        "T35",
+        "T36",
+        "T69",
+        "T33"
+      ],
+      "result": "Wersjonowany HTTP JSON serwer/klient łączy osobne procesy z engine i presentation. Auth/protocol/role/size/deadline są sprawdzane przed dispatch. Loopback API jest gotowe przed klientami CLI/TUI/MCP; feedback, analysis status, decision i evidence działają przez rzeczywisty transport.",
+      "port": "localapi.NewHandler(services Services, credentials Credentials) http.Handler; NewClient(endpoint Endpoint, client *http.Client) *Client; Client.Call(ctx context.Context, req Request) (Response, error). Protokół i komendy: GO-EXECUTION §3.",
+      "contextManifest": "contexts/T65.json",
+      "contextEntry": "contexts/T65.md"
+    },
+    {
+      "id": "T66",
+      "title": "Trwały budżet kosztu i atomowe rezerwacje",
+      "epic": "E3",
+      "hours": [
+        8,
+        12
+      ],
+      "fr": [
+        "FR10",
+        "FR22"
+      ],
+      "deps": [
+        "T28",
+        "T20"
+      ],
+      "result": "Kwoty są integer micro-USD. Reserve atomowo uwzględnia spent+reserved; dwa żądania nie mogą użyć tego samego salda. Timeout/UNKNOWN zachowuje rezerwację po restarcie. Settle jest idempotentne; nieznana cena w trybie hard cap blokuje request.",
+      "port": "analysis.BudgetLedger: Reserve(ctx context.Context, req ReservationRequest) (Reservation, error), Settle(ctx context.Context, result Settlement) error, Get(ctx context.Context, id BudgetID) (BudgetState, error). Sqlite BudgetStore spełnia ten interface.",
+      "contextManifest": "contexts/T66.json",
+      "contextEntry": "contexts/T66.md"
+    },
+    {
+      "id": "T67",
+      "title": "Bramka wywołań modelu: redakcja, cena i budżet",
+      "epic": "E3",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR10",
+        "FR26"
+      ],
+      "deps": [
+        "T66",
+        "T21"
+      ],
+      "result": "Każde wywołanie facts/interpretation/repair/retry przechodzi PrepareOutgoing i rezerwację górnego kosztu przed HTTP. Brak ważnej ceny/ceiling albo wyczerpany budżet oznacza zero requestów. Timeout nie zwalnia rezerwacji; cena obejmuje wszystkie rozliczane tokeny i dopuszczone trasy providera.",
+      "port": "analysis.NewModelGate(inner ModelClient, ledger BudgetLedger, prices PriceSource, policy OutgoingPolicy) ModelClient; PriceSource.Quote(ctx context.Context, req Request) (PriceQuote, error).",
+      "contextManifest": "contexts/T67.json",
+      "contextEntry": "contexts/T67.md"
+    },
+    {
+      "id": "T68",
+      "title": "Development skills, role i pakiet zadania Go",
+      "epic": "E0",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR24"
+      ],
+      "deps": [
+        "T03"
+      ],
+      "result": "AGENTS, role i development skills z HARNESS istnieją jako pliki; routing wybiera właściwy skill i wskazane referencje. AGENTS <=600 słów, rola <=500; pakiet karty mieści profil16k i nie wymaga rozmowy. Reviewer ma read-only; brak właściwego tool/permission jest jawny.",
+      "port": "Pliki AGENTS.md, role z HARNESS §3, development skills clarify-change/write-review-spec/split-work/implement-task/verify-contract/review-diff/diagnose-failure/handoff-task/qualify-release. T03 ValidateManifest sprawdza ich pakiet.",
+      "contextManifest": "contexts/T68.json",
+      "contextEntry": "contexts/T68.md"
+    },
+    {
+      "id": "T69",
+      "title": "Rdzeń nawigacji i evidence w presentation",
+      "epic": "E5",
+      "hours": [
+        6,
+        10
+      ],
+      "fr": [
+        "FR05",
+        "FR17",
+        "FR19",
+        "FR20"
+      ],
+      "deps": [
+        "T36",
+        "T18",
+        "T12"
+      ],
+      "result": "Czyste Navigate i Service.GetEvidence powstają w presentation przed TUI i local API. History/focus/scroll oraz cycle link są niezależne od terminala. Evidence pochodzi z immutable snapshotu; zmiana working tree nie zmienia BASE/HEAD.",
+      "port": "presentation.Navigate(state NavigationState, cmd NavigationCommand) (NavigationState, error); (*Service).GetEvidence(ctx context.Context, session engine.SessionID, id review.EvidenceID) (EvidenceView, error); consumer SourceReader w presentation.",
+      "contextManifest": "contexts/T69.json",
+      "contextEntry": "contexts/T69.md"
+    },
+    {
+      "id": "T70",
+      "title": "Rejestr akcji, key bindings i pomoc TUI",
+      "epic": "E5",
+      "hours": [
+        4,
+        6
+      ],
+      "fr": [
+        "FR16",
+        "FR17",
+        "FR18",
+        "FR20"
+      ],
+      "deps": [
+        "T39"
+      ],
+      "result": "Jeden rejestr key.Binding/ActionID/scope/help/availability zasila dispatcher i pomoc. Konflikt bindingów w jednym scope jest odrzucony; tekst/paste nie uruchamia skrótów; event jest konsumowany raz. Pomoc pokazuje aktywne skróty i fallback bez Alt. Karta dostarcza routing; handlery formularzy/palety powstają w T42/T44.",
+      "port": "tui.ActionID, InputScope, BindingSpec, ActionAvailability; ResolveAction(msg tea.KeyPressMsg, scope InputScope, available ActionAvailability) (ActionID, bool); ValidateBindings(bindings []BindingSpec) error. Pomoc i przyszła paleta odczytują ten sam rejestr.",
+      "contextManifest": "contexts/T70.json",
+      "contextEntry": "contexts/T70.md"
+    }
+  ],
+  "contextProfile": "dev16k",
+  "contextProtocol": "CONTEXT-PROTOCOL.md",
+  "handoffSchema": "schemas/task-handoff.schema.json"
+}

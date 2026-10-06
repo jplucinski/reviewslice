@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T42",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T40",
+    "T31",
+    "T35"
+  ],
+  "role": "TUI/UX Engineer",
+  "allowedPaths": [
+    "internal/tui/actions.go",
+    "internal/tui/actions_test.go",
+    "internal/tui/forms.go",
+    "internal/tui/confirm.go",
+    "internal/tui/quit.go",
+    "internal/tui/quit_test.go"
+  ],
+  "entryPacket": "contexts/T42/01-forms.md",
+  "phases": [
+    {
+      "id": "T42.1",
+      "title": "Formularze decyzji",
+      "packet": "contexts/T42/01-forms.md",
+      "packetSha256": "14da3f8338bf7146601d5521af102d9023fbc7b79b614f017d8d7e3ad1246617",
+      "packetEstimatedTokens": 1459,
+      "checkpointFrom": null,
+      "stageOutput": "form state/submit tests",
+      "mandatoryDetails": [
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 71,
+            "end": 90
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "6. Formularze decyzji i potwierdzenia",
+          "estimatedTokens": 780
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT42Stage1 w istniejącym *_test.go karty: go test ./internal/tui -run ^TestT42Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T42.2",
+      "title": "Konflikt i powtórzenie",
+      "packet": "contexts/T42/02-conflict.md",
+      "packetSha256": "ed52c290edcf59a1630c2cb076506c512bdd81facac4f6565f5ac447f667b81f",
+      "packetEstimatedTokens": 1464,
+      "checkpointFrom": "T42.1",
+      "stageOutput": "conflict/replay tests",
+      "mandatoryDetails": [
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 71,
+            "end": 90
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "6. Formularze decyzji i potwierdzenia",
+          "estimatedTokens": 780
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT42Stage2 w istniejącym *_test.go karty: go test ./internal/tui -run ^TestT42Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T42.3",
+      "title": "Wyjście i niezapisany tekst",
+      "packet": "contexts/T42/03-quit.md",
+      "packetSha256": "f14b4e65aa17a1034370ec01f95df2f1d0fa65a6f2a5c1b79f1e8b5cedf2f75d",
+      "packetEstimatedTokens": 1557,
+      "checkpointFrom": "T42.2",
+      "stageOutput": "quit/dirty form tests",
+      "mandatoryDetails": [
+        {
+          "path": "KEYBINDINGS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 71,
+            "end": 90
+          },
+          "sha256": "8f8fdcfb2cb9b563bf65126a6f37a4c79c4f31cc0284630f66f533542fdc2e1b",
+          "section": "6. Formularze decyzji i potwierdzenia",
+          "estimatedTokens": 780
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT42Stage3 w istniejącym *_test.go karty: go test ./internal/tui -run ^TestT42Stage3$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T40",
+      "consumer": "T42",
+      "mode": "contract",
+      "requiredExports": [
+        "T40:contract",
+        "T40:fixture"
+      ],
+      "payload": "navigation ActionID mapping i focus/history behavior cases",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T31",
+      "consumer": "T42",
+      "mode": "contract",
+      "requiredExports": [
+        "T31:contract",
+        "T31:fixture"
+      ],
+      "payload": "RecordDecision/ProposeDecision, Actor channel guards i decision fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T35",
+      "consumer": "T42",
+      "mode": "contract",
+      "requiredExports": [
+        "T35:contract",
+        "T35:fixture"
+      ],
+      "payload": "RecordFeedback, feedback DTO/history i reanalysis fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T42:contract",
+    "T42:fixture",
+    "T42:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T42:check:1",
+      "command": "go test ./internal/tui -run '^TestDecisionAction$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T42:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

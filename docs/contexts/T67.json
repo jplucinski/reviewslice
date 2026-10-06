@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T67",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T66",
+    "T21"
+  ],
+  "role": "Go/LLM Engineer",
+  "allowedPaths": [
+    "internal/analysis/model_gate.go",
+    "internal/analysis/pricing.go",
+    "internal/analysis/model_gate_test.go"
+  ],
+  "entryPacket": "contexts/T67/01-main.md",
+  "phases": [
+    {
+      "id": "T67.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T67/01-main.md",
+      "packetSha256": "0f8b2ae2d7cad2d93051ed2e3bec72f1e2874d92ff2f58ba8700fda2cdc3bc91",
+      "packetEstimatedTokens": 1932,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 109,
+            "end": 120
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "5. Koszt, retry i restart",
+          "estimatedTokens": 780
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T66",
+      "consumer": "T67",
+      "mode": "contract",
+      "requiredExports": [
+        "T66:contract",
+        "T66:fixture"
+      ],
+      "payload": "BudgetLedger/Reservation/Settlement/BudgetState, micro-USD and durable schema",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T21",
+      "consumer": "T67",
+      "mode": "contract",
+      "requiredExports": [
+        "T21:contract",
+        "T21:fixture"
+      ],
+      "payload": "PrepareOutgoing/PrepareOutgoingRequest i OutgoingPolicy, redaction fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T67:contract",
+    "T67:fixture",
+    "T67:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T67:check:1",
+      "command": "go test ./internal/analysis -run '^TestModelGate$' -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T67:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T67:check:3",
+      "command": "go test -race ./internal/analysis -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

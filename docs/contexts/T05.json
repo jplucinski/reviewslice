@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T05",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T01"
+  ],
+  "role": "Protocol Engineer",
+  "allowedPaths": [
+    "internal/review/types.go",
+    "internal/review/types_test.go",
+    "internal/review/ids.go",
+    "internal/review/errors.go"
+  ],
+  "entryPacket": "contexts/T05/01-main.md",
+  "phases": [
+    {
+      "id": "T05.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T05/01-main.md",
+      "packetSha256": "295235722f52ffa1c34338b14dcc26dbf7bb3cb8379aa1de637084bf6a572295",
+      "packetEstimatedTokens": 1622,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "CONTRACTS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 28,
+            "end": 51
+          },
+          "sha256": "6c36c4ec625bf7e32b73b2ec6872844798d0992502a3495d8c5d091860b4a717",
+          "section": "2. Model C1",
+          "estimatedTokens": 640
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T01",
+      "consumer": "T05",
+      "mode": "contract",
+      "requiredExports": [
+        "T01:contract",
+        "T01:fixture"
+      ],
+      "payload": "go.mod/go.sum/toolchain, layout i polecenia build/check",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T05:contract",
+    "T05:fixture",
+    "T05:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T05:check:1",
+      "command": "go test ./internal/review -run '^TestJSONContract$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T05:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

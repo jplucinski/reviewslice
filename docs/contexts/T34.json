@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T34",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T25",
+    "T28",
+    "T29",
+    "T64"
+  ],
+  "role": "Backend/Storage Engineer",
+  "allowedPaths": [
+    "internal/engine/recovery.go",
+    "internal/engine/recovery_test.go",
+    "internal/worker/lifecycle.go"
+  ],
+  "entryPacket": "contexts/T34/01-main.md",
+  "phases": [
+    {
+      "id": "T34.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T34/01-main.md",
+      "packetSha256": "a67a2922a2097ca6df93a6f25220062e211c72727468cb54054d0dd4bcfa4505",
+      "packetEstimatedTokens": 1693,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 80,
+            "end": 102
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "3. Worker i lokalny protokół",
+          "estimatedTokens": 997
+        },
+        {
+          "path": "CONTRACTS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 149,
+            "end": 156
+          },
+          "sha256": "6c36c4ec625bf7e32b73b2ec6872844798d0992502a3495d8c5d091860b4a717",
+          "section": "7. Stany C10",
+          "estimatedTokens": 227
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T25",
+      "consumer": "T34",
+      "mode": "contract",
+      "requiredExports": [
+        "T25:contract",
+        "T25:fixture"
+      ],
+      "payload": "Scheduler/AnalysisRunner/job commands, job states i checkpoint shape",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T28",
+      "consumer": "T34",
+      "mode": "contract",
+      "requiredExports": [
+        "T28:contract",
+        "T28:fixture"
+      ],
+      "payload": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T29",
+      "consumer": "T34",
+      "mode": "contract",
+      "requiredExports": [
+        "T29:contract",
+        "T29:fixture"
+      ],
+      "payload": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T64",
+      "consumer": "T34",
+      "mode": "contract",
+      "requiredExports": [
+        "T64:contract",
+        "T64:fixture"
+      ],
+      "payload": "worker.Run/StartOrConnect/Endpoint/Config and discovery/auth files semantics",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T34:contract",
+    "T34:fixture",
+    "T34:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T34:check:1",
+      "command": "go test ./internal/engine -run '^TestRecover$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T34:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T34:check:3",
+      "command": "go test -race ./internal/engine -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

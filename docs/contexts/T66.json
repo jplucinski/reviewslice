@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T66",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T28",
+    "T20"
+  ],
+  "role": "Go/Storage Engineer",
+  "allowedPaths": [
+    "internal/analysis/budget.go",
+    "internal/adapters/sqlite/budget.go",
+    "internal/adapters/sqlite/budget_test.go",
+    "internal/adapters/sqlite/migrations/002_budget.sql"
+  ],
+  "entryPacket": "contexts/T66/01-main.md",
+  "phases": [
+    {
+      "id": "T66.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T66/01-main.md",
+      "packetSha256": "c604f7f8b90adab3b4bad4282651f6439803fbcc2951b02853cefbb52c425042",
+      "packetEstimatedTokens": 1854,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 109,
+            "end": 120
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "5. Koszt, retry i restart",
+          "estimatedTokens": 780
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T28",
+      "consumer": "T66",
+      "mode": "contract",
+      "requiredExports": [
+        "T28:contract",
+        "T28:fixture"
+      ],
+      "payload": "sqlite.New/Commit/Load/checkpoints, schema version i atomic dedup tests",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T20",
+      "consumer": "T66",
+      "mode": "contract",
+      "requiredExports": [
+        "T20:contract",
+        "T20:fixture"
+      ],
+      "payload": "ModelClient/Request/Response/ProviderError, usage semantics i sanitized HTTP fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T66:contract",
+    "T66:fixture",
+    "T66:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T66:check:1",
+      "command": "go test ./internal/adapters/sqlite -run '^TestBudgetLedger$' -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T66:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T66:check:3",
+      "command": "go test -race ./internal/adapters/sqlite -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

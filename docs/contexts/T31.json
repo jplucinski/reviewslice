@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T31",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T29",
+    "T30"
+  ],
+  "role": "Backend/Storage Engineer",
+  "allowedPaths": [
+    "internal/engine/decision.go",
+    "internal/engine/decision_test.go"
+  ],
+  "entryPacket": "contexts/T31/01-main.md",
+  "phases": [
+    {
+      "id": "T31.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T31/01-main.md",
+      "packetSha256": "839e29148bd3b9ca0c5d0b4b24e70e9b93ee3959e9feb367ef54f29cbcc299e9",
+      "packetEstimatedTokens": 1544,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "PRD.md",
+          "selector": {
+            "kind": "lines",
+            "start": 81,
+            "end": 91
+          },
+          "sha256": "5cf2a57b40509d4b9d2591b0079005c835b52a652d0c8f6737059872bb1b68c4",
+          "section": "7. Review coverage — semantyka obowiązkowa",
+          "estimatedTokens": 505
+        },
+        {
+          "path": "CONTRACTS.md",
+          "selector": {
+            "kind": "lines",
+            "start": 126,
+            "end": 129
+          },
+          "sha256": "6c36c4ec625bf7e32b73b2ec6872844798d0992502a3495d8c5d091860b4a717",
+          "section": "Granica tożsamości człowieka",
+          "estimatedTokens": 187
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T29",
+      "consumer": "T31",
+      "mode": "contract",
+      "requiredExports": [
+        "T29:contract",
+        "T29:fixture"
+      ],
+      "payload": "engine.New/Service lifecycle, Session/CommandResult i command transaction guards",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T30",
+      "consumer": "T31",
+      "mode": "contract",
+      "requiredExports": [
+        "T30:contract",
+        "T30:fixture"
+      ],
+      "payload": "CalculateCoverage/GetCoverage, numerator/denominator/waiver fixtures",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T31:contract",
+    "T31:fixture",
+    "T31:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T31:check:1",
+      "command": "go test ./internal/engine -run '^TestDecision$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T31:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

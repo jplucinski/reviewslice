@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T49",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T46",
+    "T42",
+    "T34",
+    "T65"
+  ],
+  "role": "Backend/Storage Engineer",
+  "allowedPaths": [
+    "internal/engine/shared.go",
+    "internal/engine/shared_test.go",
+    "internal/transport/localapi/events.go",
+    "internal/transport/localapi/events_test.go",
+    "internal/tui/events.go",
+    "internal/agent/events.go"
+  ],
+  "entryPacket": "contexts/T49/01-events.md",
+  "phases": [
+    {
+      "id": "T49.1",
+      "title": "Strumień i resync",
+      "packet": "contexts/T49/01-events.md",
+      "packetSha256": "46cf2ca8c2e984d3334d85d4ba9bb1a8f1c631c816936efbaf44b66e278b23f1",
+      "packetEstimatedTokens": 1511,
+      "checkpointFrom": null,
+      "stageOutput": "events contract/tests",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 80,
+            "end": 102
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "3. Worker i lokalny protokół",
+          "estimatedTokens": 997
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": false,
+      "checkRecipe": "Etap definiuje nazwany test TestT49Stage1 w istniejącym *_test.go karty: go test ./internal/transport/localapi -run ^TestT49Stage1$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Rodzic pozostaje in_progress."
+    },
+    {
+      "id": "T49.2",
+      "title": "TUI i agent",
+      "packet": "contexts/T49/02-parity.md",
+      "packetSha256": "440962b51b95309f632bd217968b16180459350be7526286cf34c77b509362f4",
+      "packetEstimatedTokens": 1710,
+      "checkpointFrom": "T49.1",
+      "stageOutput": "shared-session evidence",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 80,
+            "end": 102
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "3. Worker i lokalny protokół",
+          "estimatedTokens": 997
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Etap definiuje nazwany test TestT49Stage2 w istniejącym *_test.go karty: go test ./internal/transport/localapi -run ^TestT49Stage2$ -count=1 -v. Asercje wynikają z Bieżący etap oraz stageOutput; wykonanie min1 test. Następnie wszystkie requiredChecks rodzica."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T46",
+      "consumer": "T49",
+      "mode": "contract",
+      "requiredExports": [
+        "T46:contract",
+        "T46:fixture"
+      ],
+      "payload": "MCP stdio launch/capabilities/schema i agent credential integration",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T42",
+      "consumer": "T49",
+      "mode": "contract",
+      "requiredExports": [
+        "T42:contract",
+        "T42:fixture"
+      ],
+      "payload": "forms/confirm/quit handlers, draft/commandID semantics i conflict fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T34",
+      "consumer": "T49",
+      "mode": "contract",
+      "requiredExports": [
+        "T34:contract",
+        "T34:fixture"
+      ],
+      "payload": "Recover/ResumeJob, checkpoint+ledger recovery i kill/restart evidence",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T65",
+      "consumer": "T49",
+      "mode": "contract",
+      "requiredExports": [
+        "T65:contract",
+        "T65:fixture"
+      ],
+      "payload": "localapi.NewHandler/NewClient/Call, wire DTO/operation enum and app constructors",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T49:contract",
+    "T49:fixture",
+    "T49:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T49:check:1",
+      "command": "go test ./internal/transport/localapi -run TestEvents -count=1 -v",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T49:check:2",
+      "command": "go test ./internal/engine -run '^TestSharedSession$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T49:check:3",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T49:check:4",
+      "command": "go test -race ./internal/engine -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}

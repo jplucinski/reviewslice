@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T16",
+  "status": "planned",
+  "profile": "dev16k",
+  "prerequisites": [
+    "T14",
+    "T59"
+  ],
+  "role": "Go Engineer — analiza Java/Spring",
+  "allowedPaths": [
+    "internal/source/java/contracts.go",
+    "internal/source/java/contracts_test.go"
+  ],
+  "entryPacket": "contexts/T16/01-main.md",
+  "phases": [
+    {
+      "id": "T16.1",
+      "title": "Realizacja karty",
+      "packet": "contexts/T16/01-main.md",
+      "packetSha256": "176c0b13fe4a93d1a65d50f91420b053a8e63826e87be740468b463b8d63f950",
+      "packetEstimatedTokens": 1480,
+      "checkpointFrom": null,
+      "stageOutput": "wynik i checks karty",
+      "mandatoryDetails": [
+        {
+          "path": "GO-EXECUTION.md",
+          "selector": {
+            "kind": "lines",
+            "start": 103,
+            "end": 108
+          },
+          "sha256": "0e60df3ec5e8d539ac37b2a15ef59953608eebcbec78b03c16e5059b9113104e",
+          "section": "4. Fakty źródłowe przed analizą",
+          "estimatedTokens": 313
+        }
+      ],
+      "readPolicy": "load relevant complete subsection/type closure just before editing; keep within spec budget; split/restart if insufficient",
+      "eligibleForParentCompletion": true,
+      "checkRecipe": "Wykonaj wszystkie requiredChecks z manifestu tej karty."
+    }
+  ],
+  "inputs": [
+    {
+      "producer": "T14",
+      "consumer": "T16",
+      "mode": "contract",
+      "requiredExports": [
+        "T14:contract",
+        "T14:fixture"
+      ],
+      "payload": "Index/Catalog bindings, symbol identity i Java support matrix",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    },
+    {
+      "producer": "T59",
+      "consumer": "T16",
+      "mode": "contract",
+      "requiredExports": [
+        "T59:contract",
+        "T59:fixture"
+      ],
+      "payload": "Resolve/DependencyIndex, candidate certainty/unknown i resolution fixture",
+      "load": "signature/type fields + one selected fixture; implementation on demand",
+      "maxSummaryTokens": 100
+    }
+  ],
+  "exports": [
+    "T16:contract",
+    "T16:fixture",
+    "T16:evidence"
+  ],
+  "budget": {
+    "window": 16000,
+    "hostReference": 3000,
+    "specAndHandoffs": 4500,
+    "code": 2500,
+    "toolHistory": 1500,
+    "output": 3000,
+    "safety": 1500,
+    "handoffSummariesMax": 800,
+    "checkpointMax": 250,
+    "maxInputWindowRatio": 0.5,
+    "notifyAboveInputWindowRatio": 0.5,
+    "onThresholdExceeded": "notify_checkpoint_reduce_before_continue"
+  },
+  "measurement": {
+    "method": "ceil(UTF-8 bytes/3)",
+    "modelTokenizer": null,
+    "isEstimate": true,
+    "materializedRequestTokens": null
+  },
+  "unavailableUntilImplementation": [
+    "actual Go source and type closure",
+    "fixture bodies and current test results",
+    "actual host/tool overhead and tokenizer count"
+  ],
+  "requiredChecks": [
+    {
+      "id": "T16:check:1",
+      "command": "go test ./internal/source/java -run '^TestContracts$' -count=1",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    },
+    {
+      "id": "T16:check:2",
+      "command": "go vet ./...",
+      "expected": "exit0 oraz wszystkie nazwane scenariusze wykonane; brak testu nie jest PASS"
+    }
+  ]
+}
