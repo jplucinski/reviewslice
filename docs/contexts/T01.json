@@ -6,9 +6,14 @@
   "prerequisites": [],
   "role": "Tech Lead",
   "allowedPaths": [
+    "go.mod",
+    "go.sum",
     "cmd/changegraph/main.md",
     "cmd/changegraph/main.go",
-    ".github/workflows/check.yml"
+    "cmd/changegraph/main_test.go",
+    ".github/workflows/check.yml",
+    "evals/evidence/T01/",
+    "handoffs/T01/"
   ],
   "entryPacket": "contexts/T01/01-main.md",
   "phases": [

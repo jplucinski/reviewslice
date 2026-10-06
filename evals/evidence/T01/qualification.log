@@ -1,0 +1,27 @@
+T01:qualification — Q01 build and work contract
+revision: fc277ffe82d7f2b0ca094ea1ae9a13f151e40456
+platform: windows/amd64
+go: go1.20.6 windows/amd64
+
+--- go mod tidy ---
+exit=0
+
+--- gofmt -l . ---
+exit=0 (empty output)
+
+--- go vet ./... ---
+exit=0
+
+--- go test ./... -count=1 ---
+ok  	github.com/jedrz/changegraph/cmd/changegraph	0.243s
+exit=0
+
+--- go build -trimpath -o bin/changegraph.exe ./cmd/changegraph ---
+exit=0
+
+--- probe T01-probe-version ---
+$ ./bin/changegraph.exe version
+0.0.0-dev
+exit=0
+
+acceptance: all Wynik clauses satisfied for local probe; CI workflow check.yml mirrors commands.

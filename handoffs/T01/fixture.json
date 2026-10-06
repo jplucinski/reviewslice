@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T01:fixture",
+  "producer": "T01",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
+  "summary": "Probe subcommand version prints dev placeholder and exits 0.",
+  "locators": [
+    {
+      "path": "cmd/changegraph/main.md",
+      "kind": "markdown_section",
+      "selector": "## Fixture probe (T01)",
+      "sha256": "8e6f8aaabcfd7b5bd93b20224482595195248eb412709b4ab503aa1a063d7239"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T01:contract",
+      "contractVersion": 1,
+      "sha256": "75e5e1aa59dd4bc1d89521269d4d97228658a5d83afdcc825c11fca5ddb30c14",
+      "symbols": ["build", "check"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "T01-probe-version",
+      "inputUri": "cmd/changegraph#main.version",
+      "inputSha256": "75e5e1aa59dd4bc1d89521269d4d97228658a5d83afdcc825c11fca5ddb30c14",
+      "expectedUri": "cmd/changegraph/main.md#T01-probe-version",
+      "expectedSha256": "8e6f8aaabcfd7b5bd93b20224482595195248eb412709b4ab503aa1a063d7239",
+      "inputSnapshot": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

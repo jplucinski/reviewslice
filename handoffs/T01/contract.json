@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T01:contract",
+  "producer": "T01",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
+  "summary": "Single-module github.com/jedrz/changegraph; build/check commands and layout documented in cmd/changegraph/main.md.",
+  "locators": [
+    {
+      "path": "go.mod",
+      "kind": "lines",
+      "selector": "module github.com/jedrz/changegraph",
+      "sha256": "75e5e1aa59dd4bc1d89521269d4d97228658a5d83afdcc825c11fca5ddb30c14"
+    },
+    {
+      "path": "cmd/changegraph/main.md",
+      "kind": "markdown_section",
+      "selector": "## Polecenia check (lokalne i CI)",
+      "sha256": "8e6f8aaabcfd7b5bd93b20224482595195248eb412709b4ab503aa1a063d7239"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T01:qualification",
+      "status": "passed",
+      "uri": "evals/evidence/T01/qualification.log",
+      "sha256": "2c03bfa77f2965925cfcff88b1a6d79f8dd515d5975df0ad5255c2d1d3dc4db5",
+      "revision": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
+      "buildSha256": null
+    }
+  ]
+}

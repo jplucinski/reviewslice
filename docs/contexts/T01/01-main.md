@@ -14,9 +14,12 @@ Clean clone używa jednego go.mod i go.sum; przypięty toolchain buduje cmd/chan
 - [ ] Zapisz diff, wykonane checks i krótki handoff. Reviewer sprawdza FR, kontrakt i idiomy Go; task done wyłącznie z dowodem.
 
 ## Dozwolony zakres
+- `go.mod`, `go.sum`
 - `cmd/changegraph/main.md`
 - `cmd/changegraph/main.go`
+- `cmd/changegraph/main_test.go`
 - `.github/workflows/check.yml`
+- `evals/evidence/T01/`, `handoffs/T01/`
 
 ## Port wyjściowy
 go.mod, go.sum, cmd/changegraph/main.go; kontrakt pracy i pipeline CI.

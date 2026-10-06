@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T01",
+  "qaCase": "Q01",
+  "revision": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
+  "checks": [
+    {
+      "id": "T01:qualification",
+      "status": "passed",
+      "logUri": "evals/evidence/T01/qualification.log",
+      "logSha256": "2c03bfa77f2965925cfcff88b1a6d79f8dd515d5975df0ad5255c2d1d3dc4db5"
+    }
+  ]
+}
