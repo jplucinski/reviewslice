@@ -8,7 +8,11 @@
   ],
   "role": "Tech Lead",
   "allowedPaths": [
-    "docs/qualification/t02.md"
+    "docs/qualification/t02.md",
+    "go.mod",
+    "go.sum",
+    "evals/probes/t02/",
+    "evals/evidence/T02/"
   ],
   "entryPacket": "contexts/T02/01-libraries.md",
   "phases": [
