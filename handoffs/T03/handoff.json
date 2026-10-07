@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T03",
+  "status": "ready_for_review",
+  "stageId": "T03.1",
+  "snapshot": {
+    "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+    "treeSha256": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+    "buildSha256": null
+  },
+  "summary": "Manifest, role allowlists, 16k context gate and handoff checks are implemented in internal/harness. Required checks exited 0. Revision is a content hash of the nine source files; git HEAD ba6a8ca does not contain them. Parent stays ready_for_review until an independent review accepts the diff.",
+  "artifacts": [
+    {
+      "artifactId": "T03:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T03/contract.json",
+      "sha256": "1b26f13968b3e1100778fb4e47efcac581a3e8ede01ba4a7a2bd1899d0349a2b",
+      "symbols": ["Manifest", "RolePermissions", "ValidateManifest", "ThresholdState.Observe", "ValidateHandoff"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T03:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T03/fixture.json",
+      "sha256": "ed6346cbf1e184c28e9e399d445febf9f855eb173f49800029fcc28f160f246a",
+      "symbols": ["TestManifest"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T03:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T03/evidence.json",
+      "sha256": "3a298765546a3991e53e09af8e39860f87360d2f5d24e0a32d002243a0476fbd",
+      "symbols": ["T03:check:1", "T03:check:2", "T03:check:3"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T03:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "evidenceUri": "evals/evidence/T03/check-1.log",
+      "evidenceSha256": "5e7b0ab460b07e49df155e4609a08345278dccedb58e597f419de473cddc13bc"
+    },
+    {
+      "name": "T03:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "evidenceUri": "evals/evidence/T03/check-2.log",
+      "evidenceSha256": "f5b20f8844da60c7e6f67281d0bd47c87fda82c252e70e58ad58129085e3f00e"
+    },
+    {
+      "name": "T03:check:3",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "evidenceUri": "evals/evidence/T03/check-3.log",
+      "evidenceSha256": "5c61d6a76844ddc9636fbc04fd3afc2f9e2fbca5f2cdf323126e4cffe144321d"
+    }
+  ],
+  "requiredCheckNames": ["T03:check:1", "T03:check:2", "T03:check:3"],
+  "completedCriteria": [
+    "schema, role, allowedPaths and allowed tools reject unknown values",
+    "16k budget overflow requires a split",
+    "context threshold, checkpoint and handoff semantic checks"
+  ],
+  "remainingCriteria": [
+    "independent review of FR24, the public port and Go idioms"
+  ],
+  "unresolved": [
+    "sources are untracked at git HEAD ba6a8ca2c365c7880d1c5a0e8f61f6f8c83f179b"
+  ],
+  "nextAction": "Independent review of the T03 diff, then accept or reject handoffs/T03/handoff.json.",
+  "acceptance": {
+    "status": "pending",
+    "reviewRef": null
+  }
+}

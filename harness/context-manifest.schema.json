@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://changegraph.local/harness/context-manifest.schema.json",
+  "title": "Context manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskId",
+    "role",
+    "snapshot",
+    "goal",
+    "allowedPaths",
+    "allowedTools",
+    "contractRefs",
+    "sourceRefs",
+    "tokenEstimate",
+    "omissions",
+    "requiredChecks",
+    "outputSchemaVersion"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "taskId": { "type": "string", "pattern": "^T[0-9]{2}$" },
+    "role": { "type": "string", "minLength": 1 },
+    "snapshot": { "$ref": "#/$defs/snapshot" },
+    "goal": { "type": "string", "minLength": 1 },
+    "allowedPaths": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "allowedTools": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "contractRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/contractRef" }
+    },
+    "sourceRefs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/sourceRef" }
+    },
+    "tokenEstimate": { "$ref": "#/$defs/tokenEstimate" },
+    "omissions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "requiredChecks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/check" }
+    },
+    "outputSchemaVersion": { "type": "integer", "minimum": 1 }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "treeSha256"],
+      "properties": {
+        "revision": { "type": "string", "minLength": 1 },
+        "treeSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "contractRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "version", "sha256"],
+      "properties": {
+        "artifactId": { "type": "string", "pattern": "^T[0-9]{2}:(contract|fixture|evidence)$" },
+        "version": { "type": "integer", "minimum": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "selector", "contentHash"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "selector": { "type": "string", "minLength": 1 },
+        "contentHash": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "command"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "command": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tokenEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "isEstimate",
+        "host",
+        "specAndHandoffs",
+        "code",
+        "toolHistory",
+        "outputReserve",
+        "safety",
+        "window"
+      ],
+      "properties": {
+        "method": { "type": "string", "minLength": 1 },
+        "isEstimate": { "type": "boolean" },
+        "host": { "type": "integer", "minimum": 0 },
+        "specAndHandoffs": { "type": "integer", "minimum": 0 },
+        "code": { "type": "integer", "minimum": 0 },
+        "toolHistory": { "type": "integer", "minimum": 0 },
+        "outputReserve": { "type": "integer", "minimum": 0 },
+        "safety": { "type": "integer", "minimum": 0 },
+        "window": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

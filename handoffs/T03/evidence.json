@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T03:evidence",
+  "producer": "T03",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+  "summary": "T03:check:1, T03:check:2 and T03:check:3 exited 0 against source content 74d7f299. Git HEAD ba6a8ca does not contain these files.",
+  "locators": [
+    {
+      "path": "evals/evidence/T03/check-1.log",
+      "kind": "lines",
+      "selector": "ok github.com/jedrz/changegraph/internal/harness",
+      "sha256": "5e7b0ab460b07e49df155e4609a08345278dccedb58e597f419de473cddc13bc"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T03:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T03/check-1.log",
+      "sha256": "5e7b0ab460b07e49df155e4609a08345278dccedb58e597f419de473cddc13bc",
+      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T03:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T03/check-2.log",
+      "sha256": "f5b20f8844da60c7e6f67281d0bd47c87fda82c252e70e58ad58129085e3f00e",
+      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T03:check:3",
+      "status": "passed",
+      "uri": "evals/evidence/T03/check-3.log",
+      "sha256": "5c61d6a76844ddc9636fbc04fd3afc2f9e2fbca5f2cdf323126e4cffe144321d",
+      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "buildSha256": null
+    }
+  ]
+}

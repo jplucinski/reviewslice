@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T03:fixture",
+  "producer": "T03",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+  "summary": "Q03 public behavior is TestManifest: path and tool rejection, unknown role, budget split, and a small accepted package.",
+  "locators": [
+    {
+      "path": "internal/harness/manifest_test.go",
+      "kind": "go_symbol",
+      "selector": "TestManifest",
+      "sha256": "a4b2b068d4c925d46163729525f3e2ff99493564913532cf6670fd7c3cda1222"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T03:contract",
+      "contractVersion": 1,
+      "sha256": "1b26f13968b3e1100778fb4e47efcac581a3e8ede01ba4a7a2bd1899d0349a2b",
+      "symbols": ["Manifest", "ValidateManifest", "RolePermissions"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "Q03-manifest",
+      "inputUri": "harness/context-manifest.schema.json",
+      "inputSha256": "31dfd898aa458b52f411c233e94d301db961a12a63931061e5be7deba14650c2",
+      "expectedUri": "internal/harness/manifest_test.go#TestManifest",
+      "expectedSha256": "a4b2b068d4c925d46163729525f3e2ff99493564913532cf6670fd7c3cda1222",
+      "inputSnapshot": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

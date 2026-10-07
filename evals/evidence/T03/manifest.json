@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T03",
+  "qaCase": "Q03",
+  "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+  "gitHead": "ba6a8ca2c365c7880d1c5a0e8f61f6f8c83f179b",
+  "checks": [
+    {
+      "id": "T03:check:1",
+      "command": "go test ./internal/harness -run \"TestManifest|TestContextManifest|TestHandoff\" -count=1 -v",
+      "status": "passed",
+      "exitCode": 0,
+      "logUri": "evals/evidence/T03/check-1.log",
+      "logSha256": "5e7b0ab460b07e49df155e4609a08345278dccedb58e597f419de473cddc13bc"
+    },
+    {
+      "id": "T03:check:2",
+      "command": "go test ./internal/harness -run '^TestManifest$' -count=1",
+      "status": "passed",
+      "exitCode": 0,
+      "logUri": "evals/evidence/T03/check-2.log",
+      "logSha256": "f5b20f8844da60c7e6f67281d0bd47c87fda82c252e70e58ad58129085e3f00e"
+    },
+    {
+      "id": "T03:check:3",
+      "command": "go vet ./...",
+      "status": "passed",
+      "exitCode": 0,
+      "logUri": "evals/evidence/T03/check-3.log",
+      "logSha256": "5c61d6a76844ddc9636fbc04fd3afc2f9e2fbca5f2cdf323126e4cffe144321d"
+    }
+  ]
+}

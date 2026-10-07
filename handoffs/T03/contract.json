@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T03:contract",
+  "producer": "T03",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+  "summary": "harness.Manifest, RolePermissions and ValidateManifest reject unknown role, path and tool and require a split on 16k budget overflow. Context gate and handoff checks live beside that port. Instruction files and role/skill bodies stay with T68.",
+  "locators": [
+    {
+      "path": "internal/harness/manifest.go",
+      "kind": "go_symbol",
+      "selector": "ValidateManifest",
+      "sha256": "3af7bb3c9586c0ef7ff28b2d4aab393529f0f4843cf3ba4ab9a26c10d0501f8c"
+    },
+    {
+      "path": "internal/harness/permissions.go",
+      "kind": "go_symbol",
+      "selector": "RolePermissions",
+      "sha256": "69b0026bac4f6fe804afc8d08bd31bdd4bb9372631e9e1ed6aa663a0dc1d57ac"
+    },
+    {
+      "path": "internal/harness/context.go",
+      "kind": "go_symbol",
+      "selector": "ThresholdState.Observe",
+      "sha256": "c700a0cb446ad0a1be4df7b30eb16ecd5dce69171aed2889cd090248d7a1ae6c"
+    },
+    {
+      "path": "internal/harness/handoff.go",
+      "kind": "go_symbol",
+      "selector": "ValidateHandoff",
+      "sha256": "e05f641e1bd000e19eea4a47f526a2bf85d41f94cba11e0b1a8a682d79c0e043"
+    },
+    {
+      "path": "harness/context-manifest.schema.json",
+      "kind": "json_pointer",
+      "selector": "/",
+      "sha256": "31dfd898aa458b52f411c233e94d301db961a12a63931061e5be7deba14650c2"
+    },
+    {
+      "path": "harness/handoff.schema.json",
+      "kind": "json_pointer",
+      "selector": "/",
+      "sha256": "a92b46beaed26e24d0c8544f1882978bb27908fd195a608fb42525caa08816ee"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T01:contract",
+      "contractVersion": 1,
+      "sha256": "f9221e8424f563efdef039ccbe5311b62ec0467e529ae881fa633bef237f5324",
+      "symbols": ["build", "check"]
+    }
+  ],
+  "fixtures": [],
+  "evidence": []
+}

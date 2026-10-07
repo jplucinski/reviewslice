@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://changegraph.local/harness/handoff.schema.json",
+  "title": "Handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskId",
+    "stageId",
+    "status",
+    "snapshot",
+    "changedFiles",
+    "publicInterfacesChanged",
+    "completedAcceptanceCriteria",
+    "executedChecks",
+    "requiredCheckNames",
+    "unresolvedItems",
+    "nextAction",
+    "budgetConsumed",
+    "checkpointId",
+    "artifacts"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "taskId": { "type": "string", "pattern": "^T[0-9]{2}$" },
+    "stageId": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": ["planned", "in_progress", "ready_for_review", "done", "blocked"]
+    },
+    "snapshot": { "$ref": "#/$defs/snapshot" },
+    "changedFiles": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "publicInterfacesChanged": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "completedAcceptanceCriteria": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "executedChecks": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/executedCheck" }
+    },
+    "requiredCheckNames": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "unresolvedItems": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "nextAction": { "type": "string", "minLength": 1 },
+    "budgetConsumed": { "$ref": "#/$defs/tokenEstimate" },
+    "checkpointId": { "type": "string", "minLength": 1 },
+    "artifacts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifact" }
+    }
+  },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision", "treeSha256"],
+      "properties": {
+        "revision": { "type": "string", "minLength": 1 },
+        "treeSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "executedCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "status", "exitCode", "revision", "artifactRef", "evidenceUri", "evidenceSha256"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["passed", "failed", "not_run"] },
+        "exitCode": { "type": "integer" },
+        "revision": { "type": "string", "minLength": 1 },
+        "artifactRef": { "type": "string", "minLength": 1 },
+        "evidenceUri": { "type": "string", "minLength": 1 },
+        "evidenceSha256": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "kind", "contractVersion", "uri", "sha256", "compatibility"],
+      "properties": {
+        "artifactId": { "type": "string", "pattern": "^T[0-9]{2}:(contract|fixture|evidence)$" },
+        "kind": { "enum": ["contract", "fixture", "evidence"] },
+        "contractVersion": { "type": "integer", "minimum": 1 },
+        "uri": { "type": "string", "minLength": 1 },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "compatibility": { "enum": ["initial", "compatible", "breaking"] },
+        "requires": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "tokenEstimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "isEstimate",
+        "host",
+        "specAndHandoffs",
+        "code",
+        "toolHistory",
+        "outputReserve",
+        "safety",
+        "window"
+      ],
+      "properties": {
+        "method": { "type": "string", "minLength": 1 },
+        "isEstimate": { "type": "boolean" },
+        "host": { "type": "integer", "minimum": 0 },
+        "specAndHandoffs": { "type": "integer", "minimum": 0 },
+        "code": { "type": "integer", "minimum": 0 },
+        "toolHistory": { "type": "integer", "minimum": 0 },
+        "outputReserve": { "type": "integer", "minimum": 0 },
+        "safety": { "type": "integer", "minimum": 0 },
+        "window": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}
