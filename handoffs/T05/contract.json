@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T05:contract",
+  "producer": "T05",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+  "summary": "review.SnapshotRef, SourceRef and Provenance keep canonical JSON fields. Schema major other than 1 is UNSUPPORTED_SCHEMA. UNKNOWN stays serialized. ErrorCode is the versioned API code. Dedup is T29 and pagination is T65.",
+  "locators": [
+    {
+      "path": "internal/review/types.go",
+      "kind": "go_symbol",
+      "selector": "SnapshotRef",
+      "sha256": "1ba25c428114535a55723300506383596dcb0ffc332748fabd9d7f2076b3c22b"
+    },
+    {
+      "path": "internal/review/types.go",
+      "kind": "go_symbol",
+      "selector": "SourceRef",
+      "sha256": "1ba25c428114535a55723300506383596dcb0ffc332748fabd9d7f2076b3c22b"
+    },
+    {
+      "path": "internal/review/types.go",
+      "kind": "go_symbol",
+      "selector": "Provenance",
+      "sha256": "1ba25c428114535a55723300506383596dcb0ffc332748fabd9d7f2076b3c22b"
+    },
+    {
+      "path": "internal/review/errors.go",
+      "kind": "go_symbol",
+      "selector": "ErrorCode",
+      "sha256": "23d5dd6fa07c1cf2fcb78a9f28c4974cc97f41924ac652205448e2e0ef41e23a"
+    },
+    {
+      "path": "internal/review/ids.go",
+      "kind": "go_symbol",
+      "selector": "RepoID",
+      "sha256": "98899db1dd3331e7416ad05cff5a41037e89c6c4c3103360ff51d77ed97fba74"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T01:contract",
+      "contractVersion": 1,
+      "sha256": "f9221e8424f563efdef039ccbe5311b62ec0467e529ae881fa633bef237f5324",
+      "symbols": ["module github.com/jedrz/changegraph"]
+    }
+  ],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T05:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T05/check-1.log",
+      "sha256": "0bb4da05b02e77e6d77d0a33e05d6eb73616e74723abcc5b85465fd11b5fddb3",
+      "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T05:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T05/check-2.log",
+      "sha256": "695e105a9bff0e1b9aa1820d583c1c080120eeaaf78f6508ce67fa9f333c0f86",
+      "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+      "buildSha256": null
+    }
+  ]
+}

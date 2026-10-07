@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T05:evidence",
+  "producer": "T05",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+  "summary": "T05:check:1 and T05:check:2 exited 0 against source content 8db1af60. Git HEAD 5ab1c72 does not contain these files; the content hash is the revision.",
+  "locators": [
+    {
+      "path": "evals/evidence/T05/check-1.log",
+      "kind": "lines",
+      "selector": "exit: 0",
+      "sha256": "0bb4da05b02e77e6d77d0a33e05d6eb73616e74723abcc5b85465fd11b5fddb3"
+    },
+    {
+      "path": "evals/evidence/T05/check-2.log",
+      "kind": "lines",
+      "selector": "exit: 0",
+      "sha256": "695e105a9bff0e1b9aa1820d583c1c080120eeaaf78f6508ce67fa9f333c0f86"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T05:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T05/check-1.log",
+      "sha256": "0bb4da05b02e77e6d77d0a33e05d6eb73616e74723abcc5b85465fd11b5fddb3",
+      "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T05:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T05/check-2.log",
+      "sha256": "695e105a9bff0e1b9aa1820d583c1c080120eeaaf78f6508ce67fa9f333c0f86",
+      "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+      "buildSha256": null
+    }
+  ]
+}

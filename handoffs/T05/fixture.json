@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T05:fixture",
+  "producer": "T05",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+  "summary": "Q05 public behavior is TestJSONContract: BASE/HEAD, absent symbol, rejected schema major 2, accepted minor 1.1, provenance and hash, serialized UNKNOWN.",
+  "locators": [
+    {
+      "path": "internal/review/types_test.go",
+      "kind": "go_symbol",
+      "selector": "TestJSONContract",
+      "sha256": "c704967092a126f0bac648beb735f73d60dfbdfe43a0037f8263a99afb8e9fc2"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T05:contract",
+      "contractVersion": 1,
+      "sha256": "feb896b9c01a6b09c28449b018ccc04ca5c622a86bfdbc0a1e108cc52672a117",
+      "symbols": ["SnapshotRef", "SourceRef", "Provenance", "ErrorCode"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "Q05-json",
+      "inputUri": "internal/review/types.go",
+      "inputSha256": "1ba25c428114535a55723300506383596dcb0ffc332748fabd9d7f2076b3c22b",
+      "expectedUri": "internal/review/types_test.go#TestJSONContract",
+      "expectedSha256": "c704967092a126f0bac648beb735f73d60dfbdfe43a0037f8263a99afb8e9fc2",
+      "inputSnapshot": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

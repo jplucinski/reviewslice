@@ -1,0 +1,6 @@
+id: T05:check:2
+command: go vet ./...
+gitHead: 5ab1c72d32b2ee820b69fb85035070d2c8a91c97
+revision: 8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c
+exit: 0
+---

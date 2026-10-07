@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T05",
+  "status": "done",
+  "stageId": "T05.1",
+  "snapshot": {
+    "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+    "treeSha256": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+    "buildSha256": null
+  },
+  "summary": "T05 done. SnapshotRef, SourceRef, Provenance and ErrorCode keep JSON fields. Roundtrip keeps BASE/HEAD, hashes and UNKNOWN. Schema major 2 is rejected. Revision is the content hash of the four internal/review Go files. Dedup stays T29 and pagination stays T65.",
+  "artifacts": [
+    {
+      "artifactId": "T05:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T05/contract.json",
+      "sha256": "feb896b9c01a6b09c28449b018ccc04ca5c622a86bfdbc0a1e108cc52672a117",
+      "symbols": ["SnapshotRef", "SourceRef", "Provenance", "ErrorCode"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T05:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T05/fixture.json",
+      "sha256": "b1e7aff96428eb7bde4425bd0d0fcd1675da964c573e7775575cbaa3af42a6d0",
+      "symbols": ["TestJSONContract"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T05:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T05/evidence.json",
+      "sha256": "3a17ccfe2a4cca51fbd9c2ac696ba2cc73b334a8175aeb019618211653227d44",
+      "symbols": ["T05:check:1", "T05:check:2"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T05:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+      "evidenceUri": "evals/evidence/T05/check-1.log",
+      "evidenceSha256": "0bb4da05b02e77e6d77d0a33e05d6eb73616e74723abcc5b85465fd11b5fddb3"
+    },
+    {
+      "name": "T05:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "8db1af60fca64a9dc09a57cf11f1af93c578a285be800eefda9c7fd49856224c",
+      "evidenceUri": "evals/evidence/T05/check-2.log",
+      "evidenceSha256": "695e105a9bff0e1b9aa1820d583c1c080120eeaaf78f6508ce67fa9f333c0f86"
+    }
+  ],
+  "requiredCheckNames": ["T05:check:1", "T05:check:2"],
+  "completedCriteria": [
+    "JSON fields and schemaVersion survive marshal and unmarshal",
+    "roundtrip keeps BASE, HEAD, content hash and UNKNOWN",
+    "unsupported schema major is rejected",
+    "optional symbol is omitted when absent"
+  ],
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "Consume T05:contract from later cards. Dedup remains T29 and transport pagination remains T65.",
+  "acceptance": {
+    "status": "accepted",
+    "reviewRef": "user close 2026-10-07: T05 done after T05.1 review accept"
+  }
+}
