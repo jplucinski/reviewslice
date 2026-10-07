@@ -8,7 +8,7 @@ Wersja kontraktu: 1. Status: aktywny dla T01.
 | --- | --- |
 | Moduł Go | `github.com/jedrz/changegraph` |
 | Pliki modułu | `go.mod`, `go.sum` (jeden moduł, bez podmodułów) |
-| Minimalny `go` directive | `1.20` (kwalifikacja i przypięcie toolchain w T02) |
+| Minimalny `go` directive | `1.27.1` (`toolchain go1.27.1`; kwalifikacja T02) |
 | Composition root | `cmd/changegraph` — jedyne `package main` produktu |
 
 Binarka `changegraph` nie wymaga zainstalowanego Go ani JDK w czasie uruchomienia; Go jest wymagany wyłącznie do budowy i testów deweloperskich.
