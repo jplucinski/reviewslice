@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T04:evidence",
+  "producer": "T04",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 2,
+  "revision": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+  "summary": "T04:qualification defers the second rating to T57. One label set, no disagreement. Exit 0 accepts that deferral and does not claim two annotators agreed.",
+  "locators": [
+    {
+      "path": "evals/evidence/T04/T04.2-deferral.log",
+      "kind": "lines",
+      "selector": "result: DEFERRED",
+      "sha256": "5e62ca2964d3066a3692c32992336a6cb779221f86aed9164a0dd72fc1290083"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T04:qualification",
+      "status": "passed",
+      "uri": "evals/evidence/T04/T04.2-deferral.log",
+      "sha256": "5e62ca2964d3066a3692c32992336a6cb779221f86aed9164a0dd72fc1290083",
+      "revision": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+      "buildSha256": null
+    }
+  ]
+}

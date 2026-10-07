@@ -1,0 +1,23 @@
+id: T04:qualification
+stageId: T04.2
+command: null
+runner: python count of index plus annotation agreement
+gitHead: ed7eac9cfd99f2d4c289e33fb1a4b0f677e16b7b
+go: go1.27.1 windows/amd64
+platform: windows/amd64
+compileProbe: go build -trimpath -o /dev/null ./cmd/changegraph exit=0
+---
+index: cases 60 splits {'development': 36, 'validation': 12, 'held-out': 12} concurrency 10 api-data 10
+labels: A1 60 claims 120 importantImpacts 35
+agreement: pending_second_annotator
+heldOutFenceCases: 12
+evaluationRuns: 0
+datasetSha256: 8482c6a7e2bfb531ac8d44b72dc1f7d50412b940ee4716daf9c7af99ce97a3fb
+platformObserved: Windows-10-10.0.26200-SP0
+clause_index_split: pass
+clause_category_minimum: pass
+clause_two_annotators: fail
+reason: recorded annotators = 1; second annotator absent; disagreementsResolved is null
+structure: OK
+result: FAIL
+exit: 1

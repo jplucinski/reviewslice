@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T04:contract",
+  "producer": "T04",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 2,
+  "revision": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+  "summary": "GoldDataset index stays 60 cases, split 36/12/12, with A1 labels. Agreement is deferred_to_T57: one label set, no disagreement. Held-out label text is not part of this summary. EvaluationRun has no executed run.",
+  "locators": [
+    {
+      "path": "evals/dataset.md",
+      "kind": "markdown_section",
+      "selector": "gold-dataset",
+      "sha256": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b"
+    },
+    {
+      "path": "evals/dataset.md",
+      "kind": "markdown_section",
+      "selector": "gold-annotations",
+      "sha256": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T01:contract",
+      "contractVersion": 1,
+      "sha256": "f9221e8424f563efdef039ccbe5311b62ec0467e529ae881fa633bef237f5324",
+      "symbols": ["module github.com/jedrz/changegraph"]
+    }
+  ],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T04:qualification",
+      "status": "passed",
+      "uri": "evals/evidence/T04/T04.2-deferral.log",
+      "sha256": "5e62ca2964d3066a3692c32992336a6cb779221f86aed9164a0dd72fc1290083",
+      "revision": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+      "buildSha256": null
+    }
+  ]
+}

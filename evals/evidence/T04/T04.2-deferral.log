@@ -1,0 +1,10 @@
+id: T04:qualification
+stageId: T04.2
+command: null
+decision: deferred_to_T57
+disagreements: 0
+reason: one label set (A1); no second rating; no conflict to resolve
+clause_two_annotators: deferred_to_T57
+two_annotators_agreed: false
+result: DEFERRED
+exit: 0

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T04:fixture",
+  "producer": "T04",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 2,
+  "revision": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+  "summary": "Selected fixture CG-001 remains development. expectedSha256 is the A1 label only. Held-out labels are not in this export.",
+  "locators": [
+    {
+      "path": "evals/dataset.md",
+      "kind": "markdown_section",
+      "selector": "CG-001",
+      "sha256": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T04:contract",
+      "contractVersion": 2,
+      "sha256": "5128e3d4feaa9852969e5b2c3e1d7b1548f6ca8250f6e9d09efb798bdb446b7b",
+      "symbols": ["GoldDataset"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "CG-001",
+      "inputUri": "evals/dataset.md#CG-001",
+      "inputSha256": "a13bda8c666b9741630b1a64d2b5fc4c86e4dfa5d19479ae867e6cb4133d5363",
+      "expectedUri": "evals/dataset.md#gold-annotations",
+      "expectedSha256": "616e8ab79b4d3de81f0da71feecbbfd0314ad8f3140e6eb2b99f35928036be14",
+      "inputSnapshot": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

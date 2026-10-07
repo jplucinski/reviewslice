@@ -1,0 +1,19 @@
+id: T04:qualification
+stageId: T04.1
+command: null
+runner: python count of evals/dataset.md gold-dataset fence
+gitHead: ed7eac9cfd99f2d4c289e33fb1a4b0f677e16b7b
+go: go1.27.1 windows/amd64
+platform: windows/amd64
+compileProbe: go build -trimpath -o /dev/null ./cmd/changegraph exit=0
+---
+criterion: T04.1 versioned index, split 36/12/12, held-out visibility restricted, category strata
+not_run: two-annotator claim/impact agreement (T04.2)
+actual: cases 60 splits {'development': 36, 'validation': 12, 'held-out': 12} categories {'concurrency': 10, 'api-data': 10, 'refactor-only': 10, 'benign-noop': 10, 'architecture': 10, 'unknown-deps': 5, 'author-false-claims': 5}
+evaluationRuns: 0
+fixture: CG-001 evals/dataset.md#CG-001
+fixtureSha256: a13bda8c666b9741630b1a64d2b5fc4c86e4dfa5d19479ae867e6cb4133d5363
+datasetSha256: ee6e22088ca8c88b2fc10353cc9460d139a839b367031aa94f2615cb852a7984
+platformObserved: Windows-10-10.0.26200-SP0
+result: PASS
+exit: 0

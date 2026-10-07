@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T04",
+  "status": "done",
+  "stageId": "T04.2",
+  "snapshot": {
+    "revision": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+    "treeSha256": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+    "buildSha256": null
+  },
+  "summary": "T04 done for build. Index is 60 cases, split 36/12/12, with A1 labels. Second rating is deferred to T57 and is not claimed as two-annotator agreement. No disagreement exists. Product cards do not wait on T04.",
+  "artifacts": [
+    {
+      "artifactId": "T04:contract",
+      "kind": "contract",
+      "contractVersion": 2,
+      "uri": "handoffs/T04/contract.json",
+      "sha256": "5128e3d4feaa9852969e5b2c3e1d7b1548f6ca8250f6e9d09efb798bdb446b7b",
+      "symbols": ["GoldDataset", "EvaluationRun"],
+      "compatibility": "compatible"
+    },
+    {
+      "artifactId": "T04:fixture",
+      "kind": "fixture",
+      "contractVersion": 2,
+      "uri": "handoffs/T04/fixture.json",
+      "sha256": "a274b25792734464cf76220dd76473f1d29e2fafddc7d4b8505ea4f174315d45",
+      "symbols": ["CG-001"],
+      "compatibility": "compatible"
+    },
+    {
+      "artifactId": "T04:evidence",
+      "kind": "evidence",
+      "contractVersion": 2,
+      "uri": "handoffs/T04/evidence.json",
+      "sha256": "0ab49d49d5f7aceb395832c4fcfa0b636f854ca0681396b5510c9abf044656d4",
+      "symbols": ["T04:qualification"],
+      "compatibility": "compatible"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T04:qualification",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "a00d250c036a917065b2f936fb2fdf6cc48177d97eb9143fc5cb4fa6fc23735b",
+      "evidenceUri": "evals/evidence/T04/T04.2-deferral.log",
+      "evidenceSha256": "5e62ca2964d3066a3692c32992336a6cb779221f86aed9164a0dd72fc1290083"
+    }
+  ],
+  "requiredCheckNames": ["T04:qualification"],
+  "completedCriteria": [
+    "versioned index of 60 cases still 36/12/12",
+    "at least 10 concurrency and 10 api-data",
+    "A1 labels for every case, with fact separated from interpretation",
+    "second rating deferred to T57 by decision; two-annotator agreement is not claimed"
+  ],
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "Continue product cards. Second rating happens at T57, before precision/recall acceptance.",
+  "acceptance": {
+    "status": "accepted",
+    "reviewRef": "user close 2026-10-07: T04 done for build, second rating deferred to T57"
+  }
+}
