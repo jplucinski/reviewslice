@@ -54,18 +54,23 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
-          update: true
+          update: false
           install: mingw-w64-x86_64-gcc
+          path-type: inherit
 
-      - name: Build CGO probe (native)
-        shell: bash
+      - name: Build CGO probe (unix)
+        if: runner.os != 'Windows'
         env:
           CGO_ENABLED: "1"
+        run: go build -trimpath -o cgobuild-probe ./evals/probes/t02/cgobuild
+
+      - name: Build CGO probe (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            export PATH="/mingw64/bin:$PATH"
-          fi
-          go build -trimpath -o cgobuild-probe ./evals/probes/t02/cgobuild
+          export CGO_ENABLED=1
+          export CC=gcc
+          go build -trimpath -ldflags "-linkmode=external -extldflags=-static" -o cgobuild-probe.exe ./evals/probes/t02/cgobuild
 
       - name: Dependency audit (Linux)
         if: matrix.goos == 'linux'
@@ -80,7 +85,14 @@ jobs:
       - name: Dependency audit (Windows)
         if: matrix.goos == 'windows'
         shell: pwsh
-        run: dumpbin /dependents cgobuild-probe.exe
+        run: |
+          $dumpbin = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find "VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+          if (-not $dumpbin) { throw "dumpbin not found" }
+          $out = & $dumpbin /dependents .\cgobuild-probe.exe | Out-String
+          Write-Host $out
+          if ($out -match '(?i)libgcc|libwinpthread|libstdc\+\+|tree-sitter') {
+            throw "CGO probe links a non-system DLL"
+          }
 
   parser-and-tui:
     runs-on: ${{ matrix.runner }}
@@ -101,17 +113,22 @@ jobs:
         uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
-          update: true
+          update: false
           install: mingw-w64-x86_64-gcc
+          path-type: inherit
 
-      - name: Java parser probe
-        shell: bash
+      - name: Java parser probe (unix)
+        if: runner.os != 'Windows'
         env:
           CGO_ENABLED: "1"
+        run: go test ./evals/probes/t02/java/ -count=1 -v
+
+      - name: Java parser probe (Windows)
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            export PATH="/mingw64/bin:$PATH"
-          fi
+          export CGO_ENABLED=1
+          export CC=gcc
           go test ./evals/probes/t02/java/ -count=1 -v
 
       - name: Bubble Tea v2 probe
@@ -119,3 +136,6 @@ jobs:
 
       - name: Library import probe
         run: go test ./evals/probes/t02/deps/ -count=1 -v
+
+      - name: OpenRouter schema probe
+        run: go test ./evals/probes/t02/openrouter/ -count=1 -v

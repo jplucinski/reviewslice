@@ -1,0 +1,15 @@
+T02.1 — MCP in-memory tool call
+revision: HEAD 3d3c946, uncommitted probe changes
+platform: windows/amd64 go1.27.1
+
+command: go test ./evals/probes/t02/deps/ -count=1 -v
+exit=0
+
+=== RUN   TestPinnedLibraryImportsCompile
+--- PASS: TestPinnedLibraryImportsCompile (0.00s)
+=== RUN   TestMCPInMemoryToolCall
+--- PASS: TestMCPInMemoryToolCall (0.01s)
+PASS
+ok  	github.com/jedrz/changegraph/evals/probes/t02/deps	0.659s
+
+acceptance: one CallTool ("ping" -> "pong") on the local host via the pinned Go MCP SDK. No network.

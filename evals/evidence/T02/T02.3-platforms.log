@@ -1,18 +1,23 @@
 T02.3 — CGO builds and terminal probes
-revision: (pending commit)
+revision: HEAD 3d3c946, uncommitted probe changes
 platform: windows/amd64 go1.27.1
 
---- go test ./evals/probes/t02/tui/ -count=1 ---
-exit=0 (Bubble Tea v2 headless program)
+--- go test ./evals/probes/t02/tui/ -count=1 -v ---
+exit=0
+=== RUN   TestBubbleTeaV2HeadlessRun
+--- PASS: TestBubbleTeaV2HeadlessRun (0.00s)
+PASS
+ok  	github.com/jedrz/changegraph/evals/probes/t02/tui	1.540s
 
---- go test ./evals/probes/t02/deps/ -count=1 ---
-exit=0 (cobra, sqlite, jsonschema, MCP SDK compile)
+--- go test ./evals/probes/t02/deps/ -count=1 -v ---
+exit=0 (see T02.1-mcp.log)
 
---- CGO_ENABLED=1 go build ./evals/probes/t02/cgobuild ---
-exit=1 (gcc not found on dev host)
+--- CGO_ENABLED=1 go build -o cgobuild-probe.exe ./evals/probes/t02/cgobuild ---
+exit=1
+reason: cgo: C compiler "gcc" not found: exec: "gcc": executable file not found in %PATH%
 
 --- CI workflow .github/workflows/t02-qualify.yml ---
-matrix: linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, windows/amd64 native CGO builds
-parser + tui on ubuntu, macos-14, windows-latest
+matrix not executed in this session: linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, windows/amd64
+Windows job uses the msys2 shell and vswhere/dumpbin. Those steps have no local evidence.
 
-acceptance: matrix green on GitHub; dev Windows CGO optional with mingw.
+acceptance: TUI probe passed on this host. Five native CGO builds and dependency audits remain pending.

@@ -1,5 +1,5 @@
 T02.2 — Tree-sitter Java parser qualification
-revision: (pending commit)
+revision: HEAD 3d3c946, uncommitted probe changes
 platform probe: windows/amd64 go1.27.1
 
 Modules (go.mod):
@@ -7,18 +7,14 @@ Modules (go.mod):
   github.com/tree-sitter/tree-sitter-java v0.23.5
 
 Probe package: evals/probes/t02/java/
-Fixtures: testdata/java17, java21, java25, invalid
+Fixtures:
+  testdata/java17/TextBlocks.java — expect clean parse
+  testdata/java21/Point.java — expect clean parse
+  testdata/java25/ModuleImport.java — expect HasError (import module is unsupported in v0.23.5)
+  testdata/invalid/Broken.java — expect HasError
 
 --- CGO_ENABLED=1 go test ./evals/probes/t02/java/ -count=1 -v ---
 exit=1
-reason: cgo: C compiler "gcc" not found (Windows dev host)
+reason: cgo: C compiler "gcc" not found: exec: "gcc": executable file not found in %PATH%
 
---- CGO_ENABLED=0 go test ./... -count=1 ---
-exit=0
-note: CGO probe tests skipped (!cgo build tag); cmd/changegraph unchanged
-
---- CI expectation (ubuntu-latest, default CGO) ---
-go test ./... should execute qualify_test.go and assert:
-  Java17 text blocks, Java21 record, Java25 flexible ctor chain, invalid HasError
-
-acceptance: parser matrix **passed** when CI green; local Windows requires mingw/gcc for CGO repro.
+acceptance: parser matrix is partial. Fixture expectations are in the probe; they have not been executed on this host.

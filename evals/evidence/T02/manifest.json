@@ -2,7 +2,8 @@
   "schemaVersion": 1,
   "taskId": "T02",
   "qaCase": "Q02",
-  "revision": "pending",
+  "revision": "3d3c946",
+  "revisionNote": "HEAD plus uncommitted T02 probe changes; not a clean tree",
   "checks": [
     {
       "id": "T02.1-libraries",
@@ -10,20 +11,42 @@
       "logUri": "docs/qualification/t02.md#t02-1--wersje-i-licencje-modułów"
     },
     {
+      "id": "T02.1-mcp",
+      "status": "passed",
+      "logUri": "evals/evidence/T02/T02.1-mcp.log",
+      "command": "go test ./evals/probes/t02/deps/ -count=1 -v",
+      "exit": 0,
+      "platform": "windows/amd64 go1.27.1"
+    },
+    {
+      "id": "T02.1-openrouter-schema",
+      "status": "passed",
+      "logUri": "evals/evidence/T02/T02.1-openrouter.log",
+      "command": "go test ./evals/probes/t02/openrouter/ -count=1 -v",
+      "exit": 0,
+      "platform": "windows/amd64 go1.27.1",
+      "note": "Schema only. Live HTTP is T20."
+    },
+    {
       "id": "T02.2-parser",
       "status": "partial",
-      "logUri": "evals/evidence/T02/T02.2-parser.log"
+      "logUri": "evals/evidence/T02/T02.2-parser.log",
+      "command": "CGO_ENABLED=1 go test ./evals/probes/t02/java/ -count=1 -v",
+      "exit": 1,
+      "platform": "windows/amd64 go1.27.1",
+      "note": "gcc not on PATH"
     },
     {
       "id": "T02.3-platforms",
       "status": "partial",
-      "logUri": "evals/evidence/T02/T02.3-platforms.log"
+      "logUri": "evals/evidence/T02/T02.3-platforms.log",
+      "note": "TUI passed locally. Five CGO builds not run."
     },
     {
       "id": "T02:qualification",
       "status": "not_run",
       "logUri": ".github/workflows/t02-qualify.yml",
-      "note": "Mark passed when workflow succeeds on main"
+      "note": "Parent stays in_progress until the five-target CGO matrix and parser fixtures have evidence."
     }
   ]
 }

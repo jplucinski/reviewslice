@@ -61,14 +61,14 @@ func TestJava21Record(t *testing.T) {
 	}
 }
 
-func TestJava25FlexibleConstructor(t *testing.T) {
-	tree, _, err := parseFile(testdataPath("java25/FlexibleConstructor.java"))
+func TestJava25ModuleImportUnsupported(t *testing.T) {
+	tree, _, err := parseFile(testdataPath("java25/ModuleImport.java"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer tree.Close()
-	if tree.RootNode().HasError() {
-		t.Fatal("expected clean parse for Java 25-style constructor fixture")
+	if !tree.RootNode().HasError() {
+		t.Fatal("tree-sitter-java v0.23.5 has no import-module production; Java 25 module import must stay an explicit unsupported parse")
 	}
 }
 
