@@ -1,0 +1,121 @@
+name: t02-qualify
+
+on:
+  push:
+    paths:
+      - "evals/probes/t02/**"
+      - "go.mod"
+      - "go.sum"
+      - ".github/workflows/t02-qualify.yml"
+  pull_request:
+    paths:
+      - "evals/probes/t02/**"
+      - "go.mod"
+      - "go.sum"
+      - ".github/workflows/t02-qualify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cgo-build:
+    name: cgo ${{ matrix.goos }}/${{ matrix.goarch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            goos: linux
+            goarch: amd64
+          - runner: ubuntu-24.04-arm
+            goos: linux
+            goarch: arm64
+          - runner: macos-14
+            goos: darwin
+            goarch: arm64
+          - runner: macos-13
+            goos: darwin
+            goarch: amd64
+          - runner: windows-latest
+            goos: windows
+            goarch: amd64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install mingw (Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc
+
+      - name: Build CGO probe (native)
+        shell: bash
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            export PATH="/mingw64/bin:$PATH"
+          fi
+          go build -trimpath -o cgobuild-probe ./evals/probes/t02/cgobuild
+
+      - name: Dependency audit (Linux)
+        if: matrix.goos == 'linux'
+        run: |
+          ldd ./cgobuild-probe
+          ! ldd ./cgobuild-probe | grep -q 'not found'
+
+      - name: Dependency audit (macOS)
+        if: matrix.goos == 'darwin'
+        run: otool -L ./cgobuild-probe
+
+      - name: Dependency audit (Windows)
+        if: matrix.goos == 'windows'
+        shell: pwsh
+        run: dumpbin /dependents cgobuild-probe.exe
+
+  parser-and-tui:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, macos-14, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install mingw (Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc
+
+      - name: Java parser probe
+        shell: bash
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            export PATH="/mingw64/bin:$PATH"
+          fi
+          go test ./evals/probes/t02/java/ -count=1 -v
+
+      - name: Bubble Tea v2 probe
+        run: go test ./evals/probes/t02/tui/ -count=1 -v
+
+      - name: Library import probe
+        run: go test ./evals/probes/t02/deps/ -count=1 -v

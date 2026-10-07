@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T02",
+  "qaCase": "Q02",
+  "revision": "pending",
+  "checks": [
+    {
+      "id": "T02.1-libraries",
+      "status": "passed",
+      "logUri": "docs/qualification/t02.md#t02-1--wersje-i-licencje-modułów"
+    },
+    {
+      "id": "T02.2-parser",
+      "status": "partial",
+      "logUri": "evals/evidence/T02/T02.2-parser.log"
+    },
+    {
+      "id": "T02.3-platforms",
+      "status": "partial",
+      "logUri": "evals/evidence/T02/T02.3-platforms.log"
+    },
+    {
+      "id": "T02:qualification",
+      "status": "not_run",
+      "logUri": ".github/workflows/t02-qualify.yml",
+      "note": "Mark passed when workflow succeeds on main"
+    }
+  ]
+}

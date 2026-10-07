@@ -12,7 +12,8 @@
     "go.mod",
     "go.sum",
     "evals/probes/t02/",
-    "evals/evidence/T02/"
+    "evals/evidence/T02/",
+    ".github/workflows/t02-qualify.yml"
   ],
   "entryPacket": "contexts/T02/01-libraries.md",
   "phases": [

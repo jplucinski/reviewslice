@@ -1,0 +1,18 @@
+T02.3 — CGO builds and terminal probes
+revision: (pending commit)
+platform: windows/amd64 go1.27.1
+
+--- go test ./evals/probes/t02/tui/ -count=1 ---
+exit=0 (Bubble Tea v2 headless program)
+
+--- go test ./evals/probes/t02/deps/ -count=1 ---
+exit=0 (cobra, sqlite, jsonschema, MCP SDK compile)
+
+--- CGO_ENABLED=1 go build ./evals/probes/t02/cgobuild ---
+exit=1 (gcc not found on dev host)
+
+--- CI workflow .github/workflows/t02-qualify.yml ---
+matrix: linux/amd64, linux/arm64, darwin/amd64, darwin/arm64, windows/amd64 native CGO builds
+parser + tui on ubuntu, macos-14, windows-latest
+
+acceptance: matrix green on GitHub; dev Windows CGO optional with mingw.
