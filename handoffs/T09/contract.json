@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T09:contract",
+  "producer": "T09",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+  "summary": "CGL v1 Parse returns Document and line/column Diagnostics; Compile maps to review.Graph. Parser does not execute input. Depth limit 32, duplicate IDs and unknown keywords rejected.",
+  "locators": [
+    {
+      "path": "internal/cgl/parse.go",
+      "kind": "go_symbol",
+      "selector": "Parse",
+      "sha256": "be5ea49d98e5c916c9e0c2db297048875fcad430216a6dd3eec87551e8512a31"
+    },
+    {
+      "path": "internal/cgl/parse.go",
+      "kind": "go_symbol",
+      "selector": "Compile",
+      "sha256": "be5ea49d98e5c916c9e0c2db297048875fcad430216a6dd3eec87551e8512a31"
+    },
+    {
+      "path": "internal/cgl/parse.go",
+      "kind": "go_symbol",
+      "selector": "Document",
+      "sha256": "be5ea49d98e5c916c9e0c2db297048875fcad430216a6dd3eec87551e8512a31"
+    },
+    {
+      "path": "internal/cgl/parse.go",
+      "kind": "go_symbol",
+      "selector": "Diagnostic",
+      "sha256": "be5ea49d98e5c916c9e0c2db297048875fcad430216a6dd3eec87551e8512a31"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T08:contract",
+      "contractVersion": 1,
+      "sha256": "7dfaf70db93ec32329477bcc455b7bf1d8c9d49dada90f34d28a24db830d0a98",
+      "symbols": ["CGL v1", "ex-12-payment"]
+    },
+    {
+      "artifactId": "T11:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["ReviewDefinition", "ReviewPolicy"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "ex-12-payment",
+      "sha256": "f91f3f17297fbb369956f978b9e229c3da48aa971a9f9369b750bc52068dacdc"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T09:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T09/check-1.log",
+      "sha256": "36123127a1f430adad66c705d69723fea741eb6786e8e88b0a93f56bea81ac83",
+      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T09:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T09/check-2.log",
+      "sha256": "0766fbf536617c1384576832a851e695464b8c573cdc94bbad04e2d88ba035a8",
+      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T09:fuzz",
+      "status": "passed",
+      "uri": "evals/evidence/T09/fuzz-parse.log",
+      "sha256": "78955e80f5edab2fdfdb49db19e2894a159fcaf0465a4ae622a901f6ee343103",
+      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "buildSha256": null
+    }
+  ]
+}

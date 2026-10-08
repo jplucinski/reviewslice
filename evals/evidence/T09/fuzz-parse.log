@@ -1,0 +1,7 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/2 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 2/2 completed, now fuzzing with 16 workers
+fuzz: elapsed: 3s, execs: 274714 (91545/sec), new interesting: 91 (total: 93)
+fuzz: elapsed: 6s, execs: 477938 (67750/sec), new interesting: 121 (total: 123)
+fuzz: elapsed: 6s, execs: 477938 (0/sec), new interesting: 121 (total: 123)
+PASS
+ok  	github.com/jedrz/changegraph/internal/cgl	6.535s

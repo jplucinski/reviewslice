@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T09:fixture",
+  "producer": "T09",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+  "summary": "Q09 TestParse: canonical payment (ex-12-payment IR), unknown keyword line/col, duplicate_id, depth_limit_exceeded, no execution of forbidden keywords.",
+  "locators": [
+    {
+      "path": "internal/cgl/parse_test.go",
+      "kind": "go_symbol",
+      "selector": "TestParse",
+      "sha256": "e75cc2ed71b44190c04573f797e81af17ed4efb29fb17563521dfce48e485782"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T09:contract",
+      "contractVersion": 1,
+      "sha256": "16d20d1d8442f85d817f47fa0a2ebac67eb6ff6f6690ac3b70e47b6cd162f69a",
+      "symbols": ["Parse", "Compile"]
+    },
+    {
+      "artifactId": "T08:fixture",
+      "contractVersion": 1,
+      "sha256": "281837fdc30e4c3cd73f533533a9bae37f597379ad1f061c6566ba969868cc1b",
+      "symbols": ["ex-12-payment"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "ex-12-payment",
+      "inputUri": "docs/cgl/grammar.md#ex-12-payment",
+      "inputSha256": "f91f3f17297fbb369956f978b9e229c3da48aa971a9f9369b750bc52068dacdc",
+      "expectedUri": "internal/cgl/parse_test.go#TestParse/canonical_payment",
+      "expectedSha256": "e75cc2ed71b44190c04573f797e81af17ed4efb29fb17563521dfce48e485782",
+      "inputSnapshot": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

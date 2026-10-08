@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T09:evidence",
+  "producer": "T09",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+  "summary": "T09:check:1 and T09:check:2 exited 0; FuzzParse 5s without panic. Revision is content hash of internal/cgl parse sources.",
+  "locators": [
+    {
+      "path": "evals/evidence/T09/check-1.log",
+      "kind": "lines",
+      "selector": "ok",
+      "sha256": "36123127a1f430adad66c705d69723fea741eb6786e8e88b0a93f56bea81ac83"
+    },
+    {
+      "path": "evals/evidence/T09/check-2.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "0766fbf536617c1384576832a851e695464b8c573cdc94bbad04e2d88ba035a8"
+    },
+    {
+      "path": "evals/evidence/T09/fuzz-parse.log",
+      "kind": "lines",
+      "selector": "PASS",
+      "sha256": "78955e80f5edab2fdfdb49db19e2894a159fcaf0465a4ae622a901f6ee343103"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T09:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T09/check-1.log",
+      "sha256": "36123127a1f430adad66c705d69723fea741eb6786e8e88b0a93f56bea81ac83",
+      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T09:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T09/check-2.log",
+      "sha256": "0766fbf536617c1384576832a851e695464b8c573cdc94bbad04e2d88ba035a8",
+      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T09:fuzz",
+      "status": "passed",
+      "uri": "evals/evidence/T09/fuzz-parse.log",
+      "sha256": "78955e80f5edab2fdfdb49db19e2894a159fcaf0465a4ae622a901f6ee343103",
+      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "buildSha256": null
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T09",
+  "status": "done",
+  "stageId": "T09.1",
+  "snapshot": {
+    "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+    "treeSha256": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+    "buildSha256": null
+  },
+  "summary": "T09 done. CGL v1 Parse/Compile in internal/cgl; Q09 TestParse and 5s FuzzParse passed. ex-12-payment maps to expected nodes/edges.",
+  "artifacts": [
+    {
+      "artifactId": "T09:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T09/contract.json",
+      "sha256": "16d20d1d8442f85d817f47fa0a2ebac67eb6ff6f6690ac3b70e47b6cd162f69a",
+      "symbols": ["Parse", "Compile", "Document", "Diagnostic"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T09:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T09/fixture.json",
+      "sha256": "0ef68453a6876d8e896087277ca40de107dc5bffc9c0b7a680d53ec3b9a1656d",
+      "symbols": ["TestParse", "ex-12-payment"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T09:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T09/evidence.json",
+      "sha256": "5d572b797b17ba504506c5d21d7d9c72851ba2c22b7b1202eb8cce772a5bb8e6",
+      "symbols": ["T09:check:1", "T09:check:2", "T09:fuzz"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T09:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "evidenceUri": "evals/evidence/T09/check-1.log",
+      "evidenceSha256": "36123127a1f430adad66c705d69723fea741eb6786e8e88b0a93f56bea81ac83"
+    },
+    {
+      "name": "T09:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "evidenceUri": "evals/evidence/T09/check-2.log",
+      "evidenceSha256": "0766fbf536617c1384576832a851e695464b8c573cdc94bbad04e2d88ba035a8"
+    }
+  ],
+  "requiredCheckNames": ["T09:check:1", "T09:check:2"],
+  "completedCriteria": [
+    "Canonical payment ex-12 yields expected nodes and edges",
+    "Unknown/forbidden keywords report line and column",
+    "Duplicate ID and depth limit rejected",
+    "Parser does not execute input",
+    "FuzzParse 5s without panic"
+  ],
+  "remainingCriteria": [],
+  "unresolved": [
+    "T11:contract not yet published; ReviewDefinition in cgl is minimal until T11 lands",
+    "review block requirements not yet emitted on review.Graph"
+  ],
+  "nextAction": "T10 formatter and roundtrip; wire Compile to T11 ReviewPolicy when available.",
+  "reviewVerdict": "accept",
+  "publicInterfaceChanges": "initial"
+}
