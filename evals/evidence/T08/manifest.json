@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T08",
+  "qaCase": "Q08",
+  "revision": "ef00d99f81c0ae7d6251efe61f4bfbd8de1cc0c4c0be724b4e1c44796ef2d511",
+  "revisionAlgorithm": "sha256 of docs/cgl/grammar.md",
+  "gitHead": "0451291a569796578b78580a25470e4948d56c23",
+  "files": [
+    {
+      "path": "docs/cgl/grammar.md",
+      "sha256": "ef00d99f81c0ae7d6251efe61f4bfbd8de1cc0c4c0be724b4e1c44796ef2d511"
+    }
+  ],
+  "checks": [
+    {
+      "id": "T08:qualification",
+      "command": "python structural Q08 verifier (see T08-qualification.log)",
+      "status": "passed",
+      "exitCode": 0,
+      "logUri": "evals/evidence/T08/T08-qualification.log",
+      "logSha256": "3ba06024640955c68a3639c1b0dfaf51e8776e3cd8d1c1b68d5570f3a3866e8e"
+    }
+  ]
+}

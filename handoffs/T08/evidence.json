@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T08:evidence",
+  "producer": "T08",
+  "kind": "evidence",
+  "status": "available",
+  "revision": "75c5394b6134f3598639a5ea08fd50d6376f2d323ec60db71d55758d818f4a0e",
+  "checks": [
+    {
+      "id": "T08:qualification",
+      "status": "passed",
+      "exitCode": 0,
+      "logUri": "evals/evidence/T08/T08-qualification.log",
+      "logSha256": "3ba06024640955c68a3639c1b0dfaf51e8776e3cd8d1c1b68d5570f3a3866e8e",
+      "manifestUri": "evals/evidence/T08/manifest.json",
+      "manifestSha256": "a80f883f02b6efadf45b3d8bbe94b32feb7b83c854471a78111bd58cb0b5f5b3"
+    }
+  ]
+}

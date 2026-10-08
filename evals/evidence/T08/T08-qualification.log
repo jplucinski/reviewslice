@@ -1,0 +1,15 @@
+id: T08:qualification
+stageId: T08.1
+command: python structural Q08 verifier (inline)
+gitHead: 0451291a569796578b78580a25470e4948d56c23
+go: go version go1.27.1 windows/amd64
+platform: Windows/AMD64
+grammar: docs/cgl/grammar.md
+grammarSha256: ef00d99f81c0ae7d6251efe61f4bfbd8de1cc0c4c0be724b4e1c44796ef2d511
+---
+criterion: closed keywords cover node types, relations, before/after, assessment, requirements
+criterion: no executable imports (documented ban)
+criterion: escape/unicode and relation aliases resolved
+scenarios: 12 canonical examples ex-01..ex-12 present
+result: PASS
+exit: 0

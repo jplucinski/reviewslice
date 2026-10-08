@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T08:contract",
+  "producer": "T08",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "75c5394b6134f3598639a5ea08fd50d6376f2d323ec60db71d55758d818f4a0e",
+  "summary": "CGL v1 closed keywords, 15 node types, 15 relations, assess/review/before/after, import ban, alias rejection, Unicode escapes; 12 canonical examples.",
+  "locators": [
+    {
+      "path": "docs/cgl/grammar.md",
+      "kind": "markdown_section",
+      "selector": "CGL v1",
+      "sha256": "75c5394b6134f3598639a5ea08fd50d6376f2d323ec60db71d55758d818f4a0e"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T06:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": [
+        "review.Graph",
+        "review.Node",
+        "review.Edge",
+        "review.Assessment"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "ex-12-payment",
+      "sha256": "f91f3f17297fbb369956f978b9e229c3da48aa971a9f9369b750bc52068dacdc"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T08:qualification",
+      "uri": "evals/evidence/T08/T08-qualification.log",
+      "sha256": "3ba06024640955c68a3639c1b0dfaf51e8776e3cd8d1c1b68d5570f3a3866e8e"
+    }
+  ]
+}

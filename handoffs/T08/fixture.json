@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T08:fixture",
+  "producer": "T08",
+  "kind": "fixture",
+  "status": "available",
+  "fixtureId": "ex-12-payment",
+  "revision": "f91f3f17297fbb369956f978b9e229c3da48aa971a9f9369b750bc52068dacdc",
+  "uri": "docs/cgl/grammar.md#ex-12-payment",
+  "description": "Canonical payment change graph for T09 parser tests.",
+  "inputSha256": "f91f3f17297fbb369956f978b9e229c3da48aa971a9f9369b750bc52068dacdc",
+  "expected": "Stable review.Graph nodes/edges per grammar ex-12 IR notes (T09 implements assertion)."
+}
