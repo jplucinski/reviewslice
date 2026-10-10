@@ -1,0 +1,21 @@
+=== RUN   TestCollect
+=== RUN   TestCollect/refs_become_SHAs_and_keep_tests_and_dependencies
+=== RUN   TestCollect/dirty_worktree_has_a_manifest_hash
+=== RUN   TestCollect/branch_move_does_not_change_the_collected_session
+=== RUN   TestCollect/unknown_ref
+=== RUN   TestCollect/not_a_repository
+=== RUN   TestCollect/cancelled
+=== RUN   TestCollect/immutable_read_is_separate_from_changed_entries
+=== RUN   TestCollect/dirty_read_follows_the_manifest
+--- PASS: TestCollect (2.99s)
+    --- PASS: TestCollect/refs_become_SHAs_and_keep_tests_and_dependencies (0.64s)
+    --- PASS: TestCollect/dirty_worktree_has_a_manifest_hash (0.37s)
+    --- PASS: TestCollect/branch_move_does_not_change_the_collected_session (0.45s)
+    --- PASS: TestCollect/unknown_ref (0.28s)
+    --- PASS: TestCollect/not_a_repository (0.02s)
+    --- PASS: TestCollect/cancelled (0.26s)
+    --- PASS: TestCollect/immutable_read_is_separate_from_changed_entries (0.60s)
+    --- PASS: TestCollect/dirty_read_follows_the_manifest (0.38s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/source/git	3.413s
+SCENARIO_EXIT:0

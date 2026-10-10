@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T12:contract",
+  "producer": "T12",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "000d8357dd55c6abad287a4e20eb7ab098f67acf",
+  "summary": "git.Collect resolves base and head refs to commit SHAs and returns source.ChangeSet. A dirty worktree at head gets DirtyContentHash over DirtyManifest. Open/Read/Enumerate read BASE and HEAD by those SHAs and do not checkout.",
+  "locators": [
+    {
+      "path": "internal/source/git/collect.go",
+      "kind": "go_symbol",
+      "selector": "Collect",
+      "sha256": "f2fdca82f681833a85156bef854abf9988bfba012b7dfe9a7cad35378138169a"
+    },
+    {
+      "path": "internal/source/git/read.go",
+      "kind": "go_symbol",
+      "selector": "Open",
+      "sha256": "a94a98781d6900199985b405283db1f37987453e85c235a29b3a8680fa3e6c09"
+    },
+    {
+      "path": "internal/source/types.go",
+      "kind": "go_symbol",
+      "selector": "ChangeSet",
+      "sha256": "51e053a7b44c723a670a3367d32fecaf78e054a610eb744a08a728f7d7835195"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T61:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["ChangeSet", "Catalog", "Lookup"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "q12-snapshot",
+      "sha256": "2ca534e1d4c1d568ca9b59ba1894a5618393dfeed6b1e32f4f288a4c80b0b9ad"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T12:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T12/check-1.log",
+      "sha256": "1601d4b702393595fddad3fe00acff103efff2850a1ae258c3338692099783c5",
+      "revision": "000d8357dd55c6abad287a4e20eb7ab098f67acf",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T12:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T12/check-2.log",
+      "sha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106",
+      "revision": "000d8357dd55c6abad287a4e20eb7ab098f67acf",
+      "buildSha256": null
+    }
+  ]
+}

@@ -8,6 +8,7 @@
   ],
   "role": "Go Engineer — analiza Java/Spring",
   "allowedPaths": [
+    "internal/source/types.go",
     "internal/source/git/collect.go",
     "internal/source/git/collect_test.go",
     "internal/source/git/read.go",

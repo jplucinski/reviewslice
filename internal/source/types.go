@@ -57,3 +57,42 @@ func NewMapCatalog(files ...File) MapCatalog {
 func (f File) String() string {
 	return fmt.Sprintf("%s:%s@%s", f.Side, f.Path, f.ContentHash)
 }
+
+const (
+	// CompletenessComplete means every changed path was hashed.
+	CompletenessComplete = "complete"
+	// CompletenessPartial means at least one path was omitted.
+	CompletenessPartial = "partial"
+)
+
+// ChangeSet is one immutable session: snapshot identity plus changed paths.
+// DirtyManifest is the uncommitted overlay; it is not a second change list.
+type ChangeSet struct {
+	Snapshot      review.SnapshotRef
+	Changes       []Change
+	Omissions     []Omission
+	DirtyManifest []DirtyFile
+	Completeness  string
+}
+
+// Change is one path that differs between the base and head commits.
+// An empty hash means that side has no blob.
+type Change struct {
+	Path     string
+	BaseHash string
+	HeadHash string
+}
+
+// Omission records a path the collector did not include, with a reason.
+type Omission struct {
+	Path   string
+	Reason string
+}
+
+// DirtyFile is one worktree path covered by Snapshot.DirtyContentHash.
+// Deleted is true when the worktree removed a blob that still exists at head.
+type DirtyFile struct {
+	Path        string
+	ContentHash string
+	Deleted     bool
+}

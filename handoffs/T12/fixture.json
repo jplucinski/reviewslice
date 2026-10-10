@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T12:fixture",
+  "producer": "T12",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "000d8357dd55c6abad287a4e20eb7ab098f67acf",
+  "summary": "Q12 TestCollect builds a temporary git repo. main has README and src/App.java. feature changes App.java and adds src/AppTest.java and pom.xml. Dirty cases edit the worktree without committing.",
+  "locators": [
+    {
+      "path": "internal/source/git/collect_test.go",
+      "kind": "go_symbol",
+      "selector": "TestCollect",
+      "sha256": "2ca534e1d4c1d568ca9b59ba1894a5618393dfeed6b1e32f4f288a4c80b0b9ad"
+    },
+    {
+      "path": "internal/source/git/read_test.go",
+      "kind": "go_symbol",
+      "selector": "testReaderSubtests",
+      "sha256": "5ad5fb8507b09e5aadca72fea703e2f7b6327f87dc495d7e6a5762c90dc07ffc"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T12:contract",
+      "contractVersion": 1,
+      "sha256": "149518981e580d23395e17088ca2ce9c0addd66567d777c894f57f14597a7ffe",
+      "symbols": ["Collect", "Open", "ChangeSet"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q12-snapshot",
+      "inputUri": "internal/source/git/collect_test.go#TestCollect",
+      "inputSha256": "2ca534e1d4c1d568ca9b59ba1894a5618393dfeed6b1e32f4f288a4c80b0b9ad",
+      "expectedUri": "internal/source/git/collect_test.go#TestCollect",
+      "expectedSha256": "2ca534e1d4c1d568ca9b59ba1894a5618393dfeed6b1e32f4f288a4c80b0b9ad",
+      "inputSnapshot": "000d8357dd55c6abad287a4e20eb7ab098f67acf",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}
