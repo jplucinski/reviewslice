@@ -1,0 +1,10 @@
+=== RUN   TestT14Stage2
+=== RUN   TestT14Stage2/unicode_crlf_lines
+=== RUN   TestT14Stage2/invalid_source_unknown
+=== RUN   TestT14Stage2/memory_loop_closes
+--- PASS: TestT14Stage2 (0.16s)
+    --- PASS: TestT14Stage2/unicode_crlf_lines (0.00s)
+    --- PASS: TestT14Stage2/invalid_source_unknown (0.01s)
+    --- PASS: TestT14Stage2/memory_loop_closes (0.15s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/source/java	0.424s

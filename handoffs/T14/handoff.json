@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T14",
+  "stageId": "T14.2",
+  "status": "stage_done",
+  "snapshot": {
+    "revision": "b19b9a6835155dc70e718eabdf322c3f7d93afe5",
+    "treeSha256": null,
+    "buildSha256": null
+  },
+  "summary": "T14.2 stage_done. java.Index with tree-sitter queries, Q14 fixture, CRLF/unicode lines, parse unknown diagnostics, repeated index loop. T14:check:1 and T14:check:2 passed with CGO (MinGW gcc). Review accept. Java sources uncommitted at HEAD b19b9a6.",
+  "artifacts": [
+    {
+      "artifactId": "T14:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T14/contract.json",
+      "sha256": null,
+      "symbols": ["Index", "Catalog", "LanguageProfile"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T14:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T14/fixture.json",
+      "sha256": null,
+      "symbols": ["TestT14Stage1", "TestIndex", "q14-index"],
+      "compatibility": "initial"
+    }
+  ],
+  "executedChecks": [
+    {
+      "id": "T14:check:1",
+      "command": "go test ./internal/source/java -run '^TestIndex$' -count=1",
+      "exitCode": 0,
+      "evidenceUri": "evals/evidence/T14/check-1.log",
+      "evidenceSha256": "e4496f8466e4ff27440d59a7a18629445f0fd19c68fbc1922a26d65f48094604"
+    },
+    {
+      "id": "T14:check:2",
+      "command": "go vet ./...",
+      "exitCode": 0,
+      "evidenceUri": "evals/evidence/T14/check-2.log",
+      "evidenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "stageChecks": [
+    {
+      "id": "T14.1",
+      "command": "go test ./internal/source/java -run '^TestT14Stage1$' -count=1 -v",
+      "exitCode": 0,
+      "evidenceUri": "evals/evidence/T14/stage2.log"
+    },
+    {
+      "id": "T14.2",
+      "command": "go test ./internal/source/java -run '^TestT14Stage2$' -count=1 -v",
+      "exitCode": 0,
+      "evidenceUri": "evals/evidence/T14/stage2.log"
+    }
+  ],
+  "completedCriteria": [
+    "Declarations, imports, methods, test refs on BASE/HEAD and dependency paths",
+    "Overload symbolId by owner and signature",
+    "Parse errors and unsupported syntax yield diagnostic and unknown completeness",
+    "Parser/tree/query closed per file; CRLF line mapping",
+    "TestT14Stage1, TestT14Stage2, TestIndex executed"
+  ],
+  "remainingCriteria": [
+    "T14 card manifest status stays planned until parent gate accepts both stages",
+    "Full T61 Catalog/Source bytes contract not owned by this card",
+    "Java17/21 qualification probes not duplicated as separate Q14 files"
+  ],
+  "unresolved": [
+    "LanguageProfile added in internal/source/types.go pending formal T61",
+    "CGO requires gcc on PATH (e.g. C:\\ProgramData\\mingw64\\mingw64\\bin)",
+    "CONTEXT_USAGE_UNKNOWN"
+  ],
+  "nextAction": "Commit T14 implementation and handoffs; do not mark T14 card done in TASK-MANIFEST without human gate.",
+  "acceptance": {
+    "status": "accept",
+    "reviewRef": "T14 independent review (stage 1+2 diff, checks green)"
+  },
+  "publicInterfaceChanges": {
+    "scope": "compatible",
+    "symbols": ["java.Index", "java.Catalog", "source.LanguageProfile"]
+  }
+}

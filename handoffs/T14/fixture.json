@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T14:fixture",
+  "producer": "T14",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "b19b9a6835155dc70e718eabdf322c3f7d93afe5",
+  "summary": "Q14 in-memory fixture: Service.java diff, Dep.java and ServiceTest.java as dependency paths. Tests TestT14Stage1, TestT14Stage2, TestIndex.",
+  "locators": [
+    {
+      "path": "internal/source/java/index_test.go",
+      "kind": "go_symbol",
+      "selector": "TestT14Stage1",
+      "sha256": null
+    },
+    {
+      "path": "internal/source/java/testdata/q14",
+      "kind": "directory",
+      "selector": "q14-index",
+      "sha256": null
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T14:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["Index", "Catalog"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q14-index",
+      "description": "com.example Service overloads, Dep dependency, JUnit test ref"
+    }
+  ]
+}

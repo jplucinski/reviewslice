@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T14:contract",
+  "producer": "T14",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "b19b9a6835155dc70e718eabdf322c3f7d93afe5",
+  "summary": "java.Index builds a tree-sitter syntax catalog from source.ChangeSet and LanguageProfile.DependencyPaths. Returns *java.Catalog implementing source.Catalog with symbols, diagnostics, and immutable bytes per side.",
+  "locators": [
+    {
+      "path": "internal/source/java/index.go",
+      "kind": "go_symbol",
+      "selector": "Index",
+      "sha256": null
+    },
+    {
+      "path": "internal/source/types.go",
+      "kind": "go_symbol",
+      "selector": "LanguageProfile",
+      "sha256": null
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T12:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["ChangeSet", "Open", "Read"]
+    },
+    {
+      "artifactId": "T61:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["ChangeSet", "Catalog", "LanguageProfile"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "q14-index",
+      "sha256": null
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T14:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T14/check-1.log",
+      "sha256": "e4496f8466e4ff27440d59a7a18629445f0fd19c68fbc1922a26d65f48094604",
+      "revision": "b19b9a6835155dc70e718eabdf322c3f7d93afe5",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T14:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T14/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "revision": "b19b9a6835155dc70e718eabdf322c3f7d93afe5",
+      "buildSha256": null
+    }
+  ]
+}

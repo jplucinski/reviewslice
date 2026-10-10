@@ -96,3 +96,11 @@ type DirtyFile struct {
 	ContentHash string
 	Deleted     bool
 }
+
+// LanguageProfile configures Java indexing (T61 owns the full contract).
+type LanguageProfile struct {
+	// MaxDependencyFiles caps unchanged paths from DependencyPaths; zero means no cap.
+	MaxDependencyFiles int
+	// DependencyPaths lists extra repo-relative Java files for local deps/tests.
+	DependencyPaths []string
+}
