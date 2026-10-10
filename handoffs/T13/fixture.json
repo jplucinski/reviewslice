@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T13:fixture",
+  "producer": "T13",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "194f4d66b05e996f9d37f7286a3fede1bd4368f1",
+  "summary": "TestPaths builds temp git repos for unicode, CRLF, binary, rename/delete, submodule, symlink escape, and shell metacharacter filenames.",
+  "locators": [
+    {
+      "path": "internal/source/git/paths_test.go",
+      "kind": "go_symbol",
+      "selector": "TestPaths",
+      "sha256": null
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T13:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["ValidatePath", "ReadWorktree", "SubmoduleOmission"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q13-paths",
+      "inputUri": "internal/source/git/paths_test.go#TestPaths",
+      "inputSha256": null,
+      "expectedUri": "internal/source/git/paths_test.go#TestPaths",
+      "expectedSha256": null,
+      "inputSnapshot": "194f4d66b05e996f9d37f7286a3fede1bd4368f1",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

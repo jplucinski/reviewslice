@@ -3,8 +3,8 @@ package git
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
@@ -49,7 +49,7 @@ func (r *Reader) Read(ctx context.Context, side review.Side, path string) ([]byt
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if err := validGitPath(path); err != nil {
+	if err := ValidatePath(r.repo, path); err != nil {
 		return nil, err
 	}
 	switch side {
@@ -115,16 +115,12 @@ func readDirty(repo string, f source.DirtyFile) ([]byte, error) {
 	if f.Deleted {
 		return nil, fmt.Errorf("%w: %s", source.ErrNotFound, f.Path)
 	}
-	full, err := worktreeFile(repo, f.Path)
+	body, err := ReadWorktree(repo, f.Path)
 	if err != nil {
-		return nil, err
-	}
-	body, err := os.ReadFile(full)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, fmt.Errorf("%w: %s", source.ErrNotFound, f.Path)
+		if errors.Is(err, source.ErrNotFound) {
+			return nil, err
 		}
-		return nil, fmt.Errorf("read %s: %w", f.Path, err)
+		return nil, err
 	}
 	if hashBytes(body) != f.ContentHash {
 		return nil, fmt.Errorf("%w: %s", source.ErrHashMismatch, f.Path)

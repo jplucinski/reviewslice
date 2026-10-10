@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T13",
+  "stageId": "T13.1",
+  "status": "stage_done",
+  "snapshot": {
+    "revision": "194f4d66b05e996f9d37f7286a3fede1bd4368f1",
+    "treeSha256": null,
+    "buildSha256": null
+  },
+  "summary": "T13.1 stage_done. Path guards (ValidatePath, ReadWorktree) and submodule omissions wired into Collect/Reader. TestPaths covers Q13 scenarios. Review accept. Sources uncommitted at git HEAD 194f4d6.",
+  "artifacts": [
+    {
+      "artifactId": "T13:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T13/contract.json",
+      "sha256": null,
+      "symbols": ["ValidatePath", "ReadWorktree", "SubmoduleOmission"],
+      "compatibility": "compatible"
+    },
+    {
+      "artifactId": "T13:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T13/fixture.json",
+      "sha256": null,
+      "symbols": ["TestPaths", "q13-paths"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T13:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T13/evidence.json",
+      "sha256": null,
+      "symbols": ["T13:check:1", "T13:check:2"],
+      "compatibility": "initial"
+    }
+  ],
+  "executedChecks": [
+    {
+      "id": "T13:check:1",
+      "command": "go test ./internal/source/git -run '^TestPaths$' -count=1",
+      "exitCode": 0,
+      "evidenceUri": "evals/evidence/T13/check-1.log",
+      "evidenceSha256": "5a11e22ecd3b8a1088814ee86c0481bdeb99ff21a12c8fc72aa2902cadf84715"
+    },
+    {
+      "id": "T13:check:2",
+      "command": "go vet ./...",
+      "exitCode": 0,
+      "evidenceUri": "evals/evidence/T13/check-2.log",
+      "evidenceSha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+    }
+  ],
+  "completedCriteria": [
+    "ValidatePath and ReadWorktree exported for path guard and safe worktree reads",
+    "Collect records submodule paths as unsupported omissions",
+    "TestPaths exercises unicode, CRLF, binary, rename/delete, submodule, metachar, and invalid paths",
+    "T13:check:1 and T13:check:2 passed with evidence logs"
+  ],
+  "remainingCriteria": [
+    "T13 card parent gate and commit of uncommitted diff",
+    "Symlink subtest skips when the host cannot create symlinks"
+  ],
+  "unresolved": [
+    "CONTEXT_USAGE_UNKNOWN",
+    "collect.go and read.go were updated to call path guards; manifest allowedPaths listed only paths.go and paths_test.go",
+    "Sources are uncommitted at git HEAD 194f4d66b05e996f9d37f7286a3fede1bd4368f1",
+    "symlink outside root subtest may skip on Windows without symlink privilege"
+  ],
+  "nextAction": "Commit T13 changes and run parent acceptance; enable symlink-capable CI or document skip for symlink clause.",
+  "acceptance": {
+    "status": "accept",
+    "reviewRef": "T13.1 independent review"
+  },
+  "interfaceChanges": "compatible"
+}

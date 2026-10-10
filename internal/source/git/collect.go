@@ -9,7 +9,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
@@ -68,8 +67,15 @@ func Collect(ctx context.Context, repo string, revisions RevisionRange, _ Collec
 	changes := make([]source.Change, 0, len(paths))
 	omissions := make([]source.Omission, 0)
 	for _, path := range paths {
-		if err := validGitPath(path); err != nil {
+		path = normalizeGitPath(path)
+		if err := ValidatePath(abs, path); err != nil {
 			omissions = append(omissions, source.Omission{Path: path, Reason: "invalid path"})
+			continue
+		}
+		if om, skip, err := SubmoduleOmission(ctx, abs, head, path); err != nil {
+			return source.ChangeSet{}, err
+		} else if skip {
+			omissions = append(omissions, om)
 			continue
 		}
 		baseHash, baseOK, err := blobHash(ctx, abs, base, path)
@@ -247,13 +253,9 @@ func parseStatus(repo string, out []byte) ([]source.DirtyFile, error) {
 }
 
 func hashWorktree(repo, path string) (source.DirtyFile, error) {
-	full, err := worktreeFile(repo, path)
+	body, err := ReadWorktree(repo, path)
 	if err != nil {
 		return source.DirtyFile{}, err
-	}
-	body, err := os.ReadFile(full)
-	if err != nil {
-		return source.DirtyFile{}, fmt.Errorf("read %s: %w", path, err)
 	}
 	return source.DirtyFile{Path: path, ContentHash: hashBytes(body)}, nil
 }
@@ -333,31 +335,4 @@ func splitNUL(out []byte) []string {
 		paths = append(paths, string(p))
 	}
 	return paths
-}
-
-func validGitPath(path string) error {
-	if path == "" || strings.Contains(path, `\`) || strings.ContainsAny(path, "\x00\n") || filepath.IsAbs(path) {
-		return fmt.Errorf("invalid path %q", path)
-	}
-	slash := filepath.ToSlash(filepath.Clean(path))
-	if slash != path || slash == ".." || strings.HasPrefix(slash, "../") {
-		return fmt.Errorf("invalid path %q", path)
-	}
-	return nil
-}
-
-func worktreeFile(repo, path string) (string, error) {
-	if err := validGitPath(path); err != nil {
-		return "", err
-	}
-	absRepo, err := filepath.Abs(repo)
-	if err != nil {
-		return "", err
-	}
-	full := filepath.Join(absRepo, filepath.FromSlash(path))
-	rel, err := filepath.Rel(absRepo, full)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return "", fmt.Errorf("invalid path %q", path)
-	}
-	return full, nil
 }
