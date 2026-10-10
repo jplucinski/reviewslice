@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T10:fixture",
+  "producer": "T10",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+  "summary": "Q10 TestRoundTrip: semantic roundtrip including node provenance and symbolId, stable export order, unsupported schema 2.0 rejected without rewrite.",
+  "locators": [
+    {
+      "path": "internal/cgl/format_test.go",
+      "kind": "go_symbol",
+      "selector": "TestRoundTrip",
+      "sha256": "1bb58cb8b16b45842273a000850ec76f8dbcc8811c10de3f21ad3841cca04f46"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T10:contract",
+      "contractVersion": 1,
+      "sha256": "25ea93400dc074f047b9d984482f0f8c3f2bfe58bf43feec0f860b00e75b3b41",
+      "symbols": ["Format"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q10-roundtrip",
+      "inputUri": "internal/cgl/format_test.go#sampleGraph",
+      "inputSha256": "1bb58cb8b16b45842273a000850ec76f8dbcc8811c10de3f21ad3841cca04f46",
+      "expectedUri": "internal/cgl/format_test.go#TestRoundTrip",
+      "expectedSha256": "1bb58cb8b16b45842273a000850ec76f8dbcc8811c10de3f21ad3841cca04f46",
+      "inputSnapshot": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

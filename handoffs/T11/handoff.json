@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T11",
+  "status": "ready_for_review",
+  "stageId": "T11.1",
+  "snapshot": {
+    "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+    "treeSha256": "b0837c2b35dec96eb28f3d584b659dba940ec46c1a5f11a65891270782cec32b",
+    "buildSha256": null
+  },
+  "summary": "T11.1 ready for review. CompilePolicy reads a review block. Concurrency uses test_run for the Q11 evidence obligation. N/A requires a reason and an author. Activate keeps the previous policy when text is invalid. Checks exited 0. Diff is uncommitted at git HEAD cdda991.",
+  "artifacts": [
+    {
+      "artifactId": "T11:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T11/contract.json",
+      "sha256": "f2305edc85f8ad93294032822558a0f89270462219e25cdd9133ffc4518d1bf3",
+      "symbols": ["CompilePolicy", "ReviewPolicy", "Activate"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T11:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T11/fixture.json",
+      "sha256": "34c2f40bbfe15724df91da7e1b2916f11f3fe16d276f32d1e231698125fe8093",
+      "symbols": ["TestPolicy", "q11-policy"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T11:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T11/evidence.json",
+      "sha256": "0416578efd6c546cadea645b314895e30c03ac6265cb36a2afe52ac1c7ec97f9",
+      "symbols": ["T11:check:1", "T11:check:2"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T11:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "evidenceUri": "evals/evidence/T11/check-1.log",
+      "evidenceSha256": "46d59619bfc66a96709bd71553d385ec288380cc9debac7069b5d900d5f57c49"
+    },
+    {
+      "name": "T11:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "evidenceUri": "evals/evidence/T11/check-2.log",
+      "evidenceSha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+    }
+  ],
+  "requiredCheckNames": ["T11:check:1", "T11:check:2"],
+  "completedCriteria": [
+    "A concurrency rule requires semantic_analysis, human_review and test_run",
+    "A public API rule requires compatibility_check",
+    "Unknown applicability stays as a gap",
+    "not_applicable without a reason or an author is rejected",
+    "Activate returns the previous policy when the new text does not compile"
+  ],
+  "remainingCriteria": [
+    "Independent review of FR11, FR12 and the CompilePolicy port"
+  ],
+  "unresolved": [
+    "T06:contract is not published; policy obligations are not yet attached to review.Graph",
+    "Coverage arithmetic from PRD section 7 is not computed here",
+    "cgl.ReviewDefinition stays a PolicyVersion context; definition.ReviewDefinition is the policy authoring form",
+    "Q11 evidence is the closed check test_run",
+    "Sources are uncommitted at git HEAD cdda99118e3952597db4f791d5d68e4fc9077741"
+  ],
+  "nextAction": "Independent review of the T11 diff, then accept or reject handoffs/T11/handoff.json.",
+  "acceptance": {
+    "status": "pending",
+    "reviewRef": null
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "T10",
-  "status": "planned",
+  "status": "ready_for_review",
   "profile": "dev16k",
   "prerequisites": [
     "T09",
@@ -10,7 +10,8 @@
   "role": "Protocol Engineer",
   "allowedPaths": [
     "internal/cgl/format.go",
-    "internal/cgl/format_test.go"
+    "internal/cgl/format_test.go",
+    "internal/cgl/parse.go"
   ],
   "entryPacket": "contexts/T10/01-main.md",
   "phases": [

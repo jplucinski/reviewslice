@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T11:contract",
+  "producer": "T11",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+  "summary": "definition.CompilePolicy reads a review block. Concurrency requires semantic_analysis, human_review and test_run. Public API requires compatibility_check. Unknown applicability is a gap. not_applicable requires a reason and an author. Activate keeps the previous policy when compilation fails.",
+  "locators": [
+    {
+      "path": "internal/definition/policy.go",
+      "kind": "go_symbol",
+      "selector": "CompilePolicy",
+      "sha256": "0fd41f5fb74dcfd0b71e2df48d449c86ef0eb86733ddc0800665769247f70238"
+    },
+    {
+      "path": "internal/definition/types.go",
+      "kind": "go_symbol",
+      "selector": "ReviewPolicy",
+      "sha256": "9c787f1776617129a3f55532fb9397fc618511fe3dc4b1ab08ea80f53ee635e9"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T06:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["Graph", "Assessment"]
+    },
+    {
+      "artifactId": "T08:contract",
+      "contractVersion": 1,
+      "sha256": "7dfaf70db93ec32329477bcc455b7bf1d8c9d49dada90f34d28a24db830d0a98",
+      "symbols": ["CGL v1", "review"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "q11-policy",
+      "sha256": "6b5da1649102d80ea3eb5112fab9350481d0470605b27e0b3d96fd4e90948efe"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T11:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T11/check-1.log",
+      "sha256": "46d59619bfc66a96709bd71553d385ec288380cc9debac7069b5d900d5f57c49",
+      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T11:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T11/check-2.log",
+      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
+      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "buildSha256": null
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/jedrz/changegraph/internal/review"
@@ -51,6 +52,7 @@ type ChangeDecl struct {
 	Edges        []EdgeDecl
 	Assessments  []AssessmentDecl
 	ReviewBlocks []ReviewDecl
+	Prov         ProvenanceDecl
 }
 
 // MetadataDecl holds graph-level metadata properties.
@@ -77,6 +79,21 @@ type NodeDecl struct {
 	After   *SourceRefDecl
 	Refs    []SourceRefDecl
 	Nested  map[string]string
+	Prov    ProvenanceDecl
+}
+
+// ProvenanceDecl is an authored provenance block. Set is false when the block was absent.
+type ProvenanceDecl struct {
+	Set           bool
+	AuthorKind    review.AuthorKind
+	AuthorID      review.AuthorID
+	CreatedAt     time.Time
+	RunID         review.RunID
+	ModelID       string
+	PromptVersion string
+	SchemaVersion string
+	Status        review.ProvenanceStatus
+	Snapshot      review.SnapshotRef
 }
 
 // SourceRefDecl is a before/after/sourceRefs block.
@@ -86,6 +103,7 @@ type SourceRefDecl struct {
 	StartLine   int
 	EndLine     int
 	ContentHash string
+	SymbolID    string
 	Snapshot    review.SnapshotRef
 }
 
@@ -175,7 +193,7 @@ func Compile(doc Document, _ ReviewDefinition) (review.Graph, error) {
 		Type:       review.NodeTypeChange,
 		Title:      doc.Change.Title,
 		Summary:    doc.Change.Summary,
-		Provenance: prov,
+		Provenance: materializeProv(doc.Change.Prov, prov),
 	})
 
 	for _, nd := range doc.Change.Nodes {
@@ -222,7 +240,7 @@ func compileNode(nd NodeDecl, prov review.Provenance) review.Node {
 		Subtype:    nd.Subtype,
 		Title:      nd.Title,
 		Summary:    nd.Summary,
-		Provenance: prov,
+		Provenance: materializeProv(nd.Prov, prov),
 	}
 	if nd.Type == "evidence" {
 		if nd.Outcome != "" {
@@ -262,6 +280,24 @@ func compileRef(d *SourceRefDecl) *review.SourceRef {
 		StartLine:   d.StartLine,
 		EndLine:     d.EndLine,
 		ContentHash: d.ContentHash,
+		SymbolID:    review.SymbolID(d.SymbolID),
+	}
+}
+
+func materializeProv(d ProvenanceDecl, fallback review.Provenance) review.Provenance {
+	if !d.Set {
+		return fallback
+	}
+	return review.Provenance{
+		AuthorKind:    d.AuthorKind,
+		AuthorID:      d.AuthorID,
+		CreatedAt:     d.CreatedAt,
+		RunID:         d.RunID,
+		ModelID:       d.ModelID,
+		PromptVersion: d.PromptVersion,
+		SchemaVersion: d.SchemaVersion,
+		Status:        d.Status,
+		Snapshot:      d.Snapshot,
 	}
 }
 
@@ -631,6 +667,10 @@ func (p *parser) parseChangeDecl(ch *ChangeDecl) {
 			p.advance()
 		}
 		return
+	case "provenance":
+		p.advance()
+		ch.Prov = p.parseProvenance()
+		return
 	}
 	if nodeTypes[p.cur.lit] {
 		ch.Nodes = append(ch.Nodes, p.parseNode(p.cur.lit))
@@ -665,6 +705,8 @@ func (p *parser) parseMetadata() MetadataDecl {
 			m.PolicyVersion = p.readStringVal()
 		case "completeness":
 			m.Completeness = p.readStringVal()
+		case "snapshot":
+			m.Snapshot = p.parseSnapshot()
 		default:
 			p.skipValue()
 		}
@@ -809,6 +851,8 @@ func (p *parser) parseProperties(n *NodeDecl) {
 			n.After = &ref
 		case "sourceRefs":
 			n.Refs = append(n.Refs, p.parseSourceBlock(""))
+		case "provenance":
+			n.Prov = p.parseProvenance()
 		default:
 			p.skipValue()
 		}
@@ -837,6 +881,8 @@ func (p *parser) parseSourceBlock(defaultSide string) SourceRefDecl {
 			}
 		case "path":
 			ref.Path = p.readStringVal()
+		case "symbolId":
+			ref.SymbolID = p.readStringVal()
 		case "startLine":
 			ref.StartLine = p.readIntVal()
 		case "endLine":
@@ -881,6 +927,62 @@ func (p *parser) parseSnapshot() review.SnapshotRef {
 	p.expect(tokRBrace)
 	p.leaveBlock()
 	return s
+}
+
+func (p *parser) parseProvenance() ProvenanceDecl {
+	var d ProvenanceDecl
+	d.Set = true
+	if !p.expect(tokLBrace) {
+		return d
+	}
+	if !p.enterBlock(p.cur) {
+		return d
+	}
+	for p.cur.kind != tokRBrace && p.cur.kind != tokEOF {
+		key := p.cur.lit
+		tok := p.cur
+		p.advance()
+		switch key {
+		case "authorKind":
+			if p.cur.kind == tokIdent {
+				d.AuthorKind = review.AuthorKind(p.cur.lit)
+				p.advance()
+			}
+		case "authorId":
+			d.AuthorID = review.AuthorID(p.readStringVal())
+		case "createdAt":
+			raw := p.readStringVal()
+			if raw == "" {
+				break
+			}
+			t, err := time.Parse(time.RFC3339, raw)
+			if err != nil {
+				p.emit(CodeInvalidSyntax, tok, "invalid createdAt")
+				break
+			}
+			d.CreatedAt = t
+		case "runId":
+			d.RunID = review.RunID(p.readStringVal())
+		case "modelId":
+			d.ModelID = p.readStringVal()
+		case "promptVersion":
+			d.PromptVersion = p.readStringVal()
+		case "schemaVersion":
+			d.SchemaVersion = p.readStringVal()
+		case "status":
+			if p.cur.kind == tokIdent {
+				d.Status = review.ProvenanceStatus(p.cur.lit)
+				p.advance()
+			}
+		case "snapshot":
+			d.Snapshot = p.parseSnapshot()
+		default:
+			p.skipValue()
+		}
+	}
+	p.expect(tokRBrace)
+	p.leaveBlock()
+	return d
 }
 
 func (p *parser) tryParseEdge(ch *ChangeDecl) bool {
@@ -937,8 +1039,9 @@ func (p *parser) isKnownKeyword(lit string) bool {
 	case "cgl", "change", "metadata", "assess", "review", "require", "depth", "actual",
 		"title", "summary", "kind", "outcome", "executionId", "flow", "before", "after",
 		"sourceRefs", "provenance", "snapshot", "repoId", "baseSha", "headSha", "dirtyContentHash",
-		"side", "path", "startLine", "endLine", "contentHash", "graphId", "schemaVersion",
-		"policyVersion", "completeness", "nested":
+		"side", "path", "symbolId", "startLine", "endLine", "contentHash", "graphId", "schemaVersion",
+		"policyVersion", "completeness", "nested", "authorKind", "authorId", "createdAt",
+		"runId", "modelId", "promptVersion", "status":
 		return true
 	}
 	if lit == "BASE" || lit == "HEAD" || lit == "test" {

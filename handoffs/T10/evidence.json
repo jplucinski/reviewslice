@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T10:evidence",
+  "producer": "T10",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+  "summary": "T10:check:1 and T10:check:2 exited 0. internal/cgl tests exited 0. Source bundle sha256 ce41b573; git HEAD cdda991 does not contain the diff.",
+  "locators": [
+    {
+      "path": "evals/evidence/T10/check-1.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "07a7e0a592f4f469da9164e7d19e0eecf2c092cf958229b11a70a5917d90efbd"
+    },
+    {
+      "path": "evals/evidence/T10/check-2.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+    },
+    {
+      "path": "evals/evidence/T10/consumers.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "a0386fc2a314d135aa1a7caae63058c43377cbf3cbb29e52ce1b26aa79f5dab4"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T10:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T10/check-1.log",
+      "sha256": "07a7e0a592f4f469da9164e7d19e0eecf2c092cf958229b11a70a5917d90efbd",
+      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T10:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T10/check-2.log",
+      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
+      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "buildSha256": null
+    }
+  ]
+}

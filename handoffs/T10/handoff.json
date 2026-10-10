@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T10",
+  "status": "ready_for_review",
+  "stageId": "T10.1",
+  "snapshot": {
+    "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+    "treeSha256": "ce41b5734af46ad2ff28f83511db18b560fb6f9abf40811486167ff27b4d7bd2",
+    "buildSha256": null
+  },
+  "summary": "T10.1 ready for review. cgl.Format emits stable CGL v1. TestRoundTrip keeps node provenance and symbolId, plus unicode, order, and schema 2.0 rejection. Checks exited 0. Diff is uncommitted at git HEAD cdda991.",
+  "artifacts": [
+    {
+      "artifactId": "T10:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T10/contract.json",
+      "sha256": "25ea93400dc074f047b9d984482f0f8c3f2bfe58bf43feec0f860b00e75b3b41",
+      "symbols": ["Format"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T10:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T10/fixture.json",
+      "sha256": "566525812d922bf07c629ac6bb3d3e1b1aadd50084dd99c2237f7053810198a9",
+      "symbols": ["TestRoundTrip", "q10-roundtrip"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T10:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T10/evidence.json",
+      "sha256": "cc91aa7fdb3c9b05b5d1683cb9d0399be2c25ea70c9444b11a036852cb1f4778",
+      "symbols": ["T10:check:1", "T10:check:2"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T10:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "evidenceUri": "evals/evidence/T10/check-1.log",
+      "evidenceSha256": "07a7e0a592f4f469da9164e7d19e0eecf2c092cf958229b11a70a5917d90efbd"
+    },
+    {
+      "name": "T10:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "evidenceUri": "evals/evidence/T10/check-2.log",
+      "evidenceSha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+    }
+  ],
+  "requiredCheckNames": ["T10:check:1", "T10:check:2"],
+  "completedCriteria": [
+    "parse(format(graph)) keeps schemaVersion, graphId, completeness, snapshot, nodes, edges, assessments, node provenance and symbolId",
+    "Unicode, quotes and multiline strings survive the roundtrip",
+    "The same graph exports identical text regardless of slice order",
+    "Schema 2.0 returns UNSUPPORTED_SCHEMA and is not rewritten to 1.0"
+  ],
+  "remainingCriteria": [
+    "Independent review of FR03, FR23 and the Format port"
+  ],
+  "unresolved": [
+    "T06:contract is not published; Format uses the internal/review graph types",
+    "Edge provenance stays the compiler default; the T08 edge production has no property block",
+    "Assessment rationale is outside the assess production",
+    "A rune above U+FFFF is rejected instead of being lossily encoded",
+    "Sources are uncommitted at git HEAD cdda99118e3952597db4f791d5d68e4fc9077741"
+  ],
+  "nextAction": "Independent review of the T10 diff, then accept or reject handoffs/T10/handoff.json.",
+  "acceptance": {
+    "status": "pending",
+    "reviewRef": null
+  }
+}

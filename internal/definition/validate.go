@@ -7,11 +7,6 @@ import (
 	"github.com/jedrz/changegraph/internal/source"
 )
 
-// ReviewPolicy is the compiled review obligation set (T11); Validate uses version for diagnostics only.
-type ReviewPolicy struct {
-	PolicyVersion string
-}
-
 // Diagnostic is one semantic validation finding with stable code and graph location.
 type Diagnostic struct {
 	Code     string

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "T11",
-  "status": "planned",
+  "status": "ready_for_review",
   "profile": "dev16k",
   "prerequisites": [
     "T06",
@@ -11,7 +11,8 @@
   "allowedPaths": [
     "internal/definition/policy.go",
     "internal/definition/policy_test.go",
-    "internal/definition/types.go"
+    "internal/definition/types.go",
+    "internal/definition/validate.go"
   ],
   "entryPacket": "contexts/T11/01-main.md",
   "phases": [
