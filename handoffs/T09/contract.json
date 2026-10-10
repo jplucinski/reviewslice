@@ -6,7 +6,7 @@
   "status": "available",
   "reason": null,
   "contractVersion": 1,
-  "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+  "revision": "dd04a2cf100bc540c141eda37e04fd091cb960b9",
   "summary": "CGL v1 Parse returns Document and line/column Diagnostics; Compile maps to review.Graph. Parser does not execute input. Depth limit 32, duplicate IDs and unknown keywords rejected.",
   "locators": [
     {
@@ -60,7 +60,7 @@
       "status": "passed",
       "uri": "evals/evidence/T09/check-1.log",
       "sha256": "36123127a1f430adad66c705d69723fea741eb6786e8e88b0a93f56bea81ac83",
-      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "revision": "dd04a2cf100bc540c141eda37e04fd091cb960b9",
       "buildSha256": null
     },
     {
@@ -68,7 +68,7 @@
       "status": "passed",
       "uri": "evals/evidence/T09/check-2.log",
       "sha256": "0766fbf536617c1384576832a851e695464b8c573cdc94bbad04e2d88ba035a8",
-      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "revision": "dd04a2cf100bc540c141eda37e04fd091cb960b9",
       "buildSha256": null
     },
     {
@@ -76,7 +76,7 @@
       "status": "passed",
       "uri": "evals/evidence/T09/fuzz-parse.log",
       "sha256": "78955e80f5edab2fdfdb49db19e2894a159fcaf0465a4ae622a901f6ee343103",
-      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "revision": "dd04a2cf100bc540c141eda37e04fd091cb960b9",
       "buildSha256": null
     }
   ]

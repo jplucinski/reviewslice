@@ -4,8 +4,8 @@
   "status": "done",
   "stageId": "T09.1",
   "snapshot": {
-    "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
-    "treeSha256": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+    "revision": "dd04a2cf100bc540c141eda37e04fd091cb960b9",
+    "treeSha256": "bc8b41d2472fe1dd51884b8f8c9e465a347dd58d",
     "buildSha256": null
   },
   "summary": "T09 done. CGL v1 Parse/Compile in internal/cgl; Q09 TestParse and 5s FuzzParse passed. ex-12-payment maps to expected nodes/edges.",
@@ -15,7 +15,7 @@
       "kind": "contract",
       "contractVersion": 1,
       "uri": "handoffs/T09/contract.json",
-      "sha256": "16d20d1d8442f85d817f47fa0a2ebac67eb6ff6f6690ac3b70e47b6cd162f69a",
+      "sha256": "b9057089e6b596eb833fb1bda23e4aea549740aa9c49fd0b678c738e01402bcb",
       "symbols": ["Parse", "Compile", "Document", "Diagnostic"],
       "compatibility": "initial"
     },
@@ -24,7 +24,7 @@
       "kind": "fixture",
       "contractVersion": 1,
       "uri": "handoffs/T09/fixture.json",
-      "sha256": "0ef68453a6876d8e896087277ca40de107dc5bffc9c0b7a680d53ec3b9a1656d",
+      "sha256": "aac865eccb42c619dcb11ddb43a35abd34a349ce69480fb1dc4a87f2019e1285",
       "symbols": ["TestParse", "ex-12-payment"],
       "compatibility": "initial"
     },
@@ -33,7 +33,7 @@
       "kind": "evidence",
       "contractVersion": 1,
       "uri": "handoffs/T09/evidence.json",
-      "sha256": "5d572b797b17ba504506c5d21d7d9c72851ba2c22b7b1202eb8cce772a5bb8e6",
+      "sha256": "d09331e991c8bcbcf89d0f9a972b9ced34ee7a731d9f2df1c853d87f46342365",
       "symbols": ["T09:check:1", "T09:check:2", "T09:fuzz"],
       "compatibility": "initial"
     }
@@ -43,7 +43,7 @@
       "name": "T09:check:1",
       "status": "passed",
       "exitCode": 0,
-      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "revision": "dd04a2cf100bc540c141eda37e04fd091cb960b9",
       "evidenceUri": "evals/evidence/T09/check-1.log",
       "evidenceSha256": "36123127a1f430adad66c705d69723fea741eb6786e8e88b0a93f56bea81ac83"
     },
@@ -51,7 +51,7 @@
       "name": "T09:check:2",
       "status": "passed",
       "exitCode": 0,
-      "revision": "12c5a6c556a8b61c604b92209a313a42cd219e5a000d0d5e4748389bac73b8ca",
+      "revision": "dd04a2cf100bc540c141eda37e04fd091cb960b9",
       "evidenceUri": "evals/evidence/T09/check-2.log",
       "evidenceSha256": "0766fbf536617c1384576832a851e695464b8c573cdc94bbad04e2d88ba035a8"
     }
