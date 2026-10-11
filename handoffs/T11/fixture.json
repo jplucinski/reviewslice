@@ -6,7 +6,7 @@
   "status": "available",
   "reason": null,
   "contractVersion": 1,
-  "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+  "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
   "summary": "Q11 TestPolicy: review block, concurrency as semantic_analysis/human_review/test_run, public API compatibility, unknown gap, N/A reason and author, invalid policy keeps the previous one.",
   "locators": [
     {
@@ -31,7 +31,7 @@
       "inputSha256": "6b5da1649102d80ea3eb5112fab9350481d0470605b27e0b3d96fd4e90948efe",
       "expectedUri": "internal/definition/policy_test.go#TestPolicy",
       "expectedSha256": "6b5da1649102d80ea3eb5112fab9350481d0470605b27e0b3d96fd4e90948efe",
-      "inputSnapshot": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "inputSnapshot": "3dc21181022b992c44242004c730d8fac3154c3c",
       "visibility": "development"
     }
   ],

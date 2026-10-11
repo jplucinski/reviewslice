@@ -1,1 +1,3 @@
+id: T11:check:2
+command: go vet ./...
 exit=0

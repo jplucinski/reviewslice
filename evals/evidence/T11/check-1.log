@@ -1,2 +1,17 @@
-ok  	github.com/jedrz/changegraph/internal/definition	0.682s
+id: T11:check:1
+command: go test ./internal/definition -run '^TestPolicy$' -count=1
+=== RUN   TestPolicy
+=== RUN   TestPolicy/concurrency
+=== RUN   TestPolicy/public_api
+=== RUN   TestPolicy/unknown_gap
+=== RUN   TestPolicy/na_requires_reason
+=== RUN   TestPolicy/invalid_keeps_previous
+--- PASS: TestPolicy (0.00s)
+    --- PASS: TestPolicy/concurrency (0.00s)
+    --- PASS: TestPolicy/public_api (0.00s)
+    --- PASS: TestPolicy/unknown_gap (0.00s)
+    --- PASS: TestPolicy/na_requires_reason (0.00s)
+    --- PASS: TestPolicy/invalid_keeps_previous (0.00s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/definition	0.743s
 exit=0

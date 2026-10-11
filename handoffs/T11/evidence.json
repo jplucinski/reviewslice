@@ -6,26 +6,26 @@
   "status": "available",
   "reason": null,
   "contractVersion": 1,
-  "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
-  "summary": "T11:check:1 and T11:check:2 exited 0. internal/definition tests exited 0. Source bundle sha256 b0837c2b; git HEAD cdda991 does not contain the diff.",
+  "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
+  "summary": "T11:check:1 and T11:check:2 exited 0 on git 3dc2118. TestPolicy ran concurrency, public_api, unknown_gap, na_requires_reason and invalid_keeps_previous. go test ./internal/definition exited 0.",
   "locators": [
     {
       "path": "evals/evidence/T11/check-1.log",
       "kind": "lines",
       "selector": "exit=0",
-      "sha256": "46d59619bfc66a96709bd71553d385ec288380cc9debac7069b5d900d5f57c49"
+      "sha256": "a8501ccdc4283f1095ee7fb01e4f42014d8a86b6c9af2411136ae87aadb4bf6f"
     },
     {
       "path": "evals/evidence/T11/check-2.log",
       "kind": "lines",
       "selector": "exit=0",
-      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+      "sha256": "e9fd629d9f630ffef2af5873ef8c249973db40f4673c36648bba9e61b16ea49f"
     },
     {
       "path": "evals/evidence/T11/consumers.log",
       "kind": "lines",
       "selector": "exit=0",
-      "sha256": "2f98c7e3d6b1a513546a72dea83ddc9e99b9c0c752db5bc0dc3b8b86083ba302"
+      "sha256": "bd98da4c264bfab0f49a1b0ec43697aeb4f64ca019bacbf191d1fce6783aeda9"
     }
   ],
   "requires": [],
@@ -35,16 +35,16 @@
       "checkId": "T11:check:1",
       "status": "passed",
       "uri": "evals/evidence/T11/check-1.log",
-      "sha256": "46d59619bfc66a96709bd71553d385ec288380cc9debac7069b5d900d5f57c49",
-      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "sha256": "a8501ccdc4283f1095ee7fb01e4f42014d8a86b6c9af2411136ae87aadb4bf6f",
+      "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
       "buildSha256": null
     },
     {
       "checkId": "T11:check:2",
       "status": "passed",
       "uri": "evals/evidence/T11/check-2.log",
-      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
-      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "sha256": "e9fd629d9f630ffef2af5873ef8c249973db40f4673c36648bba9e61b16ea49f",
+      "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
       "buildSha256": null
     }
   ]

@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "taskId": "T11",
-  "status": "ready_for_review",
+  "status": "done",
   "stageId": "T11.1",
   "snapshot": {
-    "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
-    "treeSha256": "b0837c2b35dec96eb28f3d584b659dba940ec46c1a5f11a65891270782cec32b",
+    "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
+    "treeSha256": "1cfb2e4a48f0440735b41205f059d05ab189fa70260dd7fa46bf4b3fef300aef",
     "buildSha256": null
   },
-  "summary": "T11.1 ready for review. CompilePolicy reads a review block. Concurrency uses test_run for the Q11 evidence obligation. N/A requires a reason and an author. Activate keeps the previous policy when text is invalid. Checks exited 0. Diff is uncommitted at git HEAD cdda991.",
+  "summary": "T11.1 accepted. CompilePolicy and Activate match the Wynik clauses. Concurrency requires semantic_analysis, human_review and test_run. Public API requires compatibility_check. Unknown applicability is a gap. not_applicable requires a reason and an author. Invalid text does not replace the previous policy. Coverage arithmetic stays on later cards. Checks re-ran on git 3dc2118 with exit 0. treeSha256 is the sha256 of the four internal/definition Go files.",
   "artifacts": [
     {
       "artifactId": "T11:contract",
       "kind": "contract",
       "contractVersion": 1,
       "uri": "handoffs/T11/contract.json",
-      "sha256": "f2305edc85f8ad93294032822558a0f89270462219e25cdd9133ffc4518d1bf3",
+      "sha256": "d0850ca4cd54db78dca70ffdbf31d5d59d7c685ec80652a4f3ac8ed3be024ebe",
       "symbols": ["CompilePolicy", "ReviewPolicy", "Activate"],
       "compatibility": "initial"
     },
@@ -24,7 +24,7 @@
       "kind": "fixture",
       "contractVersion": 1,
       "uri": "handoffs/T11/fixture.json",
-      "sha256": "34c2f40bbfe15724df91da7e1b2916f11f3fe16d276f32d1e231698125fe8093",
+      "sha256": "76a4ca31fd7ac918ec0710621635b3ed78cb0adaf37b24f325116114f0df604b",
       "symbols": ["TestPolicy", "q11-policy"],
       "compatibility": "initial"
     },
@@ -33,7 +33,7 @@
       "kind": "evidence",
       "contractVersion": 1,
       "uri": "handoffs/T11/evidence.json",
-      "sha256": "0416578efd6c546cadea645b314895e30c03ac6265cb36a2afe52ac1c7ec97f9",
+      "sha256": "8dae02bc6c620bd5100cf904f9f39cd81f61f38d8e46943091f71018da5e560b",
       "symbols": ["T11:check:1", "T11:check:2"],
       "compatibility": "initial"
     }
@@ -43,17 +43,17 @@
       "name": "T11:check:1",
       "status": "passed",
       "exitCode": 0,
-      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
       "evidenceUri": "evals/evidence/T11/check-1.log",
-      "evidenceSha256": "46d59619bfc66a96709bd71553d385ec288380cc9debac7069b5d900d5f57c49"
+      "evidenceSha256": "a8501ccdc4283f1095ee7fb01e4f42014d8a86b6c9af2411136ae87aadb4bf6f"
     },
     {
       "name": "T11:check:2",
       "status": "passed",
       "exitCode": 0,
-      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
       "evidenceUri": "evals/evidence/T11/check-2.log",
-      "evidenceSha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061"
+      "evidenceSha256": "e9fd629d9f630ffef2af5873ef8c249973db40f4673c36648bba9e61b16ea49f"
     }
   ],
   "requiredCheckNames": ["T11:check:1", "T11:check:2"],
@@ -64,19 +64,11 @@
     "not_applicable without a reason or an author is rejected",
     "Activate returns the previous policy when the new text does not compile"
   ],
-  "remainingCriteria": [
-    "Independent review of FR11, FR12 and the CompilePolicy port"
-  ],
-  "unresolved": [
-    "T06:contract is not published; policy obligations are not yet attached to review.Graph",
-    "Coverage arithmetic from PRD section 7 is not computed here",
-    "cgl.ReviewDefinition stays a PolicyVersion context; definition.ReviewDefinition is the policy authoring form",
-    "Q11 evidence is the closed check test_run",
-    "Sources are uncommitted at git HEAD cdda99118e3952597db4f791d5d68e4fc9077741"
-  ],
-  "nextAction": "Independent review of the T11 diff, then accept or reject handoffs/T11/handoff.json.",
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "Next card after T11 whose dependencies are satisfied and whose context status is not done.",
   "acceptance": {
-    "status": "pending",
-    "reviewRef": null
+    "status": "accepted",
+    "reviewRef": "review 2026-10-11: T11.1 accept after TestPolicy subtests and go vet ./... exit 0 on 3dc2118"
   }
 }

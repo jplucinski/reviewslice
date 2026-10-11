@@ -1,2 +1,4 @@
-ok  	github.com/jedrz/changegraph/internal/definition	0.805s
+id: T11:consumers
+command: go test ./internal/definition -count=1
+ok  	github.com/jedrz/changegraph/internal/definition	0.740s
 exit=0

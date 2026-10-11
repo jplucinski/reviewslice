@@ -6,7 +6,7 @@
   "status": "available",
   "reason": null,
   "contractVersion": 1,
-  "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+  "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
   "summary": "definition.CompilePolicy reads a review block. Concurrency requires semantic_analysis, human_review and test_run. Public API requires compatibility_check. Unknown applicability is a gap. not_applicable requires a reason and an author. Activate keeps the previous policy when compilation fails.",
   "locators": [
     {
@@ -47,16 +47,16 @@
       "checkId": "T11:check:1",
       "status": "passed",
       "uri": "evals/evidence/T11/check-1.log",
-      "sha256": "46d59619bfc66a96709bd71553d385ec288380cc9debac7069b5d900d5f57c49",
-      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "sha256": "a8501ccdc4283f1095ee7fb01e4f42014d8a86b6c9af2411136ae87aadb4bf6f",
+      "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
       "buildSha256": null
     },
     {
       "checkId": "T11:check:2",
       "status": "passed",
       "uri": "evals/evidence/T11/check-2.log",
-      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
-      "revision": "cdda99118e3952597db4f791d5d68e4fc9077741",
+      "sha256": "e9fd629d9f630ffef2af5873ef8c249973db40f4673c36648bba9e61b16ea49f",
+      "revision": "3dc21181022b992c44242004c730d8fac3154c3c",
       "buildSha256": null
     }
   ]
