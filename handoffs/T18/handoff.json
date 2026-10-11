@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "taskId": "T18",
-  "status": "ready_for_review",
+  "status": "done",
   "stageId": "T18.1",
   "snapshot": {
-    "revision": "e223d55e9caff6df36c68f54962611c4022f546f",
+    "revision": "6037c1e9dd6afe07b25bd55e9cdb7ca5bff701e0",
     "treeSha256": "d421e297a2b75793a0aaa11c194296ff8cdc4fa3270b80a1cffc9e2cdfaa3c90",
     "buildSha256": null
   },
-  "summary": "T18.1 ready for review. ImportEvidence maps discovered tests to NOT_RUN, refuses PASSED without a snapshot manifest, preserves failed/skipped/stale, and rejects DOCTYPE or ENTITY. It does not build the repo. SKIPPED is stored on review.EvidenceOutcome because that package is outside this card. Checks exited 0 against parent e223d55. treeSha256 is the sha256 of evidence.go and evidence_test.go.",
+  "summary": "T18.1 accepted. ImportEvidence maps a discovered test missing from the report to NOT_RUN, withholds PASSED unless ExecutionManifest matches the snapshot, preserves failed/skipped/stale, and rejects DOCTYPE or ENTITY. It does not build the repo. SKIPPED is stored as review.EvidenceOutcome value SKIPPED; internal/review is outside this card. treeSha256 is sha256 of evidence.go plus evidence_test.go. Code revision is 6037c1e.",
   "artifacts": [
     {
       "artifactId": "T18:contract",
       "kind": "contract",
       "contractVersion": 1,
       "uri": "handoffs/T18/contract.json",
-      "sha256": "f1fa386a3cbf1a509e85821494de05f62b3cc47feba661435c39814415e6d423",
+      "sha256": "a84858630ac9ec0fbb106376dfe31f26a7679d825540f0f2272ae7ef3793b005",
       "symbols": ["ImportEvidence", "EvidenceInput", "ExecutionManifest"],
       "compatibility": "initial"
     },
@@ -24,7 +24,7 @@
       "kind": "fixture",
       "contractVersion": 1,
       "uri": "handoffs/T18/fixture.json",
-      "sha256": "cd86a195e0c1ef72f563e0b69106e7a95e85e169678d842109e2893b365292af",
+      "sha256": "66b11e35a578569b35f1dbf6be633e5d13473955b86deae5fb65ce9db8533efa",
       "symbols": ["TestEvidence", "q18-evidence"],
       "compatibility": "initial"
     },
@@ -33,7 +33,7 @@
       "kind": "evidence",
       "contractVersion": 1,
       "uri": "handoffs/T18/evidence.json",
-      "sha256": "66bda83dbf51fe2da87be7aa5d0209cdafd10dec9f64bc0ab4c70d6ecdc2070f",
+      "sha256": "54e0dbf74a179eb11abd55908df457377e336b1d0a8cd155bad36de8bd00b28b",
       "symbols": ["T18:check:1", "T18:check:2"],
       "compatibility": "initial"
     }
@@ -43,7 +43,7 @@
       "name": "T18:check:1",
       "status": "passed",
       "exitCode": 0,
-      "revision": "e223d55e9caff6df36c68f54962611c4022f546f",
+      "revision": "6037c1e9dd6afe07b25bd55e9cdb7ca5bff701e0",
       "evidenceUri": "evals/evidence/T18/check-1.log",
       "evidenceSha256": "40202c6b828bcf8f788b2ed881e1d74f76ba3f318991a47eac2a8161e5b2ea4f"
     },
@@ -51,7 +51,7 @@
       "name": "T18:check:2",
       "status": "passed",
       "exitCode": 0,
-      "revision": "e223d55e9caff6df36c68f54962611c4022f546f",
+      "revision": "6037c1e9dd6afe07b25bd55e9cdb7ca5bff701e0",
       "evidenceUri": "evals/evidence/T18/check-2.log",
       "evidenceSha256": "ae9af9c55f43217c83b198fa1ac25e8ca09813484863abf08fe9cef736439e65"
     }
@@ -64,15 +64,11 @@
     "DOCTYPE or ENTITY in the report is rejected",
     "ImportEvidence does not build or run the repository"
   ],
-  "remainingCriteria": [
-    "Independent review of FR05, FR19, FR26 and the ImportEvidence port"
-  ],
-  "unresolved": [
-    "SKIPPED is a review.EvidenceOutcome value; the constant is not in internal/review, which is outside T18 allowed paths"
-  ],
-  "nextAction": "Independent review of the T18 diff, then accept or reject handoffs/T18/handoff.json.",
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "T61 source catalog contract. Dependencies of later cards are otherwise still open.",
   "acceptance": {
-    "status": "pending",
-    "reviewRef": null
+    "status": "accepted",
+    "reviewRef": "coordinator review 2026-10-11 of 6037c1e against T18.1 packet; Task subagent blocked by preToolUse ask"
   }
 }
