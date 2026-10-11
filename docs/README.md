@@ -12,6 +12,8 @@ Dokumenty uzupełniające: [harness i role](HARNESS.md), [architektura i kontrak
 Zacznij od PRD §2–5 oraz §11–12, następnie planu §3/6. Zobacz, czy zakres lokalnego produktu oraz rekomendacje D01–D06 są właściwe. QA pokazuje, jaki dowód będzie potrzebny przed wydaniem. Szacunek **484–756 h**, z20% rezerwą **581–907 h**, dotyczy pełnego zakresu, nie MVP.
 
 ## Jak pracuje model z mniejszym kontekstem
+Instrukcja Cursor (ręcznie `/task`, autopilot **„pracuj”**, commity): [README w katalogu głównym](../README.md).
+
 Zacznij od [audytu kontekstu](CONTEXT-AUDIT.md), [protokołu](CONTEXT-PROTOCOL.md) i indeksu contexts/Tnn.md dla wybranej karty. Wygenerowany etap zastępuje pełną kartę w promptcie; nie wczytuj obu naraz. [Przepływ danych](DATA-FLOW.md) pokazuje wymagane exports.
 
 1. Wybierz jedną kartę z [listy tasków](IMPLEMENTATION-PLAN.md#5-karty-zadań), której blokery są zakończone.
