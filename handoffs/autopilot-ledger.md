@@ -21,11 +21,12 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-11 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | T11 domknięte w tym commicie; kolejka idzie do przodu od T11 |
-| Ostatni commit task | T11 (ten commit) |
-| Notatki reconcile | Użytkownik: start od T11, bez cofania do T01. T11 `done` po review accept. T04,T05,T09 `done`. T03,T10 `ready_for_review` — poza kolejką. |
+| Aktywna karta | T18 ready_for_review |
+| Ostatni commit task | e223d55 T11; T18 w następnym commicie implementacji |
+| Notatki reconcile | Kolejka od T11. T11 `done` (e223d55). T18 checki zielone, review pending. T15–T17 blokuje T59. |
 
 ## Historia (append)
 
 <!-- wpisy: data | Tnn | stage | commit | checks | next -->
-2026-10-11 | T11 | T11.1 | ten commit | T11:check:1 exit 0, T11:check:2 exit 0 | następna karta po T11 ze spełnionymi deps i statusem innym niż done
+2026-10-11 | T11 | T11.1 | e223d55 | T11:check:1 exit 0, T11:check:2 exit 0 | T18
+2026-10-11 | T18 | T18.1 | ten commit | T18:check:1 exit 0, T18:check:2 exit 0 | independent review T18

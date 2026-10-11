@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T18:fixture",
+  "producer": "T18",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "e223d55e9caff6df36c68f54962611c4022f546f",
+  "summary": "Q18 TestEvidence: discovered test is NOT_RUN, XML without a snapshot manifest is not PASSED, failed/skipped/stale are preserved, DOCTYPE entity is rejected, a matching manifest yields PASSED.",
+  "locators": [
+    {
+      "path": "internal/source/evidence_test.go",
+      "kind": "go_symbol",
+      "selector": "TestEvidence",
+      "sha256": "7be904674290bc5b1385127ac8dfdae8312d96c6ed5dd28e27b01e50296105dc"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T18:contract",
+      "contractVersion": 1,
+      "sha256": "f1fa386a3cbf1a509e85821494de05f62b3cc47feba661435c39814415e6d423",
+      "symbols": ["ImportEvidence"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q18-evidence",
+      "inputUri": "internal/source/evidence_test.go#TestEvidence",
+      "inputSha256": "7be904674290bc5b1385127ac8dfdae8312d96c6ed5dd28e27b01e50296105dc",
+      "expectedUri": "internal/source/evidence_test.go#TestEvidence",
+      "expectedSha256": "7be904674290bc5b1385127ac8dfdae8312d96c6ed5dd28e27b01e50296105dc",
+      "inputSnapshot": "e223d55e9caff6df36c68f54962611c4022f546f",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

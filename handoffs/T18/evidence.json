@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T18:evidence",
+  "producer": "T18",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "e223d55e9caff6df36c68f54962611c4022f546f",
+  "summary": "T18:check:1 and T18:check:2 exited 0. TestEvidence ran discovered_not_run, missing_manifest_blocks_passed, preserve_failed_skipped_stale, block_external_entity and manifest_match_passes. Sources were uncommitted at git e223d55.",
+  "locators": [
+    {
+      "path": "evals/evidence/T18/check-1.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "40202c6b828bcf8f788b2ed881e1d74f76ba3f318991a47eac2a8161e5b2ea4f"
+    },
+    {
+      "path": "evals/evidence/T18/check-2.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "ae9af9c55f43217c83b198fa1ac25e8ca09813484863abf08fe9cef736439e65"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T18:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T18/check-1.log",
+      "sha256": "40202c6b828bcf8f788b2ed881e1d74f76ba3f318991a47eac2a8161e5b2ea4f",
+      "revision": "e223d55e9caff6df36c68f54962611c4022f546f",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T18:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T18/check-2.log",
+      "sha256": "ae9af9c55f43217c83b198fa1ac25e8ca09813484863abf08fe9cef736439e65",
+      "revision": "e223d55e9caff6df36c68f54962611c4022f546f",
+      "buildSha256": null
+    }
+  ]
+}

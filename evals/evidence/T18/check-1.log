@@ -1,0 +1,17 @@
+id: T18:check:1
+command: go test ./internal/source -run '^TestEvidence$' -count=1
+=== RUN   TestEvidence
+=== RUN   TestEvidence/discovered_not_run
+=== RUN   TestEvidence/missing_manifest_blocks_passed
+=== RUN   TestEvidence/preserve_failed_skipped_stale
+=== RUN   TestEvidence/block_external_entity
+=== RUN   TestEvidence/manifest_match_passes
+--- PASS: TestEvidence (0.00s)
+    --- PASS: TestEvidence/discovered_not_run (0.00s)
+    --- PASS: TestEvidence/missing_manifest_blocks_passed (0.00s)
+    --- PASS: TestEvidence/preserve_failed_skipped_stale (0.00s)
+    --- PASS: TestEvidence/block_external_entity (0.00s)
+    --- PASS: TestEvidence/manifest_match_passes (0.00s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/source	0.388s
+exit=0
