@@ -1,0 +1,3 @@
+id: T20:smoke
+status: not_run
+reason: OPENROUTER_API_KEY is unset. Live opt-in smoke stays pending, not passed.

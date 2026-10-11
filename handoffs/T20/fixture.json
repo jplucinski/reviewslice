@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T20:fixture",
+  "producer": "T20",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+  "summary": "Q20 TestAnalyze uses httptest: success, auth, HTTP 200 error, malformed JSON, unknown cost, cancel, no retry, body limit, model mismatch.",
+  "locators": [
+    {
+      "path": "internal/adapters/openrouter/client_test.go",
+      "kind": "go_symbol",
+      "selector": "TestAnalyze",
+      "sha256": "628a2f31244fde3987601897074481b3062e81bebb87e5574d31863f6afa948e"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T20:contract",
+      "contractVersion": 1,
+      "sha256": "b32894733f2b56b86342ce2e05899d590760786771028c2f064544b6dfd652d2",
+      "symbols": ["Analyze", "New"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q20-analyze",
+      "inputUri": "internal/adapters/openrouter/client_test.go#TestAnalyze",
+      "inputSha256": "628a2f31244fde3987601897074481b3062e81bebb87e5574d31863f6afa948e",
+      "expectedUri": "internal/adapters/openrouter/client_test.go#TestAnalyze",
+      "expectedSha256": "628a2f31244fde3987601897074481b3062e81bebb87e5574d31863f6afa948e",
+      "inputSnapshot": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

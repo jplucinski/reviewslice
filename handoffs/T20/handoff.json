@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T20",
+  "status": "ready_for_review",
+  "stageId": "T20.1",
+  "snapshot": {
+    "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+    "treeSha256": "ee48ad7b8a9e9b82ab0e9064592b28fff453a8d682cfb2058f456426228cb041",
+    "buildSha256": null
+  },
+  "summary": "T20.1 ready for review. openrouter.Client implements analysis.ModelClient with one net/http POST and no retry. Missing cost stays unknown. httptest covers auth, HTTP 200 error, malformed JSON, cancel, body limit and model mismatch. Live smoke is not_run because OPENROUTER_API_KEY is unset. treeSha256 is sha256 of client.go plus model.go. Parent git is c605df2.",
+  "artifacts": [
+    {
+      "artifactId": "T20:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T20/contract.json",
+      "sha256": "b32894733f2b56b86342ce2e05899d590760786771028c2f064544b6dfd652d2",
+      "symbols": ["Analyze", "New", "ModelClient"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T20:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T20/fixture.json",
+      "sha256": "eb870d875e66c452435c0bb98cee82fae82c831fab8bcd46861080934fe2641a",
+      "symbols": ["TestAnalyze", "q20-analyze"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T20:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T20/evidence.json",
+      "sha256": "86b6ffe5760d342f3929263af53e2a0df8a842040e39f9eda8400b3dba82bf66",
+      "symbols": ["T20:check:1", "T20:check:2", "T20:check:3"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T20:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "evidenceUri": "evals/evidence/T20/check-1.log",
+      "evidenceSha256": "11b56aacb8ab58873662485b2ca17b72c94535e8231a02726d88ce030c3478f9"
+    },
+    {
+      "name": "T20:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "evidenceUri": "evals/evidence/T20/check-2.log",
+      "evidenceSha256": "b3f89424bd1f05396f321dd648d409d56ac22a645d1e905f61882d790860d517"
+    },
+    {
+      "name": "T20:check:3",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "evidenceUri": "evals/evidence/T20/check-3.log",
+      "evidenceSha256": "5aa54767b44a43621e78eeb992c4f76d733ccbae8d6eeb0e5e7811b92a420aa6"
+    }
+  ],
+  "requiredCheckNames": ["T20:check:1", "T20:check:2", "T20:check:3"],
+  "completedCriteria": [
+    "openrouter.Client implements analysis.ModelClient",
+    "httptest covers HTTP 200, auth, cancel, body limit and no retry",
+    "missing cost stays unknown rather than zero",
+    "a mismatched model returns ErrCapability"
+  ],
+  "remainingCriteria": [
+    "Independent review of the T20 diff",
+    "Opt-in live OpenRouter smoke when OPENROUTER_API_KEY is set"
+  ],
+  "unresolved": [
+    "Live smoke is not_run; the qualification gate stays pending",
+    "cmd/changegraph does not inject the client; that path is outside T20 allowedPaths",
+    "T02 context status is still planned; T20 used the existing openrouter schema evidence only"
+  ],
+  "nextAction": "Independent review of T20. T21 waits on T19, and T19 waits on T63.",
+  "acceptance": {
+    "status": "pending",
+    "reviewRef": null
+  }
+}

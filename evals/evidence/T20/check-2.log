@@ -1,0 +1,3 @@
+id: T20:check:2
+command: go vet ./...
+exit=0

@@ -1,0 +1,4 @@
+id: T20:check:3
+command: go test -race ./internal/adapters/openrouter -count=1
+ok  	github.com/jedrz/changegraph/internal/adapters/openrouter	3.787s
+exit=0

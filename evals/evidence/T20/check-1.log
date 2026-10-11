@@ -1,0 +1,25 @@
+id: T20:check:1
+command: go test ./internal/adapters/openrouter -run '^TestAnalyze$' -count=1
+=== RUN   TestAnalyze
+=== RUN   TestAnalyze/ok
+=== RUN   TestAnalyze/auth
+=== RUN   TestAnalyze/http200_error
+=== RUN   TestAnalyze/malformed_json
+=== RUN   TestAnalyze/usage_unknown
+=== RUN   TestAnalyze/cancel
+=== RUN   TestAnalyze/no_retry
+=== RUN   TestAnalyze/body_limit
+=== RUN   TestAnalyze/model_mismatch
+--- PASS: TestAnalyze (2.01s)
+    --- PASS: TestAnalyze/ok (0.00s)
+    --- PASS: TestAnalyze/auth (0.00s)
+    --- PASS: TestAnalyze/http200_error (0.00s)
+    --- PASS: TestAnalyze/malformed_json (0.00s)
+    --- PASS: TestAnalyze/usage_unknown (0.00s)
+    --- PASS: TestAnalyze/cancel (2.00s)
+    --- PASS: TestAnalyze/no_retry (0.00s)
+    --- PASS: TestAnalyze/body_limit (0.00s)
+    --- PASS: TestAnalyze/model_mismatch (0.00s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/adapters/openrouter	3.000s
+exit=0

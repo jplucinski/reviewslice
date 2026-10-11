@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T20:contract",
+  "producer": "T20",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+  "summary": "analysis.ModelClient.Analyze is implemented by openrouter.Client. New takes Config and *http.Client. One POST, no retry. Missing cost stays unknown. Loopback endpoints are the test stub; openrouter.ai is the production host.",
+  "locators": [
+    {
+      "path": "internal/adapters/openrouter/client.go",
+      "kind": "go_symbol",
+      "selector": "Analyze",
+      "sha256": "4de71ae7c1ba872d444d2e52b16da364bded023169a47007dadbd1248d0593ef"
+    },
+    {
+      "path": "internal/analysis/model.go",
+      "kind": "go_symbol",
+      "selector": "ModelClient",
+      "sha256": "6b6077f5b6b3f79fa8a2767b77c7e7e0962e9ed3bb0c85586312eaadf0a66ecc"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T05:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["ErrorCode"]
+    },
+    {
+      "artifactId": "T02:evidence",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["T02.1-openrouter-schema"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "q20-analyze",
+      "sha256": "628a2f31244fde3987601897074481b3062e81bebb87e5574d31863f6afa948e"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T20:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T20/check-1.log",
+      "sha256": "11b56aacb8ab58873662485b2ca17b72c94535e8231a02726d88ce030c3478f9",
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T20:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T20/check-2.log",
+      "sha256": "b3f89424bd1f05396f321dd648d409d56ac22a645d1e905f61882d790860d517",
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T20:check:3",
+      "status": "passed",
+      "uri": "evals/evidence/T20/check-3.log",
+      "sha256": "5aa54767b44a43621e78eeb992c4f76d733ccbae8d6eeb0e5e7811b92a420aa6",
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "buildSha256": null
+    }
+  ]
+}

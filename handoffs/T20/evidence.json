@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T20:evidence",
+  "producer": "T20",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+  "summary": "T20:check:1, T20:check:2 and T20:check:3 exited 0. TestAnalyze ran ok, auth, http200_error, malformed_json, usage_unknown, cancel, no_retry, body_limit and model_mismatch. Live smoke is not_run.",
+  "locators": [
+    {
+      "path": "evals/evidence/T20/check-1.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "11b56aacb8ab58873662485b2ca17b72c94535e8231a02726d88ce030c3478f9"
+    },
+    {
+      "path": "evals/evidence/T20/check-2.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "b3f89424bd1f05396f321dd648d409d56ac22a645d1e905f61882d790860d517"
+    },
+    {
+      "path": "evals/evidence/T20/check-3.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "5aa54767b44a43621e78eeb992c4f76d733ccbae8d6eeb0e5e7811b92a420aa6"
+    },
+    {
+      "path": "evals/evidence/T20/smoke.log",
+      "kind": "lines",
+      "selector": "status: not_run",
+      "sha256": "1c11711d1f9f47730e70e0d78eebe80eeaaa9ed77447b10687764f92ce25f6af"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T20:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T20/check-1.log",
+      "sha256": "11b56aacb8ab58873662485b2ca17b72c94535e8231a02726d88ce030c3478f9",
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T20:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T20/check-2.log",
+      "sha256": "b3f89424bd1f05396f321dd648d409d56ac22a645d1e905f61882d790860d517",
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T20:check:3",
+      "status": "passed",
+      "uri": "evals/evidence/T20/check-3.log",
+      "sha256": "5aa54767b44a43621e78eeb992c4f76d733ccbae8d6eeb0e5e7811b92a420aa6",
+      "revision": "c605df2f29ca58a7acd64992d9da3667855af319",
+      "buildSha256": null
+    }
+  ]
+}
