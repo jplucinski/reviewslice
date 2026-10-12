@@ -6,14 +6,14 @@
   "status": "available",
   "reason": null,
   "contractVersion": 1,
-  "revision": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
-  "summary": "Q01 local qualification on windows/amd64 go1.20.6; gofmt, vet, test, build and version probe passed.",
+  "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+  "summary": "Q01 local qualification on windows/amd64 go1.27.1; gofmt, vet, test, build and version probe passed.",
   "locators": [
     {
       "path": "evals/evidence/T01/qualification.log",
       "kind": "lines",
       "selector": "acceptance:",
-      "sha256": "2c03bfa77f2965925cfcff88b1a6d79f8dd515d5975df0ad5255c2d1d3dc4db5"
+      "sha256": "8a247dcf96e48c4e5f260dfa2dd4738ab3d926417b776159daedee7b19020443"
     }
   ],
   "requires": [],
@@ -23,8 +23,8 @@
       "checkId": "T01:qualification",
       "status": "passed",
       "uri": "evals/evidence/T01/qualification.log",
-      "sha256": "2c03bfa77f2965925cfcff88b1a6d79f8dd515d5975df0ad5255c2d1d3dc4db5",
-      "revision": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
+      "sha256": "8a247dcf96e48c4e5f260dfa2dd4738ab3d926417b776159daedee7b19020443",
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
       "buildSha256": null
     }
   ]

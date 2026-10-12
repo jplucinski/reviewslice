@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T06:contract",
+  "producer": "T06",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+  "summary": "review.Graph, Node, Edge and Assessment with ValidateStructure. Before binds BASE, after binds HEAD. Missing intent task/spec yields intent unsettled. Same nodeId is one state across projections.",
+  "locators": [
+    {
+      "path": "internal/review/graph.go",
+      "kind": "go_symbol",
+      "selector": "Graph",
+      "sha256": "c488a36fe2300243dc017a39ddc9aebfe95fb96f48678e5e895f50e7c85e8b8f"
+    },
+    {
+      "path": "internal/review/graph.go",
+      "kind": "go_symbol",
+      "selector": "ValidateStructure",
+      "sha256": "c488a36fe2300243dc017a39ddc9aebfe95fb96f48678e5e895f50e7c85e8b8f"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T05:contract",
+      "contractVersion": 1,
+      "sha256": "feb896b9c01a6b09c28449b018ccc04ca5c622a86bfdbc0a1e108cc52672a117",
+      "symbols": ["SnapshotRef", "SourceRef", "Provenance"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "q06-graph",
+      "sha256": "36ee72a58c540bd2d1f86f18efe73c13b90dcc498ce35d901f993f0d4e4af2db"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T06:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T06/check-1.log",
+      "sha256": "4265cbb6db99a0adb563e7db90e0f65b73357cbac0c9481141dd4a54c22b326a",
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T06:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T06/check-2.log",
+      "sha256": "5f85e5f8aa3bbb3f7a8f07413b134c424e5193bc0704c951f04febf77183524b",
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+      "buildSha256": null
+    }
+  ]
+}

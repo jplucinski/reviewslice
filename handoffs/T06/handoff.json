@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T06",
+  "status": "done",
+  "stageId": "T06.1",
+  "snapshot": {
+    "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+    "treeSha256": "7ab26e9b347ca64757a2f466d6333cc25f6fe5c322d79e0e95a7e1082185c092",
+    "buildSha256": null
+  },
+  "summary": "T06.1 done. Graph IR validates node types, six dimensions, before BASE and after HEAD, intent unsettled without task/spec, and edge endpoints. TestGraph subtests passed; go vet exit 0 on git 43e5eab. treeSha256 is sha256 of graph.go, graph_test.go, evidence.go and requirements.go.",
+  "artifacts": [
+    {
+      "artifactId": "T06:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T06/contract.json",
+      "sha256": "34938d91528adcc972d296e92aa83bd42490bfa2e295a0d6698673861690dcff",
+      "symbols": ["Graph", "ValidateStructure", "Assessment"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T06:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T06/fixture.json",
+      "sha256": "41de71d7f5539f9095099b4e017a3d0770fa1317ecdfcba126230cbb8015547c",
+      "symbols": ["TestGraph", "q06-graph"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T06:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T06/evidence.json",
+      "sha256": "0bff86c8163efe29dc8203ea0cb9883d55c3f4cad885014c64bdd6d20c8fe86d",
+      "symbols": ["T06:check:1", "T06:check:2"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T06:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+      "evidenceUri": "evals/evidence/T06/check-1.log",
+      "evidenceSha256": "4265cbb6db99a0adb563e7db90e0f65b73357cbac0c9481141dd4a54c22b326a"
+    },
+    {
+      "name": "T06:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+      "evidenceUri": "evals/evidence/T06/check-2.log",
+      "evidenceSha256": "5f85e5f8aa3bbb3f7a8f07413b134c424e5193bc0704c951f04febf77183524b"
+    }
+  ],
+  "requiredCheckNames": ["T06:check:1", "T06:check:2"],
+  "completedCriteria": [
+    "all node types and six assessment dimensions",
+    "before binds BASE and after binds HEAD",
+    "missing intent yields unsettled or unknown",
+    "same nodeId is one state",
+    "edges require existing endpoints"
+  ],
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "T02 ADR and T10 CGL review; T07 waits on T12 and T61.",
+  "acceptance": {
+    "status": "accepted",
+    "reviewRef": "coordinator close 2026-10-12: TestGraph and vet on 43e5eab"
+  }
+}

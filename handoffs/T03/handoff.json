@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "taskId": "T03",
-  "status": "ready_for_review",
+  "status": "done",
   "stageId": "T03.1",
   "snapshot": {
-    "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
-    "treeSha256": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+    "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+    "treeSha256": "551547ecac32851cb0aafe37b347d6b4baa95130540689f842af11bf1f4b82c4",
     "buildSha256": null
   },
-  "summary": "Manifest, role allowlists, 16k context gate and handoff checks are implemented in internal/harness. Required checks exited 0. Revision is a content hash of the nine source files; git HEAD ba6a8ca does not contain them. Parent stays ready_for_review until an independent review accepts the diff.",
+  "summary": "T03.1 accepted. internal/harness validates manifest allowlists, 16k context threshold and handoff semantics. Required checks re-ran exit 0 on git 43e5eab. treeSha256 is sha256 of internal/harness/*.go.",
   "artifacts": [
     {
       "artifactId": "T03:contract",
@@ -43,42 +43,39 @@
       "name": "T03:check:1",
       "status": "passed",
       "exitCode": 0,
-      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
       "evidenceUri": "evals/evidence/T03/check-1.log",
-      "evidenceSha256": "5e7b0ab460b07e49df155e4609a08345278dccedb58e597f419de473cddc13bc"
+      "evidenceSha256": "860ed364f66fb8a0e7f772363201cfbdfa421420a900e25732adb820286b0c0a"
     },
     {
       "name": "T03:check:2",
       "status": "passed",
       "exitCode": 0,
-      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
       "evidenceUri": "evals/evidence/T03/check-2.log",
-      "evidenceSha256": "f5b20f8844da60c7e6f67281d0bd47c87fda82c252e70e58ad58129085e3f00e"
+      "evidenceSha256": "acf09744c97a1da9ed4c1883f59b733e4102a2c987ab989671c8e5624af7f0f3"
     },
     {
       "name": "T03:check:3",
       "status": "passed",
       "exitCode": 0,
-      "revision": "74d7f29980c6882805309939a5b005f848b72cd695329e5ca14df123d85b7f28",
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
       "evidenceUri": "evals/evidence/T03/check-3.log",
-      "evidenceSha256": "5c61d6a76844ddc9636fbc04fd3afc2f9e2fbca5f2cdf323126e4cffe144321d"
+      "evidenceSha256": "1953b7265178c013c911ca397cce69be724671f10d1639e5c861cf457fed4192"
     }
   ],
   "requiredCheckNames": ["T03:check:1", "T03:check:2", "T03:check:3"],
   "completedCriteria": [
     "schema, role, allowedPaths and allowed tools reject unknown values",
     "16k budget overflow requires a split",
-    "context threshold, checkpoint and handoff semantic checks"
-  ],
-  "remainingCriteria": [
+    "context threshold, checkpoint and handoff semantic checks",
     "independent review of FR24, the public port and Go idioms"
   ],
-  "unresolved": [
-    "sources are untracked at git HEAD ba6a8ca2c365c7880d1c5a0e8f61f6f8c83f179b"
-  ],
-  "nextAction": "Independent review of the T03 diff, then accept or reject handoffs/T03/handoff.json.",
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "T06 graph IR and before/after; T02 ADR after T01 is formally done.",
   "acceptance": {
-    "status": "pending",
-    "reviewRef": null
+    "status": "accepted",
+    "reviewRef": "independent review 2026-10-11: harness tests and vet exit 0 on 43e5eab; ValidateManifest/ValidateHandoff covered by TestManifest, TestContextManifest, TestHandoff"
   }
 }

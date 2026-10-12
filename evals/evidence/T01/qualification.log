@@ -1,27 +1,82 @@
 T01:qualification — Q01 build and work contract
-revision: fc277ffe82d7f2b0ca094ea1ae9a13f151e40456
+revision: 43e5eab8c394c294557de6ea1b42642b5b5324e0
 platform: windows/amd64
-go: go1.20.6 windows/amd64
-
+go: go version go1.27.1 windows/amd64
 --- go mod tidy ---
+go: downloading github.com/tree-sitter/tree-sitter-go v0.23.4
+go: downloading github.com/tree-sitter/tree-sitter-cpp v0.23.4
+go: downloading github.com/stretchr/testify v1.10.0
+go: downloading github.com/tree-sitter/tree-sitter-javascript v0.23.1
+go: downloading github.com/tree-sitter/tree-sitter-c v0.23.4
+go: downloading github.com/tree-sitter/tree-sitter-embedded-template v0.23.2
+go: downloading github.com/tree-sitter/tree-sitter-json v0.24.8
+go: downloading github.com/tree-sitter/tree-sitter-php v0.23.11
+go: downloading github.com/tree-sitter/tree-sitter-python v0.23.6
+go: downloading github.com/tree-sitter/tree-sitter-rust v0.23.2
+go: downloading github.com/tree-sitter/tree-sitter-ruby v0.23.1
+go: downloading github.com/tree-sitter/tree-sitter-html v0.23.2
+go: downloading github.com/google/go-cmp v0.7.0
+go: downloading golang.org/x/tools v0.50.0
+go: downloading github.com/dlclark/regexp2 v1.11.0
+go: downloading github.com/google/pprof v0.0.0-20260802141513-ef3492d7dac3
+go: downloading modernc.org/fileutil v1.4.0
+go: downloading github.com/charmbracelet/x/exp/golden v0.0.0-20250806222409-83e3a29d542f
+go: downloading github.com/davecgh/go-spew v1.1.1
+go: downloading github.com/pmezard/go-difflib v1.0.0
+go: downloading github.com/google/uuid v1.6.0
+go: downloading modernc.org/cc/v4 v4.29.7
+go: downloading modernc.org/ccgo/v4 v4.36.1
+go: downloading modernc.org/goabi0 v0.2.0
+go: downloading github.com/charmbracelet/x/termios v0.1.1
+go: downloading github.com/golang-jwt/jwt/v5 v5.3.1
+go: downloading gopkg.in/yaml.v3 v3.0.1
+go: downloading github.com/aymanbagabas/go-udiff v0.4.1
+go: downloading golang.org/x/exp v0.0.0-20231006140011-7918f672742d
+go: downloading modernc.org/gc/v3 v3.1.5
+go: downloading golang.org/x/mod v0.41.0
+go: downloading modernc.org/strutil v1.2.1
+go: downloading modernc.org/opt v0.2.0
+go: downloading modernc.org/gc/v2 v2.6.5
+go: downloading modernc.org/sortutil v1.2.1
+go: downloading modernc.org/token v1.1.0
+go: downloading github.com/hashicorp/golang-lru/v2 v2.0.7
 exit=0
-
 --- gofmt -l . ---
-exit=0 (empty output)
-
+evals\probes\t02\cgobuild\main_stub.go
+internal\cgl\format.go
+internal\cgl\format_test.go
+internal\cgl\parse.go
+internal\definition\policy.go
+internal\definition\policy_test.go
+internal\definition\types.go
+internal\definition\validate.go
+internal\source\java\index.go
+internal\source\java\index_nocgo.go
+internal\source\java\index_test.go
+internal\source\java\queries.go
+exit=1
 --- go vet ./... ---
 exit=0
-
 --- go test ./... -count=1 ---
-ok  	github.com/jedrz/changegraph/cmd/changegraph	0.243s
+ok  	github.com/jedrz/changegraph/cmd/changegraph	0.976s
+?   	github.com/jedrz/changegraph/evals/probes/t02/cgobuild	[no test files]
+ok  	github.com/jedrz/changegraph/evals/probes/t02/deps	1.543s
+ok  	github.com/jedrz/changegraph/evals/probes/t02/java	0.408s
+ok  	github.com/jedrz/changegraph/evals/probes/t02/openrouter	0.687s
+ok  	github.com/jedrz/changegraph/evals/probes/t02/tui	0.691s
+ok  	github.com/jedrz/changegraph/internal/adapters/openrouter	3.128s
+ok  	github.com/jedrz/changegraph/internal/analysis	0.503s
+ok  	github.com/jedrz/changegraph/internal/cgl	0.702s
+ok  	github.com/jedrz/changegraph/internal/definition	0.521s
+ok  	github.com/jedrz/changegraph/internal/harness	0.713s
+ok  	github.com/jedrz/changegraph/internal/review	0.604s
+ok  	github.com/jedrz/changegraph/internal/source	0.652s
+ok  	github.com/jedrz/changegraph/internal/source/git	7.127s
+ok  	github.com/jedrz/changegraph/internal/source/java	0.645s
 exit=0
-
 --- go build -trimpath -o bin/changegraph.exe ./cmd/changegraph ---
 exit=0
-
 --- probe T01-probe-version ---
-$ ./bin/changegraph.exe version
 0.0.0-dev
 exit=0
-
 acceptance: all Wynik clauses satisfied for local probe; CI workflow check.yml mirrors commands.

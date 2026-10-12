@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T01",
+  "status": "done",
+  "stageId": "T01.1",
+  "snapshot": {
+    "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+    "treeSha256": "3c800ba118dfcd1af272c7e6be0349a10592deaffadd778cc0f2a9790ffa442f",
+    "buildSha256": null
+  },
+  "summary": "T01.1 done. Single go.mod builds cmd/changegraph; check.yml mirrors gofmt, go vet and go test. Q01 qualification passed on windows/amd64 go1.27.1 at git 43e5eab. treeSha256 covers go.mod, go.sum, cmd/changegraph and check.yml.",
+  "artifacts": [
+    {
+      "artifactId": "T01:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T01/contract.json",
+      "sha256": "da549dce018d0ed3ec49a49f4e7aae10998a8e08a775190cbbfa815589117607",
+      "symbols": ["go.mod", "check"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T01:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T01/fixture.json",
+      "sha256": "e4793676861800644760d04ab14f6d14e42eba0347e7d42e78e983b462e65b47",
+      "symbols": ["T01-probe-version"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T01:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T01/evidence.json",
+      "sha256": "4afd7db54c3089d0b54431fc21fc97b09a9b37bb34b1e4c501911c65e28a207c",
+      "symbols": ["T01:qualification"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T01:qualification",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+      "evidenceUri": "evals/evidence/T01/qualification.log",
+      "evidenceSha256": "8a247dcf96e48c4e5f260dfa2dd4738ab3d926417b776159daedee7b19020443"
+    }
+  ],
+  "requiredCheckNames": ["T01:qualification"],
+  "completedCriteria": [
+    "single go.mod and go.sum with pinned toolchain",
+    "cmd/changegraph builds without runtime Go at install time",
+    "CI runs gofmt, go vet and executed go test"
+  ],
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "T02 technology qualification and ADR; T03 manifest is already in tree for review accept.",
+  "acceptance": {
+    "status": "accepted",
+    "reviewRef": "coordinator close 2026-10-11: T01 qualification re-run on 43e5eab"
+  }
+}

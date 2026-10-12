@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T06:fixture",
+  "producer": "T06",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+  "summary": "Q06 TestGraph: all node types, six dimensions, before BASE and after HEAD, missing intent unknown, same nodeId single state, edge endpoints.",
+  "locators": [
+    {
+      "path": "internal/review/graph_test.go",
+      "kind": "go_symbol",
+      "selector": "TestGraph",
+      "sha256": "36ee72a58c540bd2d1f86f18efe73c13b90dcc498ce35d901f993f0d4e4af2db"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T06:contract",
+      "contractVersion": 1,
+      "sha256": "34938d91528adcc972d296e92aa83bd42490bfa2e295a0d6698673861690dcff",
+      "symbols": ["Graph", "ValidateStructure"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q06-graph",
+      "inputUri": "internal/review/graph.go",
+      "inputSha256": "c488a36fe2300243dc017a39ddc9aebfe95fb96f48678e5e895f50e7c85e8b8f",
+      "expectedUri": "internal/review/graph_test.go#TestGraph",
+      "expectedSha256": "36ee72a58c540bd2d1f86f18efe73c13b90dcc498ce35d901f993f0d4e4af2db",
+      "inputSnapshot": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

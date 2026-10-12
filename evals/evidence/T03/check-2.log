@@ -1,1 +1,5 @@
-ok  	github.com/jedrz/changegraph/internal/harness	2.216s
+id: T03:check:2
+command: go test ./internal/harness -run '^TestManifest$' -count=1
+revision: 43e5eab8c394c294557de6ea1b42642b5b5324e0
+ok  	github.com/jedrz/changegraph/internal/harness	0.529s
+exit=0

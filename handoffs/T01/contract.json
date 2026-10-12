@@ -6,7 +6,7 @@
   "status": "available",
   "reason": null,
   "contractVersion": 1,
-  "revision": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
+  "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
   "summary": "Single-module github.com/jedrz/changegraph; build/check commands and layout documented in cmd/changegraph/main.md.",
   "locators": [
     {
@@ -30,7 +30,7 @@
       "status": "passed",
       "uri": "evals/evidence/T01/qualification.log",
       "sha256": "2c03bfa77f2965925cfcff88b1a6d79f8dd515d5975df0ad5255c2d1d3dc4db5",
-      "revision": "fc277ffe82d7f2b0ca094ea1ae9a13f151e40456",
+      "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
       "buildSha256": null
     }
   ]

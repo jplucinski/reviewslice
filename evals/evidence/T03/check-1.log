@@ -1,3 +1,6 @@
+id: T03:check:1
+command: go test ./internal/harness -run "TestManifest|TestContextManifest|TestHandoff" -count=1 -v
+revision: 43e5eab8c394c294557de6ea1b42642b5b5324e0
 === RUN   TestContextManifest
 === RUN   TestContextManifest/7999_is_under_the_threshold
 === RUN   TestContextManifest/8000_is_exactly_half
@@ -44,7 +47,7 @@
 === RUN   TestHandoff/breaking_version
 === RUN   TestHandoff/planned_prerequisite
 === RUN   TestHandoff/complete_handoff_accepted
---- PASS: TestHandoff (0.01s)
+--- PASS: TestHandoff (0.00s)
     --- PASS: TestHandoff/schema_accepts_a_document_that_fails_a_file_check (0.00s)
     --- PASS: TestHandoff/done_without_required_check (0.00s)
     --- PASS: TestHandoff/stale_revision (0.00s)
@@ -62,13 +65,14 @@
 === RUN   TestManifest/small_package_accepted
 === RUN   TestManifest/schema_accepts_the_small_package
 === RUN   TestManifest/routing_triggers
---- PASS: TestManifest (0.01s)
+--- PASS: TestManifest (0.00s)
     --- PASS: TestManifest/outside_allowed_path (0.00s)
     --- PASS: TestManifest/outside_allowed_tool (0.00s)
     --- PASS: TestManifest/unknown_role (0.00s)
     --- PASS: TestManifest/budget_overflow (0.00s)
     --- PASS: TestManifest/small_package_accepted (0.00s)
-    --- PASS: TestManifest/schema_accepts_the_small_package (0.01s)
+    --- PASS: TestManifest/schema_accepts_the_small_package (0.00s)
     --- PASS: TestManifest/routing_triggers (0.00s)
 PASS
-ok  	github.com/jedrz/changegraph/internal/harness	2.031s
+ok  	github.com/jedrz/changegraph/internal/harness	0.631s
+exit=0

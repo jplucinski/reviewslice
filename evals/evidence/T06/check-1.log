@@ -1,1 +1,20 @@
-ok  	github.com/jedrz/changegraph/internal/review	1.050s
+id: T06:check:1
+command: go test ./internal/review -run '^TestGraph$' -count=1 -v
+revision: 43e5eab8c394c294557de6ea1b42642b5b5324e0
+=== RUN   TestGraph
+=== RUN   TestGraph/all_node_types
+=== RUN   TestGraph/six_dimensions
+=== RUN   TestGraph/before_base_after_head
+=== RUN   TestGraph/missing_intent_unknown
+=== RUN   TestGraph/same_node_id_single_state
+=== RUN   TestGraph/edge_endpoints
+--- PASS: TestGraph (0.00s)
+    --- PASS: TestGraph/all_node_types (0.00s)
+    --- PASS: TestGraph/six_dimensions (0.00s)
+    --- PASS: TestGraph/before_base_after_head (0.00s)
+    --- PASS: TestGraph/missing_intent_unknown (0.00s)
+    --- PASS: TestGraph/same_node_id_single_state (0.00s)
+    --- PASS: TestGraph/edge_endpoints (0.00s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/review	0.734s
+exit=0

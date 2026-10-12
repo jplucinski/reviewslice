@@ -1,2 +1,4 @@
+id: T03:check:3
 command: go vet ./...
-exit: 0
+revision: 43e5eab8c394c294557de6ea1b42642b5b5324e0
+exit=0

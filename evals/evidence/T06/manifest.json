@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T06",
+  "qaCase": "Q06",
+  "revision": "43e5eab8c394c294557de6ea1b42642b5b5324e0",
+  "checks": [
+    {
+      "id": "T06:check:1",
+      "status": "passed",
+      "logUri": "evals/evidence/T06/check-1.log",
+      "logSha256": "4265cbb6db99a0adb563e7db90e0f65b73357cbac0c9481141dd4a54c22b326a"
+    },
+    {
+      "id": "T06:check:2",
+      "status": "passed",
+      "logUri": "evals/evidence/T06/check-2.log",
+      "logSha256": "5f85e5f8aa3bbb3f7a8f07413b134c424e5193bc0704c951f04febf77183524b"
+    }
+  ]
+}
