@@ -1,2 +1,14 @@
-ok  	github.com/jedrz/changegraph/internal/cgl	0.948s
+id: T10:check:1
+revision: fb7eb8f05c3aa1ceba40eaf3928a8bd83ce1fb4e
+command: go test ./internal/cgl -run '^TestRoundTrip$' -count=1 -v
+=== RUN   TestRoundTrip
+=== RUN   TestRoundTrip/semantics
+=== RUN   TestRoundTrip/stable_order
+=== RUN   TestRoundTrip/unsupported_version
+--- PASS: TestRoundTrip (0.00s)
+    --- PASS: TestRoundTrip/semantics (0.00s)
+    --- PASS: TestRoundTrip/stable_order (0.00s)
+    --- PASS: TestRoundTrip/unsupported_version (0.00s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/cgl	0.585s
 exit=0

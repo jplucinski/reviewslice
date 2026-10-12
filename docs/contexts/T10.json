@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "T10",
-  "status": "ready_for_review",
+  "status": "done",
   "profile": "dev16k",
   "prerequisites": [
     "T09",

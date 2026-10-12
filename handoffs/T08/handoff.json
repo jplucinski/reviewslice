@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "taskId": "T08",
-  "status": "stage_done",
+  "status": "done",
   "stageId": "T08.1",
   "snapshot": {
     "revision": "75c5394b6134f3598639a5ea08fd50d6376f2d323ec60db71d55758d818f4a0e",
     "treeSha256": "0451291a569796578b78580a25470e4948d56c23",
     "buildSha256": null
   },
-  "summary": "CGL v1 grammar and IR map published in docs/cgl/grammar.md with 12 canonical examples; Q08 structural qualification passed.",
+  "summary": "T08.1 done. CGL v1 grammar and IR map in docs/cgl/grammar.md with 12 canonical examples; Q08 structural qualification passed. T06 graph contract is now published as handoffs/T06.",
   "artifacts": [
     {
       "artifactId": "T08:contract",
@@ -16,10 +16,8 @@
       "contractVersion": 1,
       "uri": "handoffs/T08/contract.json",
       "sha256": "7dfaf70db93ec32329477bcc455b7bf1d8c9d49dada90f34d28a24db830d0a98",
-      "symbols": [
-        "CGL v1"
-      ],
-      "compatibility": "none"
+      "symbols": ["CGL v1"],
+      "compatibility": "initial"
     },
     {
       "artifactId": "T08:fixture",
@@ -27,10 +25,8 @@
       "contractVersion": 1,
       "uri": "handoffs/T08/fixture.json",
       "sha256": "281837fdc30e4c3cd73f533533a9bae37f597379ad1f061c6566ba969868cc1b",
-      "symbols": [
-        "ex-12-payment"
-      ],
-      "compatibility": "none"
+      "symbols": ["ex-12-payment"],
+      "compatibility": "initial"
     },
     {
       "artifactId": "T08:evidence",
@@ -38,10 +34,8 @@
       "contractVersion": 1,
       "uri": "handoffs/T08/evidence.json",
       "sha256": "f2b0f561e87a07dd49159e3802bb3a5420addf77c557417ed37b26e2349b6758",
-      "symbols": [
-        "T08:qualification"
-      ],
-      "compatibility": "none"
+      "symbols": ["T08:qualification"],
+      "compatibility": "initial"
     }
   ],
   "checks": [
@@ -54,21 +48,18 @@
       "evidenceSha256": "3ba06024640955c68a3639c1b0dfaf51e8776e3cd8d1c1b68d5570f3a3866e8e"
     }
   ],
-  "requiredCheckNames": [
-    "T08:qualification"
-  ],
+  "requiredCheckNames": ["T08:qualification"],
   "completedCriteria": [
     "Closed keywords for types, relations, before/after, assessment, requirements",
     "No executable imports; escape/unicode and relation aliases documented",
-    "12 canonical examples including payment fixture ex-12"
+    "12 canonical examples including payment fixture ex-12",
+    "Parent Q08 sign-off with T06 prerequisite satisfied"
   ],
-  "remainingCriteria": [
-    "Parent task acceptance / Q08 sign-off in QA-PLAN when T08 marked done"
-  ],
-  "unresolved": [
-    "T06:contract handoff artifact not indexed under handoffs/T06; consumer must use internal/review closure"
-  ],
-  "nextAction": "T09 parser against grammar.md and ex-12-payment fixture.",
-  "reviewVerdict": "accept",
-  "publicInterfaceChanges": "none"
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "T09 parser already done; T10 formatter accepted after review.",
+  "acceptance": {
+    "status": "accepted",
+    "reviewRef": "coordinator close 2026-10-12: stage_done plus T06 handoff; grammar unchanged"
+  }
 }

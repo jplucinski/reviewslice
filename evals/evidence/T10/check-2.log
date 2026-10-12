@@ -1,1 +1,4 @@
+id: T10:check:2
+revision: fb7eb8f05c3aa1ceba40eaf3928a8bd83ce1fb4e
+command: go vet ./...
 exit=0
