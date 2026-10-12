@@ -1,20 +1,15 @@
-T02.2 — Tree-sitter Java parser qualification
-revision: HEAD 3d3c946, uncommitted probe changes
-platform probe: windows/amd64 go1.27.1
-
-Modules (go.mod):
-  github.com/tree-sitter/go-tree-sitter v0.25.0
-  github.com/tree-sitter/tree-sitter-java v0.23.5
-
-Probe package: evals/probes/t02/java/
-Fixtures:
-  testdata/java17/TextBlocks.java — expect clean parse
-  testdata/java21/Point.java — expect clean parse
-  testdata/java25/ModuleImport.java — expect HasError (import module is unsupported in v0.23.5)
-  testdata/invalid/Broken.java — expect HasError
-
---- CGO_ENABLED=1 go test ./evals/probes/t02/java/ -count=1 -v ---
-exit=1
-reason: cgo: C compiler "gcc" not found: exec: "gcc": executable file not found in %PATH%
-
-acceptance: parser matrix is partial. Fixture expectations are in the probe; they have not been executed on this host.
+id: T02.2-parser
+revision: fc47a395029f701b057626d15ffbaacadca274d8
+platform: windows/amd64 go1.27.1 windows/amd64
+command: CGO_ENABLED=1 CC=gcc go test ./evals/probes/t02/java/ -count=1 -v
+=== RUN   TestJava17TextBlocks
+--- PASS: TestJava17TextBlocks (0.00s)
+=== RUN   TestJava21Record
+--- PASS: TestJava21Record (0.00s)
+=== RUN   TestJava25ModuleImportUnsupported
+--- PASS: TestJava25ModuleImportUnsupported (0.00s)
+=== RUN   TestInvalidJavaHasErrorNodes
+--- PASS: TestInvalidJavaHasErrorNodes (0.00s)
+PASS
+ok  	github.com/jedrz/changegraph/evals/probes/t02/java	0.228s
+exit=0

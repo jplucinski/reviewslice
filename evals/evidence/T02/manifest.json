@@ -2,8 +2,7 @@
   "schemaVersion": 1,
   "taskId": "T02",
   "qaCase": "Q02",
-  "revision": "3d3c946",
-  "revisionNote": "HEAD plus uncommitted T02 probe changes; not a clean tree",
+  "revision": "fc47a395029f701b057626d15ffbaacadca274d8",
   "checks": [
     {
       "id": "T02.1-libraries",
@@ -14,6 +13,7 @@
       "id": "T02.1-mcp",
       "status": "passed",
       "logUri": "evals/evidence/T02/T02.1-mcp.log",
+      "logSha256": "927cc52b2f73a0dd90944d9de43da9943fe4120c70643e6b93b6c32f66af4d9c",
       "command": "go test ./evals/probes/t02/deps/ -count=1 -v",
       "exit": 0,
       "platform": "windows/amd64 go1.27.1"
@@ -22,6 +22,7 @@
       "id": "T02.1-openrouter-schema",
       "status": "passed",
       "logUri": "evals/evidence/T02/T02.1-openrouter.log",
+      "logSha256": "df85e6833159ea6ec2760e653199dfc21ec951bc713838d85fcc877911b94c4f",
       "command": "go test ./evals/probes/t02/openrouter/ -count=1 -v",
       "exit": 0,
       "platform": "windows/amd64 go1.27.1",
@@ -29,24 +30,25 @@
     },
     {
       "id": "T02.2-parser",
-      "status": "partial",
+      "status": "passed",
       "logUri": "evals/evidence/T02/T02.2-parser.log",
-      "command": "CGO_ENABLED=1 go test ./evals/probes/t02/java/ -count=1 -v",
-      "exit": 1,
-      "platform": "windows/amd64 go1.27.1",
-      "note": "gcc not on PATH"
+      "logSha256": "fe237216a51c7c8223a22774b41c5feb636cc1e677e2b0841cf7a3e240d33a2e",
+      "command": "CGO_ENABLED=1 CC=gcc go test ./evals/probes/t02/java/ -count=1 -v",
+      "exit": 0,
+      "platform": "windows/amd64 go1.27.1"
     },
     {
       "id": "T02.3-platforms",
       "status": "partial",
       "logUri": "evals/evidence/T02/T02.3-platforms.log",
-      "note": "TUI passed locally. Five CGO builds not run."
+      "logSha256": "8577469aeffac16249ad9da5aa5e8d0689d065c2186eaaba6769ea35af2c4e3c",
+      "note": "windows/amd64 CGO build and TUI pass locally. linux/darwin/arm matrix requires t02-qualify CI."
     },
     {
       "id": "T02:qualification",
       "status": "not_run",
       "logUri": ".github/workflows/t02-qualify.yml",
-      "note": "Parent stays in_progress until the five-target CGO matrix and parser fixtures have evidence."
+      "note": "Parent Q02 stays open until cgo-build job is green on all five OS/arch targets."
     }
   ]
 }

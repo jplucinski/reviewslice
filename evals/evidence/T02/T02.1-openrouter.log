@@ -1,16 +1,10 @@
-T02.1 — OpenRouter chat body schema
-revision: HEAD 3d3c946, uncommitted probe changes
-platform: windows/amd64 go1.27.1
-
+id: T02.1-openrouter
+revision: fc47a395029f701b057626d15ffbaacadca274d8
 command: go test ./evals/probes/t02/openrouter/ -count=1 -v
-exit=0
-
 === RUN   TestOpenRouterChatBodySchema
 --- PASS: TestOpenRouterChatBodySchema (0.00s)
 === RUN   TestOpenRouterChatBodyRejectsMissingModel
 --- PASS: TestOpenRouterChatBodyRejectsMissingModel (0.00s)
 PASS
-ok  	github.com/jedrz/changegraph/evals/probes/t02/openrouter	1.519s
-
-acceptance: draft 2020-12 schema accepts a chat/completions body with response_format json_schema and rejects a body without model.
-Live HTTP, Bearer auth, body limits, and 4xx/5xx mapping are T20. No secret was sent.
+ok  	github.com/jedrz/changegraph/evals/probes/t02/openrouter	0.846s
+exit=0
