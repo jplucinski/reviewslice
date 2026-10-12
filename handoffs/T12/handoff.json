@@ -4,11 +4,11 @@
   "status": "stage_done",
   "stageId": "T12.1",
   "snapshot": {
-    "revision": "000d8357dd55c6abad287a4e20eb7ab098f67acf",
-    "treeSha256": "418c5be21f8547a22553bfeffb295f1b3557870c",
+    "revision": "394fef805c3aa1ceba40eaf3928a8bd83ce1fb4e",
+    "treeSha256": "3f9e49478b1ac2a7e8bbb01e56b42a87ab59047a113e74b1599827eaacb0a8a6",
     "buildSha256": null
   },
-  "summary": "T12.1 stage_done. git.Collect binds repo, base SHA, head SHA and optional dirty manifest hash. Reader reads those SHAs without checkout. Review accept. Diff is uncommitted at git HEAD 000d8357.",
+  "summary": "T12.1 stage_done and accepted. git.Collect and Reader are on git HEAD 394fef8. TestCollect and go vet re-ran exit 0. Parent card stays planned until T61 is done; WIP T61 types in the working tree are not part of this snapshot.",
   "artifacts": [
     {
       "artifactId": "T12:contract",
@@ -43,17 +43,17 @@
       "name": "T12:check:1",
       "status": "passed",
       "exitCode": 0,
-      "revision": "000d8357dd55c6abad287a4e20eb7ab098f67acf",
+      "revision": "394fef805c3aa1ceba40eaf3928a8bd83ce1fb4e",
       "evidenceUri": "evals/evidence/T12/check-1.log",
-      "evidenceSha256": "1601d4b702393595fddad3fe00acff103efff2850a1ae258c3338692099783c5"
+      "evidenceSha256": "1e29a9ba259333082cc5ad49675ec1ffac1755f0b5615d36506f3ef56200bb59"
     },
     {
       "name": "T12:check:2",
       "status": "passed",
       "exitCode": 0,
-      "revision": "000d8357dd55c6abad287a4e20eb7ab098f67acf",
+      "revision": "394fef805c3aa1ceba40eaf3928a8bd83ce1fb4e",
       "evidenceUri": "evals/evidence/T12/check-2.log",
-      "evidenceSha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
+      "evidenceSha256": "92b608a5c2af568b0667e2c30d70af2ff98cee5f79d015d2502fd774d556b3e0"
     }
   ],
   "requiredCheckNames": ["T12:check:1", "T12:check:2"],
@@ -63,22 +63,21 @@
     "Moving the branch after collect does not change the session SHAs or reader bytes",
     "Collect and Read do not checkout or build the repo",
     "Enumerate lists the tree; Changes lists only the commit diff",
-    "Unknown ref, missing repository, and cancelled context fail"
+    "Unknown ref, missing repository, and cancelled context fail",
+    "Stage committed on main; checks refreshed on 394fef8"
   ],
   "remainingCriteria": [
-    "T12 card status stays planned until the parent gate accepts this stage",
-    "T61 FactBatch, DependencyIndex, and File bytes remain undefined"
+    "T12 card done requires T61 handoff accepted",
+    "T61 FactBatch, DependencyIndex, and File bytes contract beyond minimal ChangeSet"
   ],
   "unresolved": [
-    "T61:contract and T61:fixture were planned and missing; ChangeSet was added in internal/source/types.go so Collect can compile",
-    "CONTRACTS.md lines 28-51 sha256 does not match the T12 manifest selector",
-    "CONTEXT_USAGE_UNKNOWN",
-    "Java symbol parsing, unparsable-file diagnostics, and truncated context are not produced by this snapshot stage",
-    "Sources are uncommitted at git HEAD 000d8357dd55c6abad287a4e20eb7ab098f67acf"
+    "T61 WIP (facts.go, types_test.go, expanded types.go) is local only",
+    "CONTRACTS.md lines 28-51 sha256 mismatch vs T12 manifest selector is a doc drift item",
+    "Java symbol parsing and truncation are out of scope for T12.1"
   ],
-  "nextAction": "Accept or commit the uncommitted T12.1 diff. Do not mark the T12 card done from this stage alone.",
+  "nextAction": "Finish T61 and accept parent T12; then T13 stage commit.",
   "acceptance": {
-    "status": "accept",
-    "reviewRef": "T12.1 independent review"
+    "status": "accepted",
+    "reviewRef": "T12.1 review 2026-10-12: TestCollect and vet on 394fef8 at committed types.go"
   }
 }

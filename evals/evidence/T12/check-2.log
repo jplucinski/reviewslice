@@ -1,1 +1,4 @@
-EXIT:0
+id: T12:check:2
+revision: 394fef859c0bdca98eb14339067e1e9373509594
+command: go vet ./...
+exit=0

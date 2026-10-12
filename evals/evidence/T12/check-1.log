@@ -1,2 +1,24 @@
-ok  	github.com/jedrz/changegraph/internal/source/git	3.657s
-EXIT:0
+id: T12:check:1
+revision: 394fef859c0bdca98eb14339067e1e9373509594
+command: go test ./internal/source/git -run '^TestCollect$' -count=1 -v
+=== RUN   TestCollect
+=== RUN   TestCollect/refs_become_SHAs_and_keep_tests_and_dependencies
+=== RUN   TestCollect/dirty_worktree_has_a_manifest_hash
+=== RUN   TestCollect/branch_move_does_not_change_the_collected_session
+=== RUN   TestCollect/unknown_ref
+=== RUN   TestCollect/not_a_repository
+=== RUN   TestCollect/cancelled
+=== RUN   TestCollect/immutable_read_is_separate_from_changed_entries
+=== RUN   TestCollect/dirty_read_follows_the_manifest
+--- PASS: TestCollect (4.15s)
+    --- PASS: TestCollect/refs_become_SHAs_and_keep_tests_and_dependencies (1.10s)
+    --- PASS: TestCollect/dirty_worktree_has_a_manifest_hash (0.44s)
+    --- PASS: TestCollect/branch_move_does_not_change_the_collected_session (0.52s)
+    --- PASS: TestCollect/unknown_ref (0.68s)
+    --- PASS: TestCollect/not_a_repository (0.02s)
+    --- PASS: TestCollect/cancelled (0.31s)
+    --- PASS: TestCollect/immutable_read_is_separate_from_changed_entries (0.68s)
+    --- PASS: TestCollect/dirty_read_follows_the_manifest (0.40s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/source/git	4.681s
+exit=0
