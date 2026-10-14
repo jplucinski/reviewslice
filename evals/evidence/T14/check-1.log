@@ -1,1 +1,9 @@
-ok  	github.com/jedrz/changegraph/internal/source/java	0.227s
+=== RUN   TestIndex
+=== RUN   TestIndex/lookup_file_metadata
+=== RUN   TestIndex/java25_module_import_stays_unknown
+--- PASS: TestIndex (0.01s)
+    --- PASS: TestIndex/lookup_file_metadata (0.00s)
+    --- PASS: TestIndex/java25_module_import_stays_unknown (0.00s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/source/java	0.243s
+EXIT:0

@@ -4,11 +4,11 @@
   "stageId": "T14.2",
   "status": "stage_done",
   "snapshot": {
-    "revision": "b19b9a6835155dc70e718eabdf322c3f7d93afe5",
+    "revision": "6f6db34a561da4a38ab200f53bc9e3b5b8c43f4d",
     "treeSha256": null,
     "buildSha256": null
   },
-  "summary": "T14.2 stage_done. java.Index with tree-sitter queries, Q14 fixture, CRLF/unicode lines, parse unknown diagnostics, repeated index loop. T14:check:1 and T14:check:2 passed with CGO (MinGW gcc). Review accept. Java sources uncommitted at HEAD b19b9a6.",
+  "summary": "T14.2 stage_done at 6f6db34. java.Index with tree-sitter queries and Q14 tests; checks re-run after T61 source contract commit. CGO requires gcc on PATH.",
   "artifacts": [
     {
       "artifactId": "T14:contract",
@@ -35,14 +35,14 @@
       "command": "go test ./internal/source/java -run '^TestIndex$' -count=1",
       "exitCode": 0,
       "evidenceUri": "evals/evidence/T14/check-1.log",
-      "evidenceSha256": "e4496f8466e4ff27440d59a7a18629445f0fd19c68fbc1922a26d65f48094604"
+      "evidenceSha256": "97f8b35215572121b14580c49c4465922639654a0b36dc8ecc1d04482def48a4"
     },
     {
       "id": "T14:check:2",
       "command": "go vet ./...",
       "exitCode": 0,
       "evidenceUri": "evals/evidence/T14/check-2.log",
-      "evidenceSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "evidenceSha256": "194ff5bca66278888f0f00be5c7ca523d15098ece958b14952533811089f6106"
     }
   ],
   "stageChecks": [
@@ -72,7 +72,7 @@
     "Java17/21 qualification probes not duplicated as separate Q14 files"
   ],
   "unresolved": [
-    "LanguageProfile added in internal/source/types.go pending formal T61",
+    "T61 source contract committed at 00246e0; formal T61 card gate still planned",
     "CGO requires gcc on PATH (e.g. C:\\ProgramData\\mingw64\\mingw64\\bin)",
     "CONTEXT_USAGE_UNKNOWN"
   ],
