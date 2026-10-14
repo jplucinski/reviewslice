@@ -1,2 +1,22 @@
-ok  	github.com/jedrz/changegraph/internal/source/git	4.563s
+=== RUN   TestPaths
+=== RUN   TestPaths/unicode_path_collect_and_read
+=== RUN   TestPaths/CRLF_bytes_preserved
+=== RUN   TestPaths/binary_read
+=== RUN   TestPaths/rename_and_delete_in_change_set
+=== RUN   TestPaths/submodule_unsupported_explicitly
+=== RUN   TestPaths/symlink_outside_root_is_not_read
+    paths_test.go:193: symlinks unavailable
+=== RUN   TestPaths/metacharacter_filename_does_not_use_shell
+=== RUN   TestPaths/invalid_paths_rejected
+--- PASS: TestPaths (6.21s)
+    --- PASS: TestPaths/unicode_path_collect_and_read (0.74s)
+    --- PASS: TestPaths/CRLF_bytes_preserved (0.52s)
+    --- PASS: TestPaths/binary_read (0.46s)
+    --- PASS: TestPaths/rename_and_delete_in_change_set (1.09s)
+    --- PASS: TestPaths/submodule_unsupported_explicitly (2.94s)
+    --- SKIP: TestPaths/symlink_outside_root_is_not_read (0.19s)
+    --- PASS: TestPaths/metacharacter_filename_does_not_use_shell (0.18s)
+    --- PASS: TestPaths/invalid_paths_rejected (0.09s)
+PASS
+ok  	github.com/jedrz/changegraph/internal/source/git	6.826s
 EXIT:0

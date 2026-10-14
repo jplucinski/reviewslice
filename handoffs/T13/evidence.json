@@ -5,21 +5,21 @@
   "kind": "evidence",
   "status": "available",
   "contractVersion": 1,
-  "revision": "194f4d66b05e996f9d37f7286a3fede1bd4368f1",
+  "revision": "00246e00fece5bd82b367c634ac76d37b0f37537",
   "checks": [
     {
       "id": "T13:check:1",
       "command": "go test ./internal/source/git -run '^TestPaths$' -count=1",
       "exitCode": 0,
       "uri": "evals/evidence/T13/check-1.log",
-      "sha256": "5a11e22ecd3b8a1088814ee86c0481bdeb99ff21a12c8fc72aa2902cadf84715",
+      "sha256": "d5767d824d3bce355e3a2d6cdf401afc9241781a4490fbea2f37145abd085c70",
       "scenarios": [
         "unicode path collect and read",
         "CRLF bytes preserved",
         "binary read",
         "rename and delete in change set",
         "submodule unsupported explicitly",
-        "symlink outside root is not read",
+        "symlink outside root is not read (SKIP on Windows without symlink privilege)",
         "metacharacter filename does not use shell",
         "invalid paths rejected"
       ]
