@@ -11,18 +11,14 @@ Dokumenty uzupełniające: [harness i role](HARNESS.md), [architektura i kontrak
 ## Jak czyta człowiek
 Zacznij od PRD §2–5 oraz §11–12, następnie planu §3/6. Zobacz, czy zakres lokalnego produktu oraz rekomendacje D01–D06 są właściwe. QA pokazuje, jaki dowód będzie potrzebny przed wydaniem. Szacunek **484–756 h**, z20% rezerwą **581–907 h**, dotyczy pełnego zakresu, nie MVP.
 
-## Jak pracuje model z mniejszym kontekstem
-Instrukcja Cursor (ręcznie `/task`, autopilot **„pracuj”**, commity): [README w katalogu głównym](../README.md).
+## Jak pracuje model
+Instrukcja Cursor (ręcznie `/task`, autopilot **„pracuj”**, commity): [README w katalogu głównym](../README.md) i [AGENTS.md](../AGENTS.md).
 
-Zacznij od [audytu kontekstu](CONTEXT-AUDIT.md), [protokołu](CONTEXT-PROTOCOL.md) i indeksu contexts/Tnn.md dla wybranej karty. Wygenerowany etap zastępuje pełną kartę w promptcie; nie wczytuj obu naraz. [Przepływ danych](DATA-FLOW.md) pokazuje wymagane exports.
+1. Wybierz jedną kartę z [listy tasków](IMPLEMENTATION-PLAN.md#5-karty-zadań), której blockery są zakończone.
+2. Czytaj `docs/tasks/Tnn.md`. Z `docs/contexts/Tnn.json` tylko `allowedPaths` i `requiredChecks`.
+3. Poprawiaj kod w tych ścieżkach, aż check skończy się kodem 0. Check, którego nie uruchomiono, zostaje pending.
 
-1. Wybierz jedną kartę z [listy tasków](IMPLEMENTATION-PLAN.md#5-karty-zadań), której blokery są zakończone.
-2. Załaduj tylko aktywny packet z contexts/Tnn.md, potrzebny fragment kontraktu i wymagane exports. Pełna karta pozostaje indeksem zakresu, nie dodatkowym załącznikiem do promptu.
-3. Stosuj profil kontekstu16k z HARNESS §6. Całych PRD/QA/HARNESS nie wklejaj do każdego tasku.
-4. Uruchom checks właściwego zadania i zachowaj artefakty. Zakończ przez mały handoff ze snapshotem i następną czynnością.
-5. Przy zmianie kontekstu zweryfikuj snapshot i status blockerów. Unknown i niezakończone checks pozostają jawne.
-
-Każda karta tasks/Tnn.md jest niezależnym pakietem planistycznym: wynik, rola, blocker edges, allowed scope, port, kryteria i kroki. Dłuższe albo zbyt szerokie zadanie jest dzielone przed implementacją. Role techniczne są kompetencjami; nie oznaczają obowiązku uruchomienia oddzielnego agenta lub zatrudnienia oddzielnej osoby.
+Karty, manifesty i pakiety etapów zostają dokumentacją planistyczną. Sesja implementacji nie wczytuje protokołu kontekstu, HARNESS ani schematu handoffu.
 
 ## Najważniejsze rozstrzygnięcia
 - Implementacja w Go: Bubble Tea v2/Lip Gloss/Bubbles, jeden executable, Homebrew/Scoop; OpenRouter jest produkcyjnym adapterem. Tree-sitter Java używa CGO przy budowie; użytkownik nie potrzebuje Go/JDK. Git jest wymagany do kolekcji zmian.

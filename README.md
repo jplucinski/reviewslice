@@ -22,7 +22,7 @@ CI (gofmt, vet, test): [.github/workflows/check.yml](.github/workflows/check.yml
 | **Development** | Budowa produktu: małe karty `T01`–`T70`, kontrakty, checki, handoffy między kartami. |
 | **Runtime** | Analiza cudzego repo → graf (read-only, osobne role). Opis: [docs/HARNESS.md](docs/HARNESS.md) §1. |
 
-Instrukcje dla modeli w każdej sesji Cursor: **[AGENTS.md](AGENTS.md)** (routing, budżet kontekstu, handoff).
+Instrukcje dla modeli w każdej sesji Cursor: **[AGENTS.md](AGENTS.md)** (jedna karta, allowed paths, check).
 
 ## Jak korzystać z development harnessu
 
@@ -31,13 +31,11 @@ Instrukcje dla modeli w każdej sesji Cursor: **[AGENTS.md](AGENTS.md)** (routin
 | Ścieżka | Rola |
 |---------|------|
 | [docs/tasks/Tnn.md](docs/tasks/) | Karta planistyczna: wynik, port, kryteria, zakres plików. |
-| [docs/contexts/Tnn.json](docs/contexts/) | Manifest loadera: `allowedPaths`, `requiredChecks`, fazy (`phases`), wejścia od innych kart. |
-| [docs/contexts/Tnn/](docs/contexts/) | Małe **pakiety etapów** (`NN-*.md`) — to ładujesz do promptu, nie całą kartę naraz. |
+| [docs/contexts/Tnn.json](docs/contexts/) | Manifest: agent czyta z niego tylko `allowedPaths` i `requiredChecks`. |
+| [docs/contexts/Tnn/](docs/contexts/) | Pakiety etapów na dysku. Agent czyta jeden plik tylko przy ID etapu (`T03.1`) i pomija w nim sekcję budżetu. |
 | [docs/TASK-MANIFEST.json](docs/TASK-MANIFEST.json) | Graf zależności i indeks wszystkich kart (dla człowieka / koordynatora). |
-| [docs/HANDOFF-CONTRACT.md](docs/HANDOFF-CONTRACT.md) | Format `handoffs/Tnn/*.json` (contract, fixture, evidence, handoff). |
-| [handoffs/Tnn/](handoffs/) | Artefakty przekazania między kartami. |
-
-Protokół kontekstu (16k, checkpointy): [docs/CONTEXT-PROTOCOL.md](docs/CONTEXT-PROTOCOL.md).
+| [docs/HANDOFF-CONTRACT.md](docs/HANDOFF-CONTRACT.md) | Format `handoffs/Tnn/*.json`. Agent zapisuje handoff tylko na osobną prośbę. |
+| [handoffs/Tnn/](handoffs/) | Artefakty przekazania między kartami, poza zwykłą sesją implementacji. |
 
 ### Ręczna praca z agentem (jedna karta / jeden etap)
 
@@ -55,21 +53,19 @@ Protokół kontekstu (16k, checkpointy): [docs/CONTEXT-PROTOCOL.md](docs/CONTEXT
    /task T03.1
    ```
 
-4. Agent powinien: zaimplementować tylko pliki z **`allowedPaths`**, uruchomić **`requiredChecks`**, przy zielonych checkach zrobić **review-diff** (read-only), zapisać **handoff** — bez oznaczania całej karty `done`, jeśli spec tego nie przewiduje.
+4. Agent czyta kartę, pisze tylko w **`allowedPaths`** i poprawia kod, aż **`requiredChecks`** skończą się kodem 0. W odpowiedzi podaje id, komendę i exit code. Review i handoff tylko na osobną prośbę.
 
 Alternatywa bez slash command — jedna wiadomość, np.:
 
 ```text
-Zrób etap T03.1 według docs/contexts/T03.json i pakietu contexts/T03/01-main.md.
-Rola z manifestu. Tylko allowedPaths. Uruchom requiredChecks i handoff.
+Zrób T03 według docs/tasks/T03.md. Tylko allowedPaths. Uruchamiaj requiredChecks, aż exit code będzie 0.
 ```
 
 ### Zasady, które agent musi respektować
 
-- Nie wczytywać całego PRD/QA/HARNESS do każdego zadania.
-- Nie zaliczać testów, których nie uruchomił (brak wymyślonego `PASSED`).
-- Zmiany tylko w `allowedPaths` aktywnej karty/etapu.
-- Idiomy Go: [docs/GO-DESIGN.md](docs/GO-DESIGN.md).
+- Jedna karta na sesję. Check, którego nie uruchomił, zostaje pending.
+- Zmiany tylko w `allowedPaths` aktywnej karty.
+- Brakujący typ: stop i nazwa braku, bez dopisywania API przyszłej karty.
 
 ## Autopilot w Cursor („pracuj”)
 
@@ -105,7 +101,7 @@ Autopilot to **tryb koordynowany**: Ty dajesz sygnał startu; agent sam wybiera 
 | Zachowanie | Opis |
 |------------|------|
 | Cisza | Między kartami nie dostajesz raportów „co dalej?” — agent leci kolejką. |
-| Jeden subagent / karta | Implementacja w izolowanym subagenicie z pełnym pakietem karty (bez historii czatu). |
+| Jeden subagent / karta | Implementacja w izolowanym subagencie: karta, `allowedPaths` i check, bez historii czatu. |
 | Commit | **Jedna ukończona karta = jeden commit** (hooki pre-commit bez `--no-verify`). |
 | Bez push/PR | Dopóki wyraźnie nie poprosisz (`push`, `zrób PR`). |
 | Kontakt | Tylko przy **BLOCKED**: brak decyzji, secretów, czerwone checki po poprawkach, sprzeczny spec, brak artefaktu od innej karty. |
@@ -124,17 +120,14 @@ commituj tylko T03          → jednorazowa karta bez pełnej kolejki
 ### Gdzie śledzić postęp
 
 - **Git log** — commity z opisem karty (`Tnn: …`).
-- **[handoffs/autopilot-ledger.md](handoffs/autopilot-ledger.md)** — aktywna karta, historia, notatki reconcile.
-- **`docs/contexts/Tnn.json`** — pole `status` (aktualizowane po dowodach, nie „na oko”).
-- **`handoffs/Tnn/`** — contract / fixture / evidence / handoff dla konsumentów.
+- **[handoffs/autopilot-ledger.md](handoffs/autopilot-ledger.md)** — krótka notatka: aktywna karta, ostatni check, blocker.
 
 ## Dla modeli (skrót)
 
 1. Przeczytaj [AGENTS.md](AGENTS.md).
-2. Jedna aktywna karta + jeden etap z `docs/contexts/Tnn.json`.
-3. Pakiet etapu z `docs/contexts/Tnn/`, nie duplikuj `docs/tasks/Tnn.md` w promptcie.
-4. Handoff wg [docs/HANDOFF-CONTRACT.md](docs/HANDOFF-CONTRACT.md).
-5. W trybie autopilot: aktualizuj [handoffs/autopilot-ledger.md](handoffs/autopilot-ledger.md), commit po karcie, nie pytaj użytkownika między kartami.
+2. Jedna karta `docs/tasks/Tnn.md`. Z manifestu tylko `allowedPaths` i `requiredChecks`.
+3. Poprawiaj kod, aż check skończy się kodem 0. Podaj id, komendę i exit code.
+4. W trybie autopilot: krótka notatka w [handoffs/autopilot-ledger.md](handoffs/autopilot-ledger.md), commit po zielonym checku, bez pytania między kartami.
 
 ## Linki
 
