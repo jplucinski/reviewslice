@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T16",
+  "status": "done",
+  "stageId": "T16.1",
+  "snapshot": {
+    "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+    "treeSha256": "dee211b835d7d20840fa5e95c117b2243585d5b3d355f14266ed601283d090f4",
+    "buildSha256": null
+  },
+  "summary": "T16.1 done. DetectContracts surfaces HTTP/Kafka contract deltas with before/after attribution, unknown external consumers, and no automatic rename compatibility. TestContracts and go vet passed on 8ef0767.",
+  "artifacts": [
+    {
+      "artifactId": "T16:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T16/contract.json",
+      "sha256": "52095a6ca5198e63b8550d23d22c6115b802acdb94e74b66ea6896ae14116d9f",
+      "symbols": ["DetectContracts"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T16:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T16/fixture.json",
+      "sha256": "bfc3d21ba713d6aeaa979efe06dc44e6d1be20a02522e7caac2c89409fac18d1",
+      "symbols": ["TestContracts", "q16-contracts"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T16:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T16/evidence.json",
+      "sha256": "620a82fa22f06efed5f3ad9d5abae1d6c5e7c32fd459c47ed3a070d343428bac",
+      "symbols": ["T16:check:1", "T16:check:2"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T16:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "evidenceUri": "evals/evidence/T16/check-1.log",
+      "evidenceSha256": "e9fea5d9aa6b08671ead2055f43d731638012ad0a7d8b73a49e0eb3b36226552"
+    },
+    {
+      "name": "T16:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "evidenceUri": "evals/evidence/T16/check-2.log",
+      "evidenceSha256": "eb12f5ea4455abead09b4487e6b5036efba299a789522949668058352ed7f9cf"
+    }
+  ],
+  "requiredCheckNames": ["T16:check:1", "T16:check:2"],
+  "completedCriteria": [
+    "endpoint and DTO changes are visible before/after",
+    "Kafka event field changes are attributed per side",
+    "unknown external consumers stay unknown",
+    "rename is not automatically compatible"
+  ],
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "Close T17 handoff; T19 waits on T63.",
+  "acceptance": {
+    "status": "accepted",
+    "reviewRef": "coordinator close 2026-10-19: TestContracts and vet on 8ef0767"
+  }
+}

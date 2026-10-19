@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T16:evidence",
+  "producer": "T16",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "T16:check:1 and T16:check:2 exited 0 on TestContracts and go vet.",
+  "locators": [
+    {
+      "path": "evals/evidence/T16/check-1.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "e9fea5d9aa6b08671ead2055f43d731638012ad0a7d8b73a49e0eb3b36226552"
+    },
+    {
+      "path": "evals/evidence/T16/check-2.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "eb12f5ea4455abead09b4487e6b5036efba299a789522949668058352ed7f9cf"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T16:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T16/check-1.log",
+      "sha256": "e9fea5d9aa6b08671ead2055f43d731638012ad0a7d8b73a49e0eb3b36226552",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T16:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T16/check-2.log",
+      "sha256": "eb12f5ea4455abead09b4487e6b5036efba299a789522949668058352ed7f9cf",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    }
+  ]
+}

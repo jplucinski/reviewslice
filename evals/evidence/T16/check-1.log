@@ -1,0 +1,4 @@
+id: T16:check:1
+command: go test ./internal/source/java -run '^TestContracts$' -count=1
+ok  	github.com/jedrz/changegraph/internal/source/java	0.323s
+exit=0

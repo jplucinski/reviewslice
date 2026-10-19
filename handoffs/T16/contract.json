@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T16:contract",
+  "producer": "T16",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "java.DetectContracts returns HTTP and Kafka contract facts from source.Catalog and source.DependencyIndex. Endpoint, DTO and event field changes are attributed to before/after sides; unknown external consumers stay unknown; renames are not marked compatible automatically.",
+  "locators": [
+    {
+      "path": "internal/source/java/contracts.go",
+      "kind": "go_symbol",
+      "selector": "DetectContracts",
+      "sha256": "b527f845030ccb041e109b164c4782eed86e49246afeaf6d8ea01e889ef5e0fe"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T14:contract",
+      "contractVersion": 1,
+      "sha256": "4d714ca876dd8bd42bab065734131e85169e06f3c7bf60eeb86acab4e604876a",
+      "symbols": ["Index", "Catalog"]
+    },
+    {
+      "artifactId": "T59:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["DependencyIndex"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "q16-contracts",
+      "sha256": "03fe7984bc7eb34daa93dbae32acb32f4a7aa88b30077794c3c1f77edf167560"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T16:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T16/check-1.log",
+      "sha256": "e9fea5d9aa6b08671ead2055f43d731638012ad0a7d8b73a49e0eb3b36226552",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T16:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T16/check-2.log",
+      "sha256": "eb12f5ea4455abead09b4487e6b5036efba299a789522949668058352ed7f9cf",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    }
+  ]
+}

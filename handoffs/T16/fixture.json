@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T16:fixture",
+  "producer": "T16",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "Q16 TestContracts covers HTTP endpoint and DTO deltas, Kafka topic and payload fields, unknown consumers, and non-automatic rename compatibility.",
+  "locators": [
+    {
+      "path": "internal/source/java/contracts_test.go",
+      "kind": "go_symbol",
+      "selector": "TestContracts",
+      "sha256": "03fe7984bc7eb34daa93dbae32acb32f4a7aa88b30077794c3c1f77edf167560"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T16:contract",
+      "contractVersion": 1,
+      "sha256": "52095a6ca5198e63b8550d23d22c6115b802acdb94e74b66ea6896ae14116d9f",
+      "symbols": ["DetectContracts"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q16-contracts",
+      "inputUri": "internal/source/java/contracts_test.go#TestContracts",
+      "inputSha256": "03fe7984bc7eb34daa93dbae32acb32f4a7aa88b30077794c3c1f77edf167560",
+      "expectedUri": "internal/source/java/contracts_test.go#TestContracts",
+      "expectedSha256": "03fe7984bc7eb34daa93dbae32acb32f4a7aa88b30077794c3c1f77edf167560",
+      "inputSnapshot": "8ef0767c9cb04883d14626863405febab85ff687",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}
