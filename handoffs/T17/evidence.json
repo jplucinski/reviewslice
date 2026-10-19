@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T17:evidence",
+  "producer": "T17",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "T17:check:1 and T17:check:2 exited 0 on TestData and go vet.",
+  "locators": [
+    {
+      "path": "evals/evidence/T17/check-1.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "c105d8f40b2280b767d98da893c64cdfa7ee6022b74e865d1bb6c4e7c5af3acc"
+    },
+    {
+      "path": "evals/evidence/T17/check-2.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "3ca0da0944f06f640e2e01ff1d1bde6e92d528274c445de96e59a374528c0736"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T17:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T17/check-1.log",
+      "sha256": "c105d8f40b2280b767d98da893c64cdfa7ee6022b74e865d1bb6c4e7c5af3acc",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T17:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T17/check-2.log",
+      "sha256": "3ca0da0944f06f640e2e01ff1d1bde6e92d528274c445de96e59a374528c0736",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    }
+  ]
+}

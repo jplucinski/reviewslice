@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T17:fixture",
+  "producer": "T17",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "Q17 TestData covers unique constraint evidence, destructive migration compatibility topics, rollback unknown, and unsupported dialect diagnostics.",
+  "locators": [
+    {
+      "path": "internal/source/java/data_test.go",
+      "kind": "go_symbol",
+      "selector": "TestData",
+      "sha256": "b6a4f0f1cb0823e1a0d0dd94089924d81479cc081539e0a34a5bdeaf397e95f2"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T17:contract",
+      "contractVersion": 1,
+      "sha256": "97de037b9c89d259beee0a9a6dc61d17f894c98ae3bcdb6ac9f38cfbae093a3f",
+      "symbols": ["DetectData"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q17-data",
+      "inputUri": "internal/source/java/data_test.go#TestData",
+      "inputSha256": "b6a4f0f1cb0823e1a0d0dd94089924d81479cc081539e0a34a5bdeaf397e95f2",
+      "expectedUri": "internal/source/java/data_test.go#TestData",
+      "expectedSha256": "b6a4f0f1cb0823e1a0d0dd94089924d81479cc081539e0a34a5bdeaf397e95f2",
+      "inputSnapshot": "8ef0767c9cb04883d14626863405febab85ff687",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

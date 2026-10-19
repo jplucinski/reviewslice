@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T17",
+  "status": "done",
+  "stageId": "T17.1",
+  "snapshot": {
+    "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+    "treeSha256": "1ab21a6cd02078b7d7d39da170c69dd99ffbbe4b822e084a04b7a8d1a66264f7",
+    "buildSha256": null
+  },
+  "summary": "T17.1 done. DetectData emits JPA and migration facts with constraint evidence, destructive migration compatibility topics, rollback unknown, and unsupported dialect diagnostics. TestData and go vet passed on 8ef0767.",
+  "artifacts": [
+    {
+      "artifactId": "T17:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T17/contract.json",
+      "sha256": "97de037b9c89d259beee0a9a6dc61d17f894c98ae3bcdb6ac9f38cfbae093a3f",
+      "symbols": ["DetectData"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T17:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T17/fixture.json",
+      "sha256": "b783eef4551b0150c744122d8cd8d5c6c4448f9ba650fbf8a203eb1d2275f775",
+      "symbols": ["TestData", "q17-data"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T17:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T17/evidence.json",
+      "sha256": "84f2882d7c0119cd731c1920bab607f20b4760672607d7ca682f05d48cde092a",
+      "symbols": ["T17:check:1", "T17:check:2"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T17:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "evidenceUri": "evals/evidence/T17/check-1.log",
+      "evidenceSha256": "c105d8f40b2280b767d98da893c64cdfa7ee6022b74e865d1bb6c4e7c5af3acc"
+    },
+    {
+      "name": "T17:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "evidenceUri": "evals/evidence/T17/check-2.log",
+      "evidenceSha256": "3ca0da0944f06f640e2e01ff1d1bde6e92d528274c445de96e59a374528c0736"
+    }
+  ],
+  "requiredCheckNames": ["T17:check:1", "T17:check:2"],
+  "completedCriteria": [
+    "unique constraints include source evidence",
+    "destructive migration opens a compatibility topic",
+    "rollback unknown remains explicit",
+    "unsupported SQL dialect yields a diagnostic"
+  ],
+  "remainingCriteria": [],
+  "unresolved": [],
+  "nextAction": "T19 blocked on T63; T20 ready_for_review; optional T59 handoff.",
+  "acceptance": {
+    "status": "accepted",
+    "reviewRef": "coordinator close 2026-10-19: TestData and vet on 8ef0767"
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T17:contract",
+  "producer": "T17",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "java.DetectData collects JPA entity, index, constraint and SQL migration facts. Unique constraints carry source evidence; destructive migrations open compatibility topics; rollback unknown stays a question; unsupported SQL dialects emit diagnostics.",
+  "locators": [
+    {
+      "path": "internal/source/java/data.go",
+      "kind": "go_symbol",
+      "selector": "DetectData",
+      "sha256": "a9c8b4f0af85ad2ec34ca251e451f73cc6e729f45858e1b847fab44689d3336c"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T14:contract",
+      "contractVersion": 1,
+      "sha256": "4d714ca876dd8bd42bab065734131e85169e06f3c7bf60eeb86acab4e604876a",
+      "symbols": ["Catalog"]
+    },
+    {
+      "artifactId": "T13:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["PathGuard"]
+    },
+    {
+      "artifactId": "T59:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["DependencyIndex"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "q17-data",
+      "sha256": "b6a4f0f1cb0823e1a0d0dd94089924d81479cc081539e0a34a5bdeaf397e95f2"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T17:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T17/check-1.log",
+      "sha256": "c105d8f40b2280b767d98da893c64cdfa7ee6022b74e865d1bb6c4e7c5af3acc",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T17:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T17/check-2.log",
+      "sha256": "3ca0da0944f06f640e2e01ff1d1bde6e92d528274c445de96e59a374528c0736",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+id: T17:check:1
+command: go test ./internal/source/java -run '^TestData$' -count=1
+ok  	github.com/jedrz/changegraph/internal/source/java	0.371s
+exit=0
