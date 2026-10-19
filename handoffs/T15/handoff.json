@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T15",
+  "status": "done",
+  "stageId": "T15.1",
+  "snapshot": {
+    "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+    "treeSha256": "4194eb7600479bc2c116421097f5329d8c221d6bbab2d68868171a50c0ac2935",
+    "buildSha256": null
+  },
+  "summary": "T15.1 done. DetectSpring distinguishes @Transactional annotation from transaction evidence, collects async/retry/timeout annotations with refs, and marks unresolved @Autowired as unknown. TestSpring and go vet passed on 8ef0767. treeSha256 is sha256 of spring.go plus spring_test.go.",
+  "artifacts": [
+    {
+      "artifactId": "T15:contract",
+      "kind": "contract",
+      "contractVersion": 1,
+      "uri": "handoffs/T15/contract.json",
+      "sha256": "7807e6a27b8b15321ef70b3281769cfd765f9436658ccc3661a7c1cc8093ea6f",
+      "symbols": ["DetectSpring"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T15:fixture",
+      "kind": "fixture",
+      "contractVersion": 1,
+      "uri": "handoffs/T15/fixture.json",
+      "sha256": "08eae0316f1f0146cc43304bb5f54960903c3867bde647891d85aadb89060be2",
+      "symbols": ["TestSpring", "q15-spring"],
+      "compatibility": "initial"
+    },
+    {
+      "artifactId": "T15:evidence",
+      "kind": "evidence",
+      "contractVersion": 1,
+      "uri": "handoffs/T15/evidence.json",
+      "sha256": "97dfd0c5de9d906d68c3656ac30a58a3cc83c6dfd22b74b526a822b674a9031f",
+      "symbols": ["T15:check:1", "T15:check:2"],
+      "compatibility": "initial"
+    }
+  ],
+  "checks": [
+    {
+      "name": "T15:check:1",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "evidenceUri": "evals/evidence/T15/check-1.log",
+      "evidenceSha256": "dcb99f3d70f037035dfdd15c12faf271712cf968f20bca96eca39f6f065edec3"
+    },
+    {
+      "name": "T15:check:2",
+      "status": "passed",
+      "exitCode": 0,
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "evidenceUri": "evals/evidence/T15/check-2.log",
+      "evidenceSha256": "b43e7b960abe8d21d72df29a0b2a4d2214a521cc0149f5d226d1f50b9ad67bb0"
+    }
+  ],
+  "requiredCheckNames": ["T15:check:1", "T15:check:2"],
+  "completedCriteria": [
+    "@Transactional annotation is separate from transaction evidence",
+    "self-invocation does not produce transaction evidence",
+    "async, retry and timeout annotations are collected with refs",
+    "unresolved autowired injection stays unknown"
+  ],
+  "remainingCriteria": [],
+  "unresolved": [
+    "T59:contract handoff file is still missing; T15 consumed Resolve from code at 9e4f1ce"
+  ],
+  "nextAction": "Close T16 and T17 with handoffs; T19 waits on T63.",
+  "acceptance": {
+    "status": "accepted",
+    "reviewRef": "coordinator close 2026-10-19: TestSpring and vet on 8ef0767"
+  }
+}

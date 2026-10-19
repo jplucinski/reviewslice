@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T15:fixture",
+  "producer": "T15",
+  "kind": "fixture",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "Q15 TestSpring covers transactional annotation vs evidence, self-invocation, async/retry/timeout annotations, and autowired resolution unknown vs fact.",
+  "locators": [
+    {
+      "path": "internal/source/java/spring_test.go",
+      "kind": "go_symbol",
+      "selector": "TestSpring",
+      "sha256": "bec4c8d42a691a4901f85b24d45ea24e4a590f5a7db3ca809a9fae4a030cd032"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T15:contract",
+      "contractVersion": 1,
+      "sha256": "7807e6a27b8b15321ef70b3281769cfd765f9436658ccc3661a7c1cc8093ea6f",
+      "symbols": ["DetectSpring"]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "q15-spring",
+      "inputUri": "internal/source/java/spring_test.go#TestSpring",
+      "inputSha256": "bec4c8d42a691a4901f85b24d45ea24e4a590f5a7db3ca809a9fae4a030cd032",
+      "expectedUri": "internal/source/java/spring_test.go#TestSpring",
+      "expectedSha256": "bec4c8d42a691a4901f85b24d45ea24e4a590f5a7db3ca809a9fae4a030cd032",
+      "inputSnapshot": "8ef0767c9cb04883d14626863405febab85ff687",
+      "visibility": "development"
+    }
+  ],
+  "evidence": []
+}

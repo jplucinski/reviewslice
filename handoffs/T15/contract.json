@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T15:contract",
+  "producer": "T15",
+  "kind": "contract",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "java.DetectSpring reads source.Catalog and source.DependencyIndex and returns source.FactBatch. @Transactional emits annotation facts; transaction evidence requires a resolved external call. @Async, @Retryable and @TimeLimiter annotations are collected with refs. Unresolved @Autowired targets stay unknown certainty.",
+  "locators": [
+    {
+      "path": "internal/source/java/spring.go",
+      "kind": "go_symbol",
+      "selector": "DetectSpring",
+      "sha256": "fafb3415b1c80d77c4eddfe5c14375be6d037056751996ae2e8dc231b6118f31"
+    }
+  ],
+  "requires": [
+    {
+      "artifactId": "T14:contract",
+      "contractVersion": 1,
+      "sha256": "4d714ca876dd8bd42bab065734131e85169e06f3c7bf60eeb86acab4e604876a",
+      "symbols": ["Index", "Catalog"]
+    },
+    {
+      "artifactId": "T59:contract",
+      "contractVersion": 1,
+      "sha256": null,
+      "symbols": ["Resolve", "DependencyIndex"]
+    }
+  ],
+  "fixtures": [
+    {
+      "fixtureId": "q15-spring",
+      "sha256": "bec4c8d42a691a4901f85b24d45ea24e4a590f5a7db3ca809a9fae4a030cd032"
+    }
+  ],
+  "evidence": [
+    {
+      "checkId": "T15:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T15/check-1.log",
+      "sha256": "dcb99f3d70f037035dfdd15c12faf271712cf968f20bca96eca39f6f065edec3",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T15:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T15/check-2.log",
+      "sha256": "b43e7b960abe8d21d72df29a0b2a4d2214a521cc0149f5d226d1f50b9ad67bb0",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    }
+  ]
+}

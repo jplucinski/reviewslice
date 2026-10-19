@@ -1,0 +1,4 @@
+id: T15:check:1
+command: go test ./internal/source/java -run '^TestSpring$' -count=1
+ok  	github.com/jedrz/changegraph/internal/source/java	0.318s
+exit=0

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "artifactId": "T15:evidence",
+  "producer": "T15",
+  "kind": "evidence",
+  "status": "available",
+  "reason": null,
+  "contractVersion": 1,
+  "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+  "summary": "T15:check:1 and T15:check:2 exited 0. TestSpring ran transactional_annotation_signal, transactional_self_invocation_no_evidence, transactional_external_call_evidence, async_retry_timeout_refs, autowired_unresolved_unknown and autowired_local_type_fact.",
+  "locators": [
+    {
+      "path": "evals/evidence/T15/check-1.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "dcb99f3d70f037035dfdd15c12faf271712cf968f20bca96eca39f6f065edec3"
+    },
+    {
+      "path": "evals/evidence/T15/check-2.log",
+      "kind": "lines",
+      "selector": "exit=0",
+      "sha256": "b43e7b960abe8d21d72df29a0b2a4d2214a521cc0149f5d226d1f50b9ad67bb0"
+    }
+  ],
+  "requires": [],
+  "fixtures": [],
+  "evidence": [
+    {
+      "checkId": "T15:check:1",
+      "status": "passed",
+      "uri": "evals/evidence/T15/check-1.log",
+      "sha256": "dcb99f3d70f037035dfdd15c12faf271712cf968f20bca96eca39f6f065edec3",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    },
+    {
+      "checkId": "T15:check:2",
+      "status": "passed",
+      "uri": "evals/evidence/T15/check-2.log",
+      "sha256": "b43e7b960abe8d21d72df29a0b2a4d2214a521cc0149f5d226d1f50b9ad67bb0",
+      "revision": "8ef0767c9cb04883d14626863405febab85ff687",
+      "buildSha256": null
+    }
+  ]
+}
