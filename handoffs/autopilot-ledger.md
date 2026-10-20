@@ -5,15 +5,16 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 ## Polityka commitów
 
 - **Każda ukończona karta (task)** kończy się **jednym commitem** na bieżącej gałęzi (pre-commit hooki bez `--no-verify`).
-- Commit tylko gdy required checks karty są zielone i handoff/evidence zgodne z kartą.
+- Commit tylko gdy required checks karty są zielone (patrz AGENTS.md pkt 4). Handoff i plik `handoffs/Tnn/` (contract/fixture/evidence) **nie są** warunkiem commitu — piszemy je tylko na osobną prośbę (AGENTS.md pkt 6).
+- Status karty aktualizuje się w `docs/contexts/Tnn.json` (pole `status`), nie w pliku handoffu.
 - **Bez push/PR** bez osobnej prośby.
 
 ## Kolejka (algorytm)
 
-1. `reconcile`: kod + `handoffs/Tnn/` vs `docs/contexts/Tnn.json` (statusy mogą być nieaktualne).
+1. `reconcile`: `docs/contexts/Tnn.json` (`status`) vs `docs/TASK-MANIFEST.json`; `handoffs/Tnn/` nie jest źródłem statusu.
 2. Następna karta: deps z `docs/TASK-MANIFEST.json` spełnione, status ≠ `done`, sensowny priorytet (odblokowanie E0, potem manifest).
-3. Subagent dostaje: `docs/tasks/Tnn.md`, `docs/contexts/Tnn.json`, aktywny packet, allowed paths, checks; **nie** dziedziczy historii czatu.
-4. Po subagenicie: uruchom checks z manifestu, zaktualizuj ten plik, commit, następna karta.
+3. Subagent dostaje: `docs/tasks/Tnn.md`, `docs/contexts/Tnn.json`, aktywny packet, allowed paths, checks; **nie** dziedziczy historii czatu; nie pisze handoffu.
+4. Po subagenicie: uruchom checks z manifestu, ustaw `status` w `docs/contexts/Tnn.json`, zaktualizuj ten plik, commit, następna karta.
 
 ## Stan
 
