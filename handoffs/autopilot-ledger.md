@@ -23,7 +23,7 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 | Ostatnia aktualizacja | 2026-10-25 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
 | Aktywna karta | **T28** (po T62) |
-| Ostatni commit task | (pending T62) |
+| Ostatni commit task | 7051e3e T62 |
 | Notatki reconcile | T62 TestStoreContract zielony. Kolejka analysis: T28→T66→T67→T22. |
 
 ## Historia (append)
@@ -46,4 +46,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-25 | T20 | T20.1 | c3bc9fa | T20:check:1–3 exit 0 | T21
 2026-10-25 | T21 | T21.1 | 899bb17 | T21:check:1 exit 0, T21:check:2 exit 0 | T07 reconcile
 2026-10-25 | T07 | T07.1 | b5e12eb | T07:check:1 exit 0, T07:check:2 exit 0 | T62
-2026-10-25 | T62 | T62.1 | (this commit) | T62:check:1 exit 0, T62:check:2 exit 0 | T28
+2026-10-25 | T62 | T62.1 | 7051e3e | T62:check:1 exit 0, T62:check:2 exit 0 | T28
