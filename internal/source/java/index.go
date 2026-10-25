@@ -81,7 +81,9 @@ func (c *Catalog) Lookup(ref review.SourceRef) (source.File, error) {
 	if ref.ContentHash != "" && f.ContentHash != ref.ContentHash {
 		return source.File{}, source.ErrHashMismatch
 	}
-	return f.File, nil
+	out := f.File
+	out.Bytes = slices.Clone(f.Bytes)
+	return out, nil
 }
 
 // Files returns indexed sources in stable path order.

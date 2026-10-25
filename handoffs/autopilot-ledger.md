@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-25 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T19** (T63 odblokowane) |
-| Ostatni commit task | 67400d6 T63 |
-| Notatki reconcile | T02/T14/T59 zamknięte (checks). T63 pipeline zaimplementowany. T20 ready_for_review. |
+| Aktywna karta | **T21** (po review T20) |
+| Ostatni commit task | f467694 T19 |
+| Notatki reconcile | T19 BuildContext + TestContextBudget zielone. T20 ready_for_review. |
 
 ## Historia (append)
 
@@ -42,3 +42,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-25 | T14 | T14.2 | 3919af4 | T14:check:1 exit 0, T14:check:2 exit 0 | T59
 2026-10-25 | T59 | T59.1 | f53eda5 | T59:check:1–3 exit 0 | T63
 2026-10-25 | T63 | T63.2 | 67400d6 | T63:check:1 exit 0, T63:check:2 exit 0 | T19
+2026-10-25 | T19 | T19.1 | f467694 | T19:check:1 exit 0, T19:check:2 exit 0 | T21 after T20 review
