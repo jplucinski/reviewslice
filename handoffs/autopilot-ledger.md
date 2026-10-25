@@ -20,11 +20,11 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 
 | Pole | Wartość |
 |------|---------|
-| Ostatnia aktualizacja | 2026-10-19 |
+| Ostatnia aktualizacja | 2026-10-25 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **BLOCKED** T19 (T63) |
-| Ostatni commit task | b8b7a39 T17 |
-| Notatki reconcile | T15–T17 done z handoffami. T18 done. T19/T63/T21 w kolejce po odblokowaniu. T20 ready_for_review. |
+| Aktywna karta | **T19** (T63 odblokowane) |
+| Ostatni commit task | (pending) T63 |
+| Notatki reconcile | T02/T14/T59 zamknięte (checks). T63 pipeline zaimplementowany. T20 ready_for_review. |
 
 ## Historia (append)
 
@@ -35,3 +35,6 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-19 | T15 | T15.1 | 60ec505 | T15:check:1 exit 0, T15:check:2 exit 0 | T16
 2026-10-19 | T16 | T16.1 | f1ddfc4 | T16:check:1 exit 0, T16:check:2 exit 0 | T17
 2026-10-19 | T17 | T17.1 | b8b7a39 | T17:check:1 exit 0, T17:check:2 exit 0 | T19 blocked on T63
+2026-10-25 | T61 | T61.1 | 6fedc80 | T61:check:1 exit 0, T61:check:2 exit 0 | T12
+2026-10-25 | T12 | T12.1 | 0273fc7 | T12:check:1 exit 0, T12:check:2 exit 0 | T13
+2026-10-25 | T13 | T13.1 | d4f5ad2 | T13:check:1 exit 0, T13:check:2 exit 0 | T14/T02 → T59
