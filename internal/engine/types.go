@@ -1,0 +1,104 @@
+// Package engine defines session aggregates, command DTOs, and store ports (T62).
+package engine
+
+import (
+	"github.com/jedrz/changegraph/internal/review"
+)
+
+// SessionID identifies one review session.
+type SessionID string
+
+// Version is the optimistic concurrency counter for a session aggregate.
+type Version int64
+
+// SessionState follows CONTRACTS C10 lifecycle values used by the engine.
+type SessionState string
+
+const (
+	SessionCreated    SessionState = "CREATED"
+	SessionCollecting SessionState = "COLLECTING"
+	SessionAnalyzing  SessionState = "ANALYZING"
+	SessionReviewable SessionState = "REVIEWABLE"
+	SessionInReview   SessionState = "IN_REVIEW"
+	SessionCompleted  SessionState = "COMPLETED"
+	SessionFailed     SessionState = "FAILED"
+	SessionCancelled  SessionState = "CANCELLED"
+)
+
+// Actor is the authenticated principal for a command. Transport maps credentials.
+type Actor struct {
+	Kind review.AuthorKind
+	ID   string
+}
+
+// SessionAggregate is the persisted session graph and metadata.
+type SessionAggregate struct {
+	ID        SessionID
+	Version   Version
+	State     SessionState
+	Snapshot  review.SnapshotRef
+	Graph     review.Graph
+	Decisions []DecisionRecord
+}
+
+// DecisionRecord stores an accepted human or agent decision with provenance.
+type DecisionRecord struct {
+	NodeID review.NodeID
+	Status string
+	Actor  Actor
+	Reason string
+}
+
+// CommandResult is the stored outcome of one committed command.
+type CommandResult struct {
+	CommandID string
+	Version   Version
+}
+
+// Mutation is one atomic session write with idempotency metadata.
+type Mutation struct {
+	Session         SessionAggregate
+	ExpectedVersion Version
+	CommandID       string
+	PayloadHash     string
+	Result          CommandResult
+}
+
+// DecisionCommand records a review decision (C5).
+type DecisionCommand struct {
+	CommandID string
+	SessionID SessionID
+	NodeID    review.NodeID
+	Status    string
+	Reason    string
+}
+
+// VisitCommand records navigation depth for coverage (C5).
+type VisitCommand struct {
+	CommandID string
+	SessionID SessionID
+	NodeID    review.NodeID
+	Depth     int
+}
+
+// UpdateSnapshotCommand replaces the active snapshot (C5).
+type UpdateSnapshotCommand struct {
+	CommandID string
+	SessionID SessionID
+	Snapshot  review.SnapshotRef
+}
+
+// FeedbackCommand records structured feedback on a fragment (C5).
+type FeedbackCommand struct {
+	CommandID string
+	SessionID SessionID
+	TargetID  review.NodeID
+	Body      string
+}
+
+// Checkpoint captures an interrupted job for recovery scheduling.
+type Checkpoint struct {
+	SessionID SessionID
+	JobID     string
+	Phase     string
+}
