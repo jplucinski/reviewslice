@@ -23,7 +23,7 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 | Ostatnia aktualizacja | 2026-10-25 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
 | Aktywna karta | **T66** (po T28) |
-| Ostatni commit task | 001bc50 T28 |
+| Ostatni commit task | 179a1ce T28 |
 | Notatki reconcile | T28 TestSave + race zielone. Kolejka: T66→T67→T22. |
 
 ## Historia (append)
@@ -47,4 +47,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-25 | T21 | T21.1 | 899bb17 | T21:check:1 exit 0, T21:check:2 exit 0 | T07 reconcile
 2026-10-25 | T07 | T07.1 | b5e12eb | T07:check:1 exit 0, T07:check:2 exit 0 | T62
 2026-10-25 | T62 | T62.1 | 7051e3e | T62:check:1 exit 0, T62:check:2 exit 0 | T28
-2026-10-25 | T28 | T28.1 | 001bc50 | T28:check:1 exit 0, T28:check:2 exit 0, T28:check:3 exit 0 | T66
+2026-10-25 | T28 | T28.1 | 179a1ce | T28:check:1 exit 0, T28:check:2 exit 0, T28:check:3 exit 0 | T66
