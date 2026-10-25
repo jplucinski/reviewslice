@@ -23,7 +23,7 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 | Ostatnia aktualizacja | 2026-10-25 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
 | Aktywna karta | **T19** (T63 odblokowane) |
-| Ostatni commit task | (pending) T63 |
+| Ostatni commit task | 67400d6 T63 |
 | Notatki reconcile | T02/T14/T59 zamknięte (checks). T63 pipeline zaimplementowany. T20 ready_for_review. |
 
 ## Historia (append)
@@ -38,3 +38,7 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-25 | T61 | T61.1 | 6fedc80 | T61:check:1 exit 0, T61:check:2 exit 0 | T12
 2026-10-25 | T12 | T12.1 | 0273fc7 | T12:check:1 exit 0, T12:check:2 exit 0 | T13
 2026-10-25 | T13 | T13.1 | d4f5ad2 | T13:check:1 exit 0, T13:check:2 exit 0 | T14/T02 → T59
+2026-10-25 | T02 | T02.3 | e84677a | T02:qualification (evidence manifest) | T14
+2026-10-25 | T14 | T14.2 | 3919af4 | T14:check:1 exit 0, T14:check:2 exit 0 | T59
+2026-10-25 | T59 | T59.1 | f53eda5 | T59:check:1–3 exit 0 | T63
+2026-10-25 | T63 | T63.2 | 67400d6 | T63:check:1 exit 0, T63:check:2 exit 0 | T19
