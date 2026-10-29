@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "T31",
-  "status": "planned",
+  "status": "done",
   "profile": "dev16k",
   "prerequisites": [
     "T29",
@@ -10,7 +10,8 @@
   "role": "Backend/Storage Engineer",
   "allowedPaths": [
     "internal/engine/decision.go",
-    "internal/engine/decision_test.go"
+    "internal/engine/decision_test.go",
+    "internal/engine/types.go"
   ],
   "entryPacket": "contexts/T31/01-main.md",
   "phases": [

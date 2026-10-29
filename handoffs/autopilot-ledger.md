@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T31** BLOCKED |
-| Ostatni commit task | ebf6c84 T30 |
-| Notatki reconcile | T31 blocked: `DecisionCommand` (T62, `internal/engine/types.go`) nie ma `ExpectedVersion` ani `Snapshot`. Q31 wymaga odrzucenia outdated snapshot/expectedVersion. allowedPaths: tylko `internal/engine/decision.go` i `decision_test.go`. Nie dopisuję drugiego typu komendy. |
+| Aktywna karta | **T32** (po T31) |
+| Ostatni commit task | ten commit T31 |
+| Notatki reconcile | T31 decisions: T31:check:1 exit 0, T31:check:2 exit 0. DecisionCommand ma ExpectedVersion i Snapshot. Kolejka: T32. |
 
 ## Historia (append)
 
@@ -59,4 +59,5 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T26 | T26.1 | 9494fb4 | T26:check:1 exit 0; T26:check:2 exit 0 | T29
 2026-10-29 | T29 | T29.1 | 7c7a288 | T29:check:1 exit 0; T29:check:2 exit 0; T29:check:3 exit 0 | T27
 2026-10-29 | T27 | T27.1 | ad09f7d | T27:check:1 exit 0; T27:check:2 exit 0 | T30
-2026-10-29 | T30 | T30.1 | ebf6c84 | T30:check:1 exit 0; T30:check:2 exit 0 | T31 BLOCKED
+2026-10-29 | T30 | T30.1 | ebf6c84 | T30:check:1 exit 0; T30:check:2 exit 0 | T31
+2026-10-29 | T31 | T31.1 | ten commit | T31:check:1 exit 0; T31:check:2 exit 0 | T32

@@ -42,17 +42,21 @@ type SessionAggregate struct {
 }
 
 // DecisionRecord stores an accepted human or agent decision with provenance.
+// Later records are appended; a new decision does not replace an earlier one.
 type DecisionRecord struct {
-	NodeID review.NodeID
-	Status string
-	Actor  Actor
-	Reason string
+	NodeID        review.NodeID
+	Status        string
+	Actor         Actor
+	Reason        string
+	Snapshot      review.SnapshotRef
+	ObligationIDs []review.RequirementID
 }
 
 // CommandResult is the stored outcome of one committed command.
 type CommandResult struct {
-	CommandID string
-	Version   Version
+	CommandID            string
+	Version              Version
+	ConfirmedObligations []review.RequirementID
 }
 
 // Mutation is one atomic session write with idempotency metadata.
@@ -65,12 +69,17 @@ type Mutation struct {
 }
 
 // DecisionCommand records a review decision (C5).
+// ExpectedVersion and Snapshot are the caller's view of the session.
+// Actor is supplied by the channel argument, not by this payload.
 type DecisionCommand struct {
-	CommandID string
-	SessionID SessionID
-	NodeID    review.NodeID
-	Status    string
-	Reason    string
+	CommandID       string
+	SessionID       SessionID
+	NodeID          review.NodeID
+	Status          string
+	Reason          string
+	ExpectedVersion Version
+	Snapshot        review.SnapshotRef
+	ObligationIDs   []review.RequirementID
 }
 
 // VisitCommand records navigation depth for coverage (C5).
