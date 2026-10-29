@@ -40,6 +40,7 @@ type SessionAggregate struct {
 	Graph     review.Graph
 	Decisions []DecisionRecord
 	Visits    []VisitRecord
+	Feedback  []FeedbackRecord
 }
 
 // DecisionRecord stores an accepted human or agent decision with provenance.
@@ -58,6 +59,9 @@ type CommandResult struct {
 	CommandID            string
 	Version              Version
 	ConfirmedObligations []review.RequirementID
+	// ReanalysisRequested is true when feedback or invalidation schedules another analysis pass.
+	ReanalysisRequested bool
+	ReanalysisTargets   []review.NodeID
 }
 
 // Mutation is one atomic session write with idempotency metadata.
@@ -128,12 +132,38 @@ type UpdateSnapshotCommand struct {
 	Snapshot  review.SnapshotRef
 }
 
-// FeedbackCommand records structured feedback on a fragment (C5).
+// FeedbackVerdict is human feedback on a model claim (UI: correct/incorrect/missing).
+type FeedbackVerdict string
+
+const (
+	FeedbackCorrect   FeedbackVerdict = "correct"
+	FeedbackIncorrect FeedbackVerdict = "incorrect"
+	FeedbackMissing   FeedbackVerdict = "missing"
+)
+
+// FeedbackCommand records structured feedback on a claim node (C5).
+// ExpectedVersion and Snapshot are the caller's view of the session.
+// Actor is supplied by the channel argument, not by this payload.
 type FeedbackCommand struct {
-	CommandID string
-	SessionID SessionID
-	TargetID  review.NodeID
-	Body      string
+	CommandID       string
+	SessionID       SessionID
+	TargetID        review.NodeID
+	Verdict         FeedbackVerdict
+	Comment         string
+	ExpectedVersion Version
+	Snapshot        review.SnapshotRef
+}
+
+// FeedbackRecord is one persisted feedback entry with author and snapshot SHA.
+// Later records append; they do not replace earlier ones or erase graph history.
+// Feedback stays in the session aggregate only and is not a provider training upload.
+type FeedbackRecord struct {
+	TargetID         review.NodeID
+	Verdict          FeedbackVerdict
+	Comment          string
+	Actor            Actor
+	Snapshot         review.SnapshotRef
+	CorrectionNodeID review.NodeID
 }
 
 // Checkpoint captures an interrupted job for recovery scheduling.

@@ -175,4 +175,55 @@ func TestStoreContract(t *testing.T) {
 			t.Fatalf("verified = %+v", agg.Visits[2])
 		}
 	})
+
+	t.Run("feedback_log_roundtrip", func(t *testing.T) {
+		feedID := engine.SessionID("sess-feedback")
+		snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "base", HeadSHA: "head-sha"}
+		actor := engine.Actor{Kind: review.AuthorHuman, ID: "alice"}
+		log := []engine.FeedbackRecord{
+			{
+				TargetID: "claim-1",
+				Verdict:  engine.FeedbackCorrect,
+				Comment:  "matches diff",
+				Actor:    actor,
+				Snapshot: snap,
+			},
+			{
+				TargetID:         "claim-2",
+				Verdict:          engine.FeedbackIncorrect,
+				Comment:          "wrong invariant",
+				Actor:            actor,
+				Snapshot:         snap,
+				CorrectionNodeID: "claim-2/fb-cmd-2",
+			},
+		}
+		mut := engine.Mutation{
+			Session: engine.SessionAggregate{
+				ID:       feedID,
+				State:    engine.SessionInReview,
+				Snapshot: snap,
+				Feedback: log,
+			},
+			ExpectedVersion: 0,
+			CommandID:       "fb-store",
+			PayloadHash:     "hash-fb",
+			Result:          engine.CommandResult{CommandID: "fb-store", Version: 1},
+		}
+		if _, err := store.Commit(ctx, mut); err != nil {
+			t.Fatal(err)
+		}
+		agg, err := store.Load(ctx, feedID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(agg.Feedback) != 2 {
+			t.Fatalf("feedback = %+v", agg.Feedback)
+		}
+		if agg.Feedback[0].Verdict != engine.FeedbackCorrect || agg.Feedback[0].Snapshot.HeadSHA != "head-sha" {
+			t.Fatalf("first = %+v", agg.Feedback[0])
+		}
+		if agg.Feedback[1].CorrectionNodeID != "claim-2/fb-cmd-2" || agg.Feedback[1].Verdict != engine.FeedbackIncorrect {
+			t.Fatalf("second = %+v", agg.Feedback[1])
+		}
+	})
 }
