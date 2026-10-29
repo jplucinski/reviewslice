@@ -249,6 +249,46 @@ func TestSave(t *testing.T) {
 		}
 	})
 
+	t.Run("feedback_survive_reopen", func(t *testing.T) {
+		store, path := openTestStore(t)
+		sid := engine.SessionID("sess-feedback")
+		snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "base", HeadSHA: "head-sha"}
+		fb := engine.FeedbackRecord{
+			TargetID:         review.NodeID("claim-1"),
+			Verdict:          engine.FeedbackIncorrect,
+			Comment:          "wrong",
+			Actor:            engine.Actor{Kind: review.AuthorHuman, ID: "alice"},
+			Snapshot:         snap,
+			CorrectionNodeID: review.NodeID("claim-1/fb-1"),
+		}
+		if _, err := store.Commit(ctx, engine.Mutation{
+			Session: engine.SessionAggregate{
+				ID: sid, State: engine.SessionInReview, Snapshot: snap, Feedback: []engine.FeedbackRecord{fb},
+			},
+			ExpectedVersion: 0,
+			CommandID:       "fb-1",
+			PayloadHash:     "hash-fb",
+			Result:          engine.CommandResult{CommandID: "fb-1", Version: 1, ReanalysisRequested: true},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		reopened, err := sqlite.New(ctx, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer reopened.Close()
+		agg, err := reopened.Load(ctx, sid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(agg.Feedback) != 1 || agg.Feedback[0] != fb {
+			t.Fatalf("feedback = %+v", agg.Feedback)
+		}
+	})
+
 	t.Run("checkpoint_roundtrip", func(t *testing.T) {
 		store, _ := openTestStore(t)
 		defer store.Close()

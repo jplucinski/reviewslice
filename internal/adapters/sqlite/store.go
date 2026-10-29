@@ -81,7 +81,10 @@ func (s *Store) ensureSchema(ctx context.Context) error {
 		}
 	}
 	if version >= schemaVersion {
-		return s.ensureVisitsColumn(ctx)
+		if err := s.ensureVisitsColumn(ctx); err != nil {
+			return err
+		}
+		return s.ensureFeedbackColumn(ctx)
 	}
 	sqlBytes, err := fs.ReadFile(migrationFS, "migrations/001_sessions.sql")
 	if err != nil {
@@ -93,7 +96,34 @@ func (s *Store) ensureSchema(ctx context.Context) error {
 	if _, err = s.db.ExecContext(ctx, `INSERT OR IGNORE INTO schema_migrations (version) VALUES (?)`, schemaVersion); err != nil {
 		return err
 	}
-	return s.ensureVisitsColumn(ctx)
+	if err := s.ensureVisitsColumn(ctx); err != nil {
+		return err
+	}
+	return s.ensureFeedbackColumn(ctx)
+}
+
+func (s *Store) ensureFeedbackColumn(ctx context.Context) error {
+	rows, err := s.db.QueryContext(ctx, `PRAGMA table_info(sessions)`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var cid, notnull, pk int
+		var name, ctype string
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err != nil {
+			return err
+		}
+		if name == "feedback_json" {
+			return rows.Err()
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	_, err = s.db.ExecContext(ctx, `ALTER TABLE sessions ADD COLUMN feedback_json BLOB NOT NULL DEFAULT '[]'`)
+	return err
 }
 
 func isMissingTable(err error) bool {
@@ -154,22 +184,23 @@ func (s *Store) Commit(ctx context.Context, mutation engine.Mutation) (engine.Co
 
 	next := mutation.Session
 	next.Version = mutation.Result.Version
-	snap, graph, decisions, visits, err := marshalAggregate(next)
+	snap, graph, decisions, visits, feedback, err := marshalAggregate(next)
 	if err != nil {
 		return engine.CommandResult{}, err
 	}
 
 	_, err = tx.ExecContext(ctx, `
-		INSERT INTO sessions (id, version, state, snapshot_json, graph_json, decisions_json, visits_json)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO sessions (id, version, state, snapshot_json, graph_json, decisions_json, visits_json, feedback_json)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET
 			version = excluded.version,
 			state = excluded.state,
 			snapshot_json = excluded.snapshot_json,
 			graph_json = excluded.graph_json,
 			decisions_json = excluded.decisions_json,
-			visits_json = excluded.visits_json`,
-		string(id), int64(next.Version), string(next.State), snap, graph, decisions, visits,
+			visits_json = excluded.visits_json,
+			feedback_json = excluded.feedback_json`,
+		string(id), int64(next.Version), string(next.State), snap, graph, decisions, visits, feedback,
 	)
 	if err != nil {
 		return engine.CommandResult{}, err
@@ -210,18 +241,18 @@ func (s *Store) Load(ctx context.Context, id engine.SessionID) (engine.SessionAg
 	}
 	var ver int64
 	var state string
-	var snap, graph, decisions, visits []byte
+	var snap, graph, decisions, visits, feedback []byte
 	err := s.db.QueryRowContext(ctx, `
-		SELECT version, state, snapshot_json, graph_json, decisions_json, visits_json
+		SELECT version, state, snapshot_json, graph_json, decisions_json, visits_json, feedback_json
 		FROM sessions WHERE id = ?`, string(id),
-	).Scan(&ver, &state, &snap, &graph, &decisions, &visits)
+	).Scan(&ver, &state, &snap, &graph, &decisions, &visits, &feedback)
 	if errors.Is(err, sql.ErrNoRows) {
 		return engine.SessionAggregate{ID: id}, nil
 	}
 	if err != nil {
 		return engine.SessionAggregate{}, err
 	}
-	agg, err := unmarshalAggregate(id, engine.Version(ver), engine.SessionState(state), snap, graph, decisions, visits)
+	agg, err := unmarshalAggregate(id, engine.Version(ver), engine.SessionState(state), snap, graph, decisions, visits, feedback)
 	if err != nil {
 		return engine.SessionAggregate{}, err
 	}
@@ -252,31 +283,36 @@ func (s *Store) ensureVisitsColumn(ctx context.Context) error {
 	return err
 }
 
-func marshalAggregate(agg engine.SessionAggregate) ([]byte, []byte, []byte, []byte, error) {
+func marshalAggregate(agg engine.SessionAggregate) ([]byte, []byte, []byte, []byte, []byte, error) {
 	snap, err := json.Marshal(agg.Snapshot)
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, err
 	}
 	graph, err := json.Marshal(agg.Graph)
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, err
 	}
 	decisions, err := json.Marshal(agg.Decisions)
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, err
 	}
 	visits, err := json.Marshal(agg.Visits)
 	if err != nil {
-		return nil, nil, nil, nil, err
+		return nil, nil, nil, nil, nil, err
 	}
-	return snap, graph, decisions, visits, nil
+	feedback, err := json.Marshal(agg.Feedback)
+	if err != nil {
+		return nil, nil, nil, nil, nil, err
+	}
+	return snap, graph, decisions, visits, feedback, nil
 }
 
-func unmarshalAggregate(id engine.SessionID, ver engine.Version, state engine.SessionState, snap, graph, decisions, visits []byte) (engine.SessionAggregate, error) {
+func unmarshalAggregate(id engine.SessionID, ver engine.Version, state engine.SessionState, snap, graph, decisions, visits, feedback []byte) (engine.SessionAggregate, error) {
 	var snapshot review.SnapshotRef
 	var g review.Graph
 	var decs []engine.DecisionRecord
 	var log []engine.VisitRecord
+	var fb []engine.FeedbackRecord
 	if err := json.Unmarshal(snap, &snapshot); err != nil {
 		return engine.SessionAggregate{}, err
 	}
@@ -291,6 +327,11 @@ func unmarshalAggregate(id engine.SessionID, ver engine.Version, state engine.Se
 			return engine.SessionAggregate{}, err
 		}
 	}
+	if len(feedback) > 0 {
+		if err := json.Unmarshal(feedback, &fb); err != nil {
+			return engine.SessionAggregate{}, err
+		}
+	}
 	return engine.SessionAggregate{
 		ID:        id,
 		Version:   ver,
@@ -299,5 +340,6 @@ func unmarshalAggregate(id engine.SessionID, ver engine.Version, state engine.Se
 		Graph:     g,
 		Decisions: decs,
 		Visits:    log,
+		Feedback:  fb,
 	}, nil
 }
