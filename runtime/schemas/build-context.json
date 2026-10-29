@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "skill": "build-context",
+  "forbidsAuthorKinds": ["HUMAN"],
+  "forbidsEvidenceOutcomes": ["PASSED"],
+  "required": ["plan", "tokens", "omissions"]
+}

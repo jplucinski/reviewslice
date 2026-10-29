@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "skill": "extract-facts",
+  "forbidsAuthorKinds": ["HUMAN"],
+  "forbidsEvidenceOutcomes": ["PASSED"],
+  "required": ["schemaVersion", "facts"]
+}

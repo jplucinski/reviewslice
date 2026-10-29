@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "skill": "verify-author-graph",
+  "forbidsAuthorKinds": ["HUMAN"],
+  "forbidsEvidenceOutcomes": ["PASSED"],
+  "required": ["schemaVersion", "claims"]
+}

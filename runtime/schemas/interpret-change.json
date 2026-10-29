@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "skill": "interpret-change",
+  "forbidsAuthorKinds": ["HUMAN"],
+  "forbidsEvidenceOutcomes": ["PASSED"],
+  "required": ["schemaVersion", "behavior"]
+}

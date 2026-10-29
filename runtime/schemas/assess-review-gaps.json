@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "skill": "assess-review-gaps",
+  "forbidsAuthorKinds": ["HUMAN"],
+  "forbidsEvidenceOutcomes": ["PASSED"],
+  "required": ["schemaVersion", "gaps"]
+}
