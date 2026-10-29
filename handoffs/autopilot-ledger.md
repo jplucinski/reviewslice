@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T36** (następna w kolejce) |
-| Ostatni commit task | d258a62 (T28 follow-up sqlite feedback) |
-| Notatki reconcile | T35: 18e2cea. T28: feedback_json + TestSave feedback_survive_reopen. |
+| Aktywna karta | **T37** (następna w kolejce) |
+| Ostatni commit task | 81633c8 (T36) |
+| Notatki reconcile | T36: GetView + TestView exit 0. |
 
 ## Historia (append)
 
@@ -69,3 +69,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T34 | T34.1 | af04b9c | T34:check:1 exit 0; T34:check:2 exit 0; T34:check:3 exit 0 | T35
 2026-10-29 | T35 | T35.1 | 18e2cea | T35:check:1 exit 0; T35:check:2 exit 0 | T28 sqlite feedback
 2026-10-29 | T28 | T28.1 | d258a62 | T28:check:1–3 exit 0 | T36
+2026-10-29 | T36 | T36.1 | 81633c8 | T36:check:1 exit 0; T36:check:2 exit 0 | T37
