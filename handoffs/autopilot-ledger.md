@@ -23,7 +23,7 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
 | Aktywna karta | **T23** (po T22) |
-| Ostatni commit task | (pending T22 commit) |
+| Ostatni commit task | 87742c6 T22 |
 | Notatki reconcile | T22 ExtractFacts: T22:check:1 exit 0, T22:check:2 exit 0. Kolejka: T23. |
 
 ## Historia (append)
@@ -50,4 +50,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-25 | T28 | T28.1 | 179a1ce | T28:check:1 exit 0, T28:check:2 exit 0, T28:check:3 exit 0 | T66
 2026-10-28 | T66 | T66.1 | 096f3ba | T66:check:1 exit 0, T66:check:2 exit 0, T66:check:3 exit 0 | T67
 2026-10-28 | T67 | T67.1 | 9f90fda | T67:check:1 exit 0, T67:check:2 exit 0, T67:check:3 exit 0 | T22
-2026-10-29 | T22 | T22.1 | pending | T22:check:1 exit 0, T22:check:2 exit 0 | T23
+2026-10-29 | T22 | T22.1 | 87742c6 | T22:check:1 exit 0, T22:check:2 exit 0 | T23
