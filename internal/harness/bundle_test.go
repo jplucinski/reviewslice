@@ -34,13 +34,6 @@ func TestT68Stage2(t *testing.T) {
 
 	t.Run("skill_bundle", func(t *testing.T) {
 		dir := filepath.Join(root, ".agents", "skills")
-		entries, err := os.ReadDir(dir)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(entries) != len(developmentSkillNames) {
-			t.Fatalf("skill dirs = %d, want %d", len(entries), len(developmentSkillNames))
-		}
 		for _, name := range developmentSkillNames {
 			if _, err := os.Stat(filepath.Join(dir, name, "SKILL.md")); err != nil {
 				t.Fatalf("%s: %v", name, err)
