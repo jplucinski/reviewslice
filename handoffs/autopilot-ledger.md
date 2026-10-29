@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T33** (po T32) |
-| Ostatni commit task | f6117f6 T32 |
-| Notatki reconcile | T32: RecordVisit, VisitedDistinct/DeepestLevel w GetCoverage, SQLite visits_json. T32:check:1 exit 0, T32:check:2 exit 0. |
+| Aktywna karta | **T64** (T34 czeka na T64) |
+| Ostatni commit task | — T33 |
+| Notatki reconcile | T33: UpdateSnapshot unieważnia evidence i zależne decyzje; niezmieniony hash zostaje z provenance. T33:check:1 exit 0, T33:check:2 exit 0. |
 
 ## Historia (append)
 
@@ -64,3 +64,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T32 | T32.1 | — | T32:check:1 pending; T32:check:2 pending | BLOCKED: brak typu wizyty w agregacie
 2026-10-29 | T62 | T62.1 | f6117f6 | T62:check:1 exit 0; T62:check:2 exit 0 | typy wizyt w tym samym commicie co T32
 2026-10-29 | T32 | T32.1 | f6117f6 | T32:check:1 exit 0; T32:check:2 exit 0 | T33
+2026-10-29 | T33 | T33.1 | — | T33:check:1 exit 0; T33:check:2 exit 0 | T64
