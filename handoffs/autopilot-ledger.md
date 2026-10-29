@@ -66,4 +66,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T32 | T32.1 | f6117f6 | T32:check:1 exit 0; T32:check:2 exit 0 | T33
 2026-10-29 | T33 | T33.1 | 2ad8d69 | T33:check:1 exit 0; T33:check:2 exit 0 | T64
 2026-10-29 | T64 | T64.1+2 | 9ad9193 | T64:check:1 exit 0; T64:check:2 exit 0; T64:check:3 exit 0 | T34
-2026-10-29 | T34 | T34.1 | (this commit) | T34:check:1 exit 0; T34:check:2 exit 0; T34:check:3 exit 0 | T35
+2026-10-29 | T34 | T34.1 | af04b9c | T34:check:1 exit 0; T34:check:2 exit 0; T34:check:3 exit 0 | T35
