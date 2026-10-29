@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T32** (po T31) |
+| Aktywna karta | **T33** (po T32) |
 | Ostatni commit task | 52fc412 T31 |
-| Notatki reconcile | T31 decisions: T31:check:1 exit 0, T31:check:2 exit 0. DecisionCommand ma ExpectedVersion i Snapshot. Kolejka: T32. |
+| Notatki reconcile | T32: RecordVisit, VisitedDistinct/DeepestLevel w GetCoverage, SQLite visits_json. T32:check:1 exit 0, T32:check:2 exit 0. |
 
 ## Historia (append)
 
@@ -61,3 +61,6 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T27 | T27.1 | ad09f7d | T27:check:1 exit 0; T27:check:2 exit 0 | T30
 2026-10-29 | T30 | T30.1 | ebf6c84 | T30:check:1 exit 0; T30:check:2 exit 0 | T31
 2026-10-29 | T31 | T31.1 | 52fc412 | T31:check:1 exit 0; T31:check:2 exit 0 | T32
+2026-10-29 | T32 | T32.1 | — | T32:check:1 pending; T32:check:2 pending | BLOCKED: brak typu wizyty w agregacie
+2026-10-29 | T62 | T62.1 | — | T62:check:1 exit 0; T62:check:2 exit 0 | typy wizyt; commit nieproszony
+2026-10-29 | T32 | T32.1 | — | T32:check:1 exit 0; T32:check:2 exit 0 | odblokowane: tracking + sqlite visits

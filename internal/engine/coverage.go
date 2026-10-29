@@ -35,6 +35,7 @@ type CoverageReport struct {
 	ByCheckType          map[string]CoverageBreakdown
 	HighRisk             CoverageBreakdown
 	VisitedDistinct      int
+	DeepestLevel         string
 }
 
 // CalculateCoverage derives strict coverage from requirements and recorded results.
@@ -109,7 +110,10 @@ func (s *Service) GetCoverage(ctx context.Context, id SessionID) (CoverageReport
 	if agg.ID == "" {
 		return CoverageReport{}, fmt.Errorf("session not found")
 	}
-	return CalculateCoverage(agg.Graph, nil, nil), nil
+	report := CalculateCoverage(agg.Graph, nil, nil)
+	report.VisitedDistinct = visitedDistinct(agg.Visits)
+	report.DeepestLevel = deepestDepth(agg.Visits)
+	return report, nil
 }
 
 func countsInDenominator(applicability string) bool {

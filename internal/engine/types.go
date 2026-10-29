@@ -39,6 +39,7 @@ type SessionAggregate struct {
 	Snapshot  review.SnapshotRef
 	Graph     review.Graph
 	Decisions []DecisionRecord
+	Visits    []VisitRecord
 }
 
 // DecisionRecord stores an accepted human or agent decision with provenance.
@@ -82,12 +83,42 @@ type DecisionCommand struct {
 	ObligationIDs   []review.RequirementID
 }
 
-// VisitCommand records navigation depth for coverage (C5).
+// VisitKind separates navigation from an explicit review or verification.
+type VisitKind string
+
+const (
+	// VisitVisited is a navigation event. It does not satisfy an obligation.
+	VisitVisited VisitKind = "visited"
+	// VisitReviewed is an explicit review mark, distinct from a human decision.
+	VisitReviewed VisitKind = "reviewed"
+	// VisitVerified records evidence verification, distinct from visited and reviewed.
+	VisitVerified VisitKind = "verified"
+)
+
+// VisitCommand records one navigation or depth event (C5).
+// ExpectedVersion and Snapshot are the caller's view of the session.
+// Actor is supplied by the channel argument, not by this payload.
 type VisitCommand struct {
-	CommandID string
-	SessionID SessionID
-	NodeID    review.NodeID
-	Depth     int
+	CommandID       string
+	SessionID       SessionID
+	NodeID          review.NodeID
+	Lens            string
+	Depth           string
+	Kind            VisitKind
+	Projection      string
+	ExpectedVersion Version
+	Snapshot        review.SnapshotRef
+}
+
+// VisitRecord is one persisted visit. Repeated projections stay in the log.
+type VisitRecord struct {
+	NodeID     review.NodeID
+	Lens       string
+	Depth      string
+	Kind       VisitKind
+	Projection string
+	Actor      Actor
+	Snapshot   review.SnapshotRef
 }
 
 // UpdateSnapshotCommand replaces the active snapshot (C5).

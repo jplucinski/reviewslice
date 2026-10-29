@@ -213,6 +213,42 @@ func TestSave(t *testing.T) {
 		}
 	})
 
+	t.Run("visits_survive_reopen", func(t *testing.T) {
+		store, path := openTestStore(t)
+		sid := engine.SessionID("sess-visits")
+		snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "base", HeadSHA: "head"}
+		visit := engine.VisitRecord{
+			NodeID: "pay", Lens: "behavior", Depth: "source", Kind: engine.VisitVisited,
+			Projection: "after", Actor: engine.Actor{Kind: review.AuthorHuman, ID: "alice"}, Snapshot: snap,
+		}
+		if _, err := store.Commit(ctx, engine.Mutation{
+			Session: engine.SessionAggregate{
+				ID: sid, State: engine.SessionInReview, Snapshot: snap, Visits: []engine.VisitRecord{visit},
+			},
+			ExpectedVersion: 0,
+			CommandID:       "visit-1",
+			PayloadHash:     "hash-visit",
+			Result:          engine.CommandResult{CommandID: "visit-1", Version: 1},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Close(); err != nil {
+			t.Fatal(err)
+		}
+		reopened, err := sqlite.New(ctx, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer reopened.Close()
+		agg, err := reopened.Load(ctx, sid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(agg.Visits) != 1 || agg.Visits[0] != visit {
+			t.Fatalf("visits = %+v", agg.Visits)
+		}
+	})
+
 	t.Run("checkpoint_roundtrip", func(t *testing.T) {
 		store, _ := openTestStore(t)
 		defer store.Close()
@@ -237,6 +273,66 @@ func TestSave(t *testing.T) {
 			t.Fatalf("checkpoints = %+v", list)
 		}
 	})
+}
+
+func TestVisitsColumnOnLegacySchema(t *testing.T) {
+	ctx := context.Background()
+	path := filepath.Join(t.TempDir(), "legacy.db")
+	db, err := sql.Open("sqlite", "file:"+path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = db.ExecContext(ctx, `
+		CREATE TABLE schema_migrations (version INTEGER NOT NULL PRIMARY KEY);
+		INSERT INTO schema_migrations (version) VALUES (1);
+		CREATE TABLE sessions (
+			id TEXT NOT NULL PRIMARY KEY,
+			version INTEGER NOT NULL,
+			state TEXT NOT NULL,
+			snapshot_json BLOB NOT NULL,
+			graph_json BLOB NOT NULL,
+			decisions_json BLOB NOT NULL
+		);
+		CREATE TABLE command_results (
+			session_id TEXT NOT NULL,
+			command_id TEXT NOT NULL,
+			payload_hash TEXT NOT NULL,
+			result_command_id TEXT NOT NULL,
+			result_version INTEGER NOT NULL,
+			PRIMARY KEY (session_id, command_id)
+		);
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	store, err := sqlite.New(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	sid := engine.SessionID("sess-legacy")
+	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "base", HeadSHA: "head"}
+	visit := engine.VisitRecord{NodeID: "pay", Lens: "data", Depth: "source", Kind: engine.VisitVisited, Projection: "before", Snapshot: snap}
+	if _, err := store.Commit(ctx, engine.Mutation{
+		Session:         engine.SessionAggregate{ID: sid, State: engine.SessionCreated, Snapshot: snap, Visits: []engine.VisitRecord{visit}},
+		ExpectedVersion: 0,
+		CommandID:       "visit-legacy",
+		PayloadHash:     "hash-legacy",
+		Result:          engine.CommandResult{CommandID: "visit-legacy", Version: 1},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	agg, err := store.Load(ctx, sid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(agg.Visits) != 1 || agg.Visits[0].Lens != "data" || agg.Visits[0].Depth != "source" {
+		t.Fatalf("visits = %+v", agg.Visits)
+	}
 }
 
 func openDBFile(t *testing.T, path string) *sql.DB {
