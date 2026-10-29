@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-28 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T67** (po T66) |
-| Ostatni commit task | 096f3ba T66 |
-| Notatki reconcile | T66 TestBudgetLedger + race zielone. Kolejka: T67→T22. |
+| Aktywna karta | **T22** (po T67) |
+| Ostatni commit task | (pending T67 commit) |
+| Notatki reconcile | T67 TestModelGate + race zielone. Kolejka: T22. |
 
 ## Historia (append)
 
@@ -49,3 +49,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-25 | T62 | T62.1 | 7051e3e | T62:check:1 exit 0, T62:check:2 exit 0 | T28
 2026-10-25 | T28 | T28.1 | 179a1ce | T28:check:1 exit 0, T28:check:2 exit 0, T28:check:3 exit 0 | T66
 2026-10-28 | T66 | T66.1 | 096f3ba | T66:check:1 exit 0, T66:check:2 exit 0, T66:check:3 exit 0 | T67
+2026-10-28 | T67 | T67.1 | pending | T67:check:1 exit 0, T67:check:2 exit 0, T67:check:3 exit 0 | T22
