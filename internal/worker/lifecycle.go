@@ -19,6 +19,8 @@ import (
 	"time"
 
 	"crypto/subtle"
+
+	"github.com/jedrz/changegraph/internal/engine"
 )
 
 const (
@@ -65,9 +67,11 @@ const (
 // Config is the worker process and state-directory configuration.
 // Args are extra argv for the re-exec'd binary. Nil selects the serve subcommand.
 // The token is never placed in Args or the environment.
+// Checkpoints enables engine recovery under the worker lock before discovery is published.
 type Config struct {
-	Dir  string
-	Args []string
+	Dir         string
+	Args        []string
+	Checkpoints engine.CheckpointStore
 }
 
 // CredentialRefs names the human and agent credential files. It does not contain secrets.
@@ -127,6 +131,11 @@ type healthBody struct {
 	Ready      bool   `json:"ready"`
 }
 
+// LockHeld reports whether a live worker holds the OS lock in dir.
+func LockHeld(dir string) (bool, error) {
+	return lockHeld(filepath.Join(dir, workerLockName))
+}
+
 // Run holds the worker lock, serves handler on 127.0.0.1, and publishes discovery.
 // Canceling ctx shuts the server down. The lock is released when Run returns.
 func Run(ctx context.Context, cfg Config, handler http.Handler) error {
@@ -149,6 +158,11 @@ func Run(ctx context.Context, cfg Config, handler http.Handler) error {
 	defer releaseLock(lock)
 	if err := protectPath(filepath.Join(dir, workerLockName), false); err != nil {
 		return privatePath(err)
+	}
+	if cfg.Checkpoints != nil {
+		if _, err := engine.Recover(ctx, cfg.Checkpoints); err != nil {
+			return err
+		}
 	}
 
 	human, agent, refs, err := createCredentials(dir)

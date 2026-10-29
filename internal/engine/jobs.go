@@ -15,9 +15,6 @@ var ErrQueueFull = errors.New("QUEUE_FULL")
 // ErrJobNotFound means no job exists for the identifier.
 var ErrJobNotFound = errors.New("JOB_NOT_FOUND")
 
-// ErrResumeNotImplemented means ResumeJob awaits recovery policy from T34.
-var ErrResumeNotImplemented = errors.New("RESUME_NOT_IMPLEMENTED")
-
 // JobID identifies one scheduled analysis job.
 type JobID string
 
@@ -115,9 +112,12 @@ func (s *Service) GetJob(ctx context.Context, id JobID) (Job, error) {
 	return s.sched.GetJob(ctx, id)
 }
 
-// ResumeJob is implemented in T34 recovery policy.
-func (s *Service) ResumeJob(context.Context, JobID) error {
-	return ErrResumeNotImplemented
+// ResumeJob re-queues analysis from a validated checkpoint (T34).
+func (s *Service) ResumeJob(ctx context.Context, id JobID) error {
+	if s == nil || s.sched == nil {
+		return fmt.Errorf("scheduler is required")
+	}
+	return ResumeJob(ctx, s.sched, s.sched.CheckpointStore(), id)
 }
 
 var jobCounter atomic.Uint64

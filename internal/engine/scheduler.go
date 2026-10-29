@@ -159,7 +159,7 @@ func (s *Scheduler) execute(parent context.Context, id JobID) {
 		cp := Checkpoint{
 			SessionID: rec.task.SessionID,
 			JobID:     string(id),
-			Phase:     checkpointPhase(fragment),
+			Phase:     FormatRecoveryPhase(checkpointPhase(fragment), rec.task),
 		}
 		if err := s.checkpoints.SaveCheckpoint(jobCtx, rec.task.SessionID, cp); err == nil {
 			s.mu.Lock()
@@ -249,4 +249,9 @@ func (s *Scheduler) setState(id JobID, state JobState) {
 	if rec, ok := s.jobs[id]; ok && rec.state != JobCancelled {
 		rec.state = state
 	}
+}
+
+// CheckpointStore returns the checkpoint persistence used by the scheduler.
+func (s *Scheduler) CheckpointStore() CheckpointStore {
+	return s.checkpoints
 }

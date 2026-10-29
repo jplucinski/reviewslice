@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T34** |
-| Ostatni commit task | (pending T64) |
-| Notatki reconcile | T64 worker lifecycle/discovery/ACL; T64:check:1–3 exit 0. |
+| Aktywna karta | **T35** (T36 równolegle) |
+| Ostatni commit task | (pending T34) |
+| Notatki reconcile | T34 Recover/ResumeJob + worker hook; T34:check:1–3 exit 0. |
 
 ## Historia (append)
 
@@ -65,4 +65,5 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T62 | T62.1 | f6117f6 | T62:check:1 exit 0; T62:check:2 exit 0 | typy wizyt w tym samym commicie co T32
 2026-10-29 | T32 | T32.1 | f6117f6 | T32:check:1 exit 0; T32:check:2 exit 0 | T33
 2026-10-29 | T33 | T33.1 | 2ad8d69 | T33:check:1 exit 0; T33:check:2 exit 0 | T64
-2026-10-29 | T64 | T64.1+2 | (this commit) | T64:check:1 exit 0; T64:check:2 exit 0; T64:check:3 exit 0 | T34
+2026-10-29 | T64 | T64.1+2 | 9ad9193 | T64:check:1 exit 0; T64:check:2 exit 0; T64:check:3 exit 0 | T34
+2026-10-29 | T34 | T34.1 | (this commit) | T34:check:1 exit 0; T34:check:2 exit 0; T34:check:3 exit 0 | T35
