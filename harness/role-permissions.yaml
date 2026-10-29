@@ -1,0 +1,92 @@
+# Grants for HARNESS §3. Markdown is not a sandbox.
+roles:
+  - role: Product Owner
+    access: read
+    paths: [docs]
+    tools: [read, check]
+    routes:
+      - skill: write-review-spec
+        trigger: New requirement
+  - role: Tech Lead/Architect
+    access: write
+    paths: [internal, cmd, evals, docs]
+    tools: [read, write, check]
+    routes:
+      - skill: clarify-change
+        trigger: Unknown goal or conflicting requirements
+      - skill: split-work
+        trigger: Task does not fit the packet
+      - skill: verify-contract
+        trigger: Public port changed
+  - role: Protocol Engineer
+    access: write
+    paths: [internal, cmd, evals, docs]
+    tools: [read, write, check]
+    routes:
+      - skill: verify-contract
+        trigger: Public port changed
+  - role: Go Engineer — analiza Java/Spring
+    access: write
+    paths: [internal, cmd, evals, docs]
+    tools: [read, write, check]
+    routes:
+      - skill: implement-task
+        trigger: Task ready and a role is selected
+  - role: LLM/Harness Engineer
+    access: write
+    paths: [internal/harness, harness, .agents, docs, AGENTS.md]
+    tools: [read, write, check]
+    routes:
+      - skill: implement-task
+        trigger: Task ready and a role is selected
+      - skill: handoff-task
+        trigger: Session change or checkpoint
+  - role: Backend/Storage Engineer
+    access: write
+    paths: [internal, cmd, evals, docs]
+    tools: [read, write, check]
+    routes:
+      - skill: implement-task
+        trigger: Task ready and a role is selected
+  - role: TUI/UX Engineer
+    access: write
+    paths: [internal, cmd, evals, docs]
+    tools: [read, write, check]
+    routes:
+      - skill: implement-task
+        trigger: Task ready and a role is selected
+  - role: Integration Engineer
+    access: write
+    paths: [internal, cmd, evals, docs]
+    tools: [read, write, check]
+    routes:
+      - skill: implement-task
+        trigger: Task ready and a role is selected
+  - role: QA Automation Engineer
+    access: write
+    paths: [internal, cmd, evals, docs]
+    tools: [read, write, check]
+    routes:
+      - skill: diagnose-failure
+        trigger: Check is red
+  - role: Security Reviewer
+    access: write
+    paths: [internal, cmd, evals, docs, harness, .agents, AGENTS.md]
+    tools: [read, write, check]
+    routes:
+      - skill: review-diff
+        trigger: Task handed to review
+  - role: Release/Operations Engineer
+    access: write
+    paths: [internal, cmd, evals, docs, harness, .agents, AGENTS.md]
+    tools: [read, write, check]
+    routes:
+      - skill: qualify-release
+        trigger: Release candidate
+  - role: Independent Reviewer
+    access: read
+    paths: [internal, cmd, evals, docs, harness, .agents, AGENTS.md]
+    tools: [read, check]
+    routes:
+      - skill: review-diff
+        trigger: Task handed to review

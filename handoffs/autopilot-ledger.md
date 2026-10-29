@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T68** (po T23; T24 czeka na T68) |
-| Ostatni commit task | ffc06ac T23 |
-| Notatki reconcile | T23 TestInterpret zielone. T24 zablokowane przez T68. Kolejka E0: T68. |
+| Aktywna karta | **T68.2** (po T68.1; rodzic in_progress) |
+| Ostatni commit task | (pending T68.1 commit) |
+| Notatki reconcile | T68.1 TestT68Stage1 exit 0. T68:check:1 i T68:check:2 pending do T68.3. T24 czeka na całe T68. |
 
 ## Historia (append)
 
@@ -52,3 +52,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-28 | T67 | T67.1 | 9f90fda | T67:check:1 exit 0, T67:check:2 exit 0, T67:check:3 exit 0 | T22
 2026-10-29 | T22 | T22.1 | 87742c6 | T22:check:1 exit 0, T22:check:2 exit 0 | T23
 2026-10-29 | T23 | T23.1 | ffc06ac | T23:check:1 exit 0, T23:check:2 exit 0 | T68
+2026-10-29 | T68 | T68.1 | pending | T68 stage TestT68Stage1 exit 0; T68:check:1 pending; T68:check:2 pending | T68.2

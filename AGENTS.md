@@ -10,3 +10,9 @@
 Go: jeden moduł, interfejs definiuje konsument, `context` przy I/O, zwrot `(T, error)`.
 
 Review i plik handoffu tylko na osobną prośbę.
+
+## Routing
+
+Przeczytaj kartę, wskazane wymagania i kontrakt. Na jeden pakiet roboczy wybierz jedną rolę i jeden skill. Pełne PRD i QA nie wchodzą do każdego kontekstu. Dostęp wynika z manifestu, nie z historii czatu.
+
+Independent Reviewer jest read-only (`read`, `check`). Nieznana rola daje `unknown_role`. Narzędzie albo ścieżka spoza grantu daje `tool_rejected` albo `path_rejected`. Brak uprawnienia nie jest cichym zezwoleniem.
