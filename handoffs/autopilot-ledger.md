@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T29** (po T26) |
-| Ostatni commit task | 9494fb4 T26 |
-| Notatki reconcile | T26 RetryPolicy Execute: T26:check:1–2 exit 0. Kolejka: T29, T27. |
+| Aktywna karta | **T27** (po T29) |
+| Ostatni commit task | 7c7a288 T29 |
+| Notatki reconcile | T29 session engine: T29:check:1–3 exit 0. Kolejka: T27. |
 
 ## Historia (append)
 
@@ -57,3 +57,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T68 | T68.3 | 34b3973 | TestT68Stage3 exit 0; T68:check:1 exit 0; T68:check:2 exit 0 | T25
 2026-10-29 | T25 | T25.1 | 61cbd6f | T25:check:1 exit 0; T25:check:2 exit 0; T25:check:3 exit 0 | T26
 2026-10-29 | T26 | T26.1 | 9494fb4 | T26:check:1 exit 0; T26:check:2 exit 0 | T29
+2026-10-29 | T29 | T29.1 | 7c7a288 | T29:check:1 exit 0; T29:check:2 exit 0; T29:check:3 exit 0 | T27
