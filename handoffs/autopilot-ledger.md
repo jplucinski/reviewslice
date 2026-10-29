@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-10-29 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T25.1** (T68 done; kolejka E3) |
-| Ostatni commit task | 34b3973 T68.3 |
-| Notatki reconcile | T68 zamknięte: TestT68Stage3, T68:check:1 i T68:check:2 exit 0. Następna gotowa: T25, T29. |
+| Aktywna karta | **T29** (po T26) |
+| Ostatni commit task | (pending T26 commit) |
+| Notatki reconcile | T26 RetryPolicy Execute: T26:check:1–2 exit 0. Kolejka: T29, T27. |
 
 ## Historia (append)
 
@@ -55,3 +55,5 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T68 | T68.1 | d7ef4f9 | T68 stage TestT68Stage1 exit 0; T68:check:1 pending; T68:check:2 pending | T68.2
 2026-10-29 | T68 | T68.2 | 7a89532 | TestT68Stage2 exit 0; T68:check:1 pending; T68:check:2 pending | T68.3
 2026-10-29 | T68 | T68.3 | 34b3973 | TestT68Stage3 exit 0; T68:check:1 exit 0; T68:check:2 exit 0 | T25
+2026-10-29 | T25 | T25.1 | 61cbd6f | T25:check:1 exit 0; T25:check:2 exit 0; T25:check:3 exit 0 | T26
+2026-10-29 | T26 | T26.1 | pending | T26:check:1 exit 0; T26:check:2 exit 0 | T29
