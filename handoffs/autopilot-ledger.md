@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-01 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T65.1** (następna w kolejce) |
-| Ostatni commit task | 90cab20 (T69) |
-| Notatki reconcile | T69: TestPresentationDetail exit 0. T65 odblokowane (deps done). Rodzic T65 zostaje in_progress do T65.3. |
+| Aktywna karta | **T65.2** (następna w kolejce) |
+| Ostatni commit task | 13b1eee (T65.1) |
+| Notatki reconcile | T65.1: TestT65Stage1 exit 0. Rodzic in_progress. T65:check:1–3 pending. |
 
 ## Historia (append)
 
@@ -72,3 +72,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T36 | T36.1 | 81633c8 | T36:check:1 exit 0; T36:check:2 exit 0 | T37
 2026-11-01 | T37 | T37.1 | f7b01b0 | T37:check:1 exit 0; T37:check:2 exit 0 | T69
 2026-11-01 | T69 | T69.1 | 90cab20 | T69:check:1 exit 0; T69:check:2 exit 0 | T65.1
+2026-11-01 | T65 | T65.1 | 13b1eee | TestT65Stage1 exit 0; T65:check:1 pending; T65:check:2 pending; T65:check:3 pending | T65.2
