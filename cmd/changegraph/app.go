@@ -1,0 +1,246 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"time"
+
+	"github.com/jedrz/changegraph/internal/adapters/openrouter"
+	"github.com/jedrz/changegraph/internal/adapters/sqlite"
+	"github.com/jedrz/changegraph/internal/analysis"
+	"github.com/jedrz/changegraph/internal/engine"
+	"github.com/jedrz/changegraph/internal/presentation"
+	"github.com/jedrz/changegraph/internal/review"
+	"github.com/jedrz/changegraph/internal/transport/localapi"
+)
+
+const (
+	sessionsDBName = "sessions.db"
+
+	envAPIKey    = "CHANGEGRAPH_OPENROUTER_API_KEY"
+	envModel     = "CHANGEGRAPH_OPENROUTER_MODEL"
+	envEndpoint  = "CHANGEGRAPH_OPENROUTER_ENDPOINT"
+	envLimit     = "CHANGEGRAPH_BUDGET_LIMIT_MICROS"
+	envTimeout   = "CHANGEGRAPH_MODEL_TIMEOUT"
+	envMaxTokens = "CHANGEGRAPH_MODEL_MAX_TOKENS"
+)
+
+// application is the worker composition: one sqlite file is the session store,
+// the budget ledger, and the checkpoint store.
+type application struct {
+	store    *sqlite.Store
+	sched    *engine.Scheduler
+	services localapi.Services
+}
+
+func composeApplication(ctx context.Context, dir string) (*application, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	store, err := sqlite.New(ctx, filepath.Join(dir, sessionsDBName))
+	if err != nil {
+		return nil, err
+	}
+	opened := false
+	defer func() {
+		if !opened {
+			_ = store.Close()
+		}
+	}()
+
+	client, model, maxTokens, err := modelClient(store)
+	if err != nil {
+		return nil, err
+	}
+	sched, err := engine.NewScheduler(engine.SchedulerOptions{
+		MaxQueue:    8,
+		MaxWorkers:  1,
+		Runner:      gateRunner{client: client, policy: analysis.DefaultRetryPolicy(), model: model, maxTokens: maxTokens},
+		Checkpoints: store,
+	})
+	if err != nil {
+		return nil, err
+	}
+	svc := engine.NewSessionService(store, sched)
+	views := presentation.New(&sessionViews{store: store})
+	opened = true
+	return &application{
+		store:    store,
+		sched:    sched,
+		services: localapi.NewDispatcher(svc, store, views),
+	}, nil
+}
+
+func modelClient(ledger analysis.BudgetLedger) (analysis.ModelClient, string, int, error) {
+	limit, err := envInt64(envLimit, 0)
+	if err != nil {
+		return nil, "", 0, err
+	}
+	if limit < 0 {
+		return nil, "", 0, errors.New("budget limit must be zero or positive")
+	}
+	timeout, err := envDuration(envTimeout, 30*time.Second)
+	if err != nil {
+		return nil, "", 0, err
+	}
+	maxTokens, err := envInt(envMaxTokens, 256)
+	if err != nil {
+		return nil, "", 0, err
+	}
+	if maxTokens <= 0 {
+		return nil, "", 0, errors.New("model max tokens must be positive")
+	}
+
+	apiKey := os.Getenv(envAPIKey)
+	model := os.Getenv(envModel)
+	var inner analysis.ModelClient
+	if apiKey != "" && model != "" {
+		httpClient := &http.Client{
+			Timeout: timeout,
+			CheckRedirect: func(*http.Request, []*http.Request) error {
+				return errors.New("redirect refused")
+			},
+			Transport: &http.Transport{Proxy: nil},
+		}
+		client, err := openrouter.New(openrouter.Config{
+			APIKey:   apiKey,
+			Model:    model,
+			Endpoint: os.Getenv(envEndpoint),
+		}, httpClient)
+		if err != nil {
+			return nil, "", 0, err
+		}
+		inner = client
+	} else {
+		inner = offlineModel{}
+		if model == "" {
+			model = "unconfigured"
+		}
+	}
+
+	gate, ok := analysis.NewModelGate(inner, ledger, unpricedSource{}, analysis.DefaultOutgoingPolicy()).(*analysis.ModelGate)
+	if !ok || gate == nil {
+		return nil, "", 0, errors.New("model gate is required")
+	}
+	gate.LimitMicros = limit
+	return gate, model, maxTokens, nil
+}
+
+// offlineModel refuses analysis when the OpenRouter key or model is unset.
+// Previous sessions remain readable without a provider call.
+type offlineModel struct{}
+
+func (offlineModel) Analyze(context.Context, analysis.Request) (analysis.Response, error) {
+	return analysis.Response{}, errors.New("openrouter api key and model are not configured")
+}
+
+// unpricedSource is the hard cap used until a qualified price profile exists.
+// A missing upper price refuses the call before provider HTTP.
+type unpricedSource struct{}
+
+func (unpricedSource) Quote(context.Context, analysis.Request) (analysis.PriceQuote, error) {
+	return analysis.PriceQuote{}, analysis.ErrPricingUnavailable
+}
+
+// gateRunner sends scheduler work through the model gate and its retry policy.
+// It does not invent a review graph from the provider text.
+type gateRunner struct {
+	client    analysis.ModelClient
+	policy    analysis.RetryPolicy
+	model     string
+	maxTokens int
+}
+
+func (g gateRunner) Run(ctx context.Context, task engine.AnalysisTask) (analysis.ValidatedFragment, error) {
+	if err := ctx.Err(); err != nil {
+		return analysis.ValidatedFragment{}, err
+	}
+	result, err := g.policy.Execute(ctx, g.client, analysis.Request{
+		AnalysisID: task.AnalysisID,
+		AttemptID:  task.AttemptID,
+		Model:      g.model,
+		MaxTokens:  g.maxTokens,
+		Messages:   []analysis.Message{{Role: "user", Content: "analysis " + task.AnalysisID}},
+	}, nil)
+	if err != nil {
+		return analysis.ValidatedFragment{}, err
+	}
+	if !result.Complete {
+		return analysis.ValidatedFragment{}, errors.New("analysis did not complete")
+	}
+	return analysis.ValidatedFragment{}, errors.New("analysis fragment is not produced by the worker")
+}
+
+// sessionViews adapts the session store to the presentation ports.
+// Allowed actions stay empty because the engine does not export an action policy.
+type sessionViews struct {
+	store *sqlite.Store
+}
+
+func (s *sessionViews) LoadAggregate(ctx context.Context, id engine.SessionID) (engine.SessionAggregate, error) {
+	if s == nil || s.store == nil {
+		return engine.SessionAggregate{}, errors.New("session store is required")
+	}
+	return s.store.Load(ctx, id)
+}
+
+func (s *sessionViews) AllowedActions(ctx context.Context, agg engine.SessionAggregate) ([]string, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if agg.State == "" {
+		return nil, presentation.ErrSessionNotFound
+	}
+	return []string{}, nil
+}
+
+func (s *sessionViews) Read(ctx context.Context, ref review.SourceRef) (presentation.SnapshotBlob, error) {
+	if err := ctx.Err(); err != nil {
+		return presentation.SnapshotBlob{}, err
+	}
+	if ref.Path == "" {
+		return presentation.SnapshotBlob{}, errors.New("snapshot path is required")
+	}
+	return presentation.SnapshotBlob{}, errors.New("snapshot blob is not in the session store")
+}
+
+func envInt64(key string, fallback int64) (int64, error) {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback, nil
+	}
+	return strconv.ParseInt(raw, 10, 64)
+}
+
+func envInt(key string, fallback int) (int, error) {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback, nil
+	}
+	return strconv.Atoi(raw)
+}
+
+func envDuration(key string, fallback time.Duration) (time.Duration, error) {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback, nil
+	}
+	return time.ParseDuration(raw)
+}
+
+var (
+	_ localapi.Commands         = (*engine.Service)(nil)
+	_ localapi.SessionReader    = (*sqlite.Store)(nil)
+	_ localapi.Views            = (*presentation.Service)(nil)
+	_ engine.CheckpointStore    = (*sqlite.Store)(nil)
+	_ analysis.BudgetLedger     = (*sqlite.Store)(nil)
+	_ engine.AnalysisRunner     = gateRunner{}
+	_ presentation.ViewSource   = (*sessionViews)(nil)
+	_ presentation.SourceReader = (*sessionViews)(nil)
+	_ analysis.PriceSource      = unpricedSource{}
+	_ analysis.ModelClient      = offlineModel{}
+)

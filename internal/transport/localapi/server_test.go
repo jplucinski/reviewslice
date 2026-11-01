@@ -10,6 +10,10 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -22,6 +26,7 @@ import (
 	"github.com/jedrz/changegraph/internal/presentation"
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/transport/localapi"
+	"github.com/jedrz/changegraph/internal/worker"
 )
 
 const (
@@ -1378,3 +1383,619 @@ func mustPort(t *testing.T, raw string) int {
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestLocalAPI(t *testing.T) {
+	snap := stageSnapshot()
+
+	t.Run("bad_token", func(t *testing.T) {
+		f := &fakeServices{}
+		h := newAPI(f)
+		body := envelope(t, commandFields(localapi.CommandRequestAnalysis, localapi.RequestAnalysisPayload{AnalysisID: "a1"}))
+		reader := &countRead{r: bytes.NewReader(body)}
+		req := httptest.NewRequest(http.MethodPost, "/v1/commands", reader)
+		req.Host = "127.0.0.1"
+		req.RemoteAddr = "127.0.0.1:4242"
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer wrong-token-secret")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		resp := decode(t, rec)
+		if rec.Code != http.StatusUnauthorized || resp.Error == nil || resp.Error.Code != localapi.CodeUnauthorized || reader.n != 0 || f.count() != 0 {
+			t.Fatalf("bad token status %d err %+v read %d calls %d", rec.Code, resp.Error, reader.n, f.count())
+		}
+		if strings.Contains(rec.Body.String(), "wrong-token-secret") {
+			t.Fatalf("token leaked: %s", rec.Body.String())
+		}
+	})
+
+	t.Run("protocol_mismatch", func(t *testing.T) {
+		f := &fakeServices{}
+		h := newAPI(f)
+		fields := commandFields(localapi.CommandRequestAnalysis, localapi.RequestAnalysisPayload{AnalysisID: "a1"})
+		fields["protocol"] = 99
+		rec := do(t, h, http.MethodPost, "/v1/commands", humanToken, envelope(t, fields), nil, nil)
+		resp := decode(t, rec)
+		if rec.Code != http.StatusBadRequest || resp.Error == nil || resp.Error.Code != localapi.CodeProtocolMismatch || f.count() != 0 {
+			t.Fatalf("mismatch status %d err %+v calls %d", rec.Code, resp.Error, f.count())
+		}
+		if !strings.Contains(strings.ToLower(resp.Error.SuggestedAction), "upgrade") {
+			t.Fatalf("suggested action %q", resp.Error.SuggestedAction)
+		}
+	})
+
+	t.Run("stale_version", func(t *testing.T) {
+		h, _, _ := newStageAPI(t, nil)
+		opened := mustData[cmdData](t, postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "local-stale-create", corr: "corr-local-stale-create",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		}))
+		first := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "local-stale-d1", version: version(1), session: opened.SessionID,
+			corr: "corr-local-stale-d1", payload: localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "seen", Snapshot: snap},
+		})
+		assertOK(t, first)
+		stale := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "local-stale-d2", version: version(1), session: opened.SessionID,
+			corr: "corr-local-stale-d2", payload: localapi.DecisionPayload{NodeID: "n2", Status: "human_review", Reason: "late", Snapshot: snap},
+		})
+		assertCode(t, stale, http.StatusConflict, localapi.CodeVersionConflict, "command id")
+		sess := loadSession(t, h, opened.SessionID, "corr-local-stale-get")
+		if sess.Version != 2 || len(sess.Decisions) != 1 || sess.Decisions[0].NodeID != "n1" {
+			t.Fatalf("stale write %+v", sess)
+		}
+	})
+
+	t.Run("lost_response_dedup", func(t *testing.T) {
+		h, _, _ := newStageAPI(t, nil)
+		opened := mustData[cmdData](t, postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "local-lost-create", corr: "corr-local-lost-create",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		}))
+		decision := localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "checked", Snapshot: snap}
+		first := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "local-lost-d", version: version(1), session: opened.SessionID,
+			corr: "corr-local-lost-d", payload: decision,
+		})
+		assertOK(t, first)
+		lost := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "local-lost-d", version: version(1), session: opened.SessionID,
+			corr: "corr-local-lost-retry", payload: decision,
+		})
+		assertOK(t, lost)
+		replayed := mustData[cmdData](t, lost)
+		if lost.CorrelationID != "corr-local-lost-retry" || replayed.CorrelationID != "corr-local-lost-d" || replayed.Version != 2 {
+			t.Fatalf("lost response %+v data %+v", lost.CorrelationID, replayed)
+		}
+		sess := loadSession(t, h, opened.SessionID, "corr-local-lost-get")
+		if sess.Version != 2 || len(sess.Decisions) != 1 {
+			t.Fatalf("dedup stored %+v", sess)
+		}
+	})
+
+	t.Run("cancel_deadline", func(t *testing.T) {
+		f := &fakeServices{}
+		h := newAPI(f)
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		body := envelope(t, commandFields(localapi.CommandRequestAnalysis, localapi.RequestAnalysisPayload{AnalysisID: "a1"}))
+		rec := do(t, h, http.MethodPost, "/v1/commands", humanToken, body, ctx, nil)
+		resp := decode(t, rec)
+		if rec.Code != http.StatusRequestTimeout || resp.Error == nil || resp.Error.Code != localapi.CodeDeadline || !resp.Error.Retryable || f.count() != 0 {
+			t.Fatalf("deadline status %d err %+v calls %d", rec.Code, resp.Error, f.count())
+		}
+
+		api, _, _ := newStageAPI(t, nil)
+		opened := mustData[cmdData](t, postCall(t, api, stageCall{
+			kind: localapi.CommandCreateSession, id: "local-cancel-create", corr: "corr-local-cancel-create",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		}))
+		job := mustData[cmdData](t, postCall(t, api, stageCall{
+			kind: localapi.CommandRequestAnalysis, id: "local-cancel-job", version: version(1), session: opened.SessionID,
+			corr: "corr-local-cancel-job", payload: localapi.RequestAnalysisPayload{AnalysisID: "analysis-1"},
+		}))
+		if job.JobID == "" {
+			t.Fatal("analysis returned no job")
+		}
+		cancelled := postCall(t, api, stageCall{
+			kind: localapi.CommandCancelJob, id: "local-cancel", version: version(1), session: opened.SessionID,
+			corr: "corr-local-cancel", payload: localapi.JobPayload{JobID: job.JobID},
+		})
+		assertOK(t, cancelled)
+		status := postQuery(t, api, humanToken, "corr-local-cancel-status", opened.SessionID, localapi.QueryGetJob, localapi.JobPayload{JobID: job.JobID}, 0)
+		assertOK(t, status)
+		if mustData[jobData](t, status).State != string(engine.JobCancelled) {
+			t.Fatalf("cancelled job %+v", mustData[jobData](t, status))
+		}
+	})
+
+	t.Run("feedback_evidence", func(t *testing.T) {
+		h, _, _ := newStageAPI(t, nil)
+		opened := mustData[cmdData](t, postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "local-fb-create", corr: "corr-local-fb-create",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		}))
+		feedback := localapi.FeedbackPayload{TargetID: "claim-1", Verdict: engine.FeedbackCorrect, Comment: "looks right", Snapshot: snap}
+		saved := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordFeedback, id: "local-fb", version: version(1), session: opened.SessionID,
+			corr: "corr-local-fb", payload: feedback,
+		})
+		assertOK(t, saved)
+		replay := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordFeedback, id: "local-fb", version: version(1), session: opened.SessionID,
+			corr: "corr-local-fb-retry", payload: feedback,
+		})
+		assertOK(t, replay)
+		if mustData[cmdData](t, replay).CorrelationID != "corr-local-fb" || mustData[cmdData](t, replay).Version != 2 {
+			t.Fatalf("feedback replay %+v", mustData[cmdData](t, replay))
+		}
+		sessResp := postQuery(t, h, humanToken, "corr-local-fb-get", opened.SessionID, localapi.QueryGetSession, nil, 0)
+		assertOK(t, sessResp)
+		var sess struct {
+			Version  int64 `json:"version"`
+			Feedback []struct {
+				TargetID  string             `json:"targetId"`
+				Verdict   string             `json:"verdict"`
+				Comment   string             `json:"comment"`
+				ActorKind string             `json:"actorKind"`
+				ActorID   string             `json:"actorId"`
+				Snapshot  review.SnapshotRef `json:"snapshot"`
+			} `json:"feedback"`
+		}
+		if err := json.Unmarshal(sessResp.Data, &sess); err != nil {
+			t.Fatal(err)
+		}
+		if sess.Version != 2 || len(sess.Feedback) != 1 {
+			t.Fatalf("feedback session %+v", sess)
+		}
+		got := sess.Feedback[0]
+		if got.TargetID != "claim-1" || got.Verdict != string(engine.FeedbackCorrect) || got.Comment != "looks right" || got.ActorKind != string(review.AuthorHuman) || got.ActorID != localapi.HumanActorID || got.Snapshot != snap {
+			t.Fatalf("feedback %+v", got)
+		}
+
+		evSnap := review.SnapshotRef{RepoID: "repo", BaseSHA: "base-sha", HeadSHA: "head-sha"}
+		base, head := []byte("A"), []byte("B")
+		baseHash, headHash := contentSHA(base), contentSHA(head)
+		blobs := map[stageBlob][]byte{
+			{side: review.SideBase, path: "Pay.java", hash: baseHash}: base,
+			{side: review.SideHead, path: "Pay.java", hash: headHash}: head,
+		}
+		evAPI, store, src := newStageAPI(t, blobs)
+		_, err := store.Commit(context.Background(), engine.Mutation{
+			Session: engine.SessionAggregate{
+				ID: "sess-local-ev", Version: 1, State: engine.SessionCreated, Snapshot: evSnap,
+				Graph: review.Graph{
+					SchemaVersion: "1.0", GraphID: "g-local-evidence", Snapshot: evSnap,
+					Nodes: []review.Node{{
+						ID: "ev-pay", Type: review.NodeTypeEvidence, Subtype: string(review.OutcomeFailed), Title: "PayTest",
+						Before: &review.SourceRef{Snapshot: evSnap, Side: review.SideBase, Path: "Pay.java", ContentHash: baseHash},
+						After:  &review.SourceRef{Snapshot: evSnap, Side: review.SideHead, Path: "Pay.java", ContentHash: headHash},
+					}},
+				},
+			},
+			ExpectedVersion: 0, CommandID: "seed-local-ev", PayloadHash: "seed-local-ev",
+			Result: engine.CommandResult{CommandID: "seed-local-ev", Version: 1},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		evResp := postQuery(t, evAPI, humanToken, "corr-local-ev", "sess-local-ev", localapi.QueryGetEvidence, localapi.GetEvidencePayload{EvidenceID: "ev-pay"}, 0)
+		assertOK(t, evResp)
+		ev := mustData[evidenceData](t, evResp)
+		if ev.ID != "ev-pay" || ev.Outcome != string(review.OutcomeFailed) || ev.Diff != "--- BASE\n+++ HEAD\n-A\n+B\n" {
+			t.Fatalf("evidence %+v", ev)
+		}
+		if ev.Before == nil || ev.After == nil || ev.Before.Text != "A" || ev.After.Text != "B" || ev.Before.Side != string(review.SideBase) || ev.After.Side != string(review.SideHead) || ev.Before.Path != "Pay.java" {
+			t.Fatalf("sides %+v %+v", ev.Before, ev.After)
+		}
+		if src.checkoutReads != 0 {
+			t.Fatalf("checkout reads %d", src.checkoutReads)
+		}
+		missing := postQuery(t, evAPI, humanToken, "corr-local-ev-missing", "sess-local-ev", localapi.QueryGetEvidence, localapi.GetEvidencePayload{EvidenceID: "ev-missing"}, 0)
+		assertCode(t, missing, http.StatusNotFound, localapi.CodeEvidenceNotFound, "evidence")
+	})
+
+	t.Run("agent_human_forgery", func(t *testing.T) {
+		h, _, _ := newStageAPI(t, nil)
+		opened := mustData[cmdData](t, postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "local-forge-create", corr: "corr-local-forge-create",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		}))
+		forged := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "local-forge", version: version(1), session: opened.SessionID,
+			corr: "corr-local-forge", token: agentToken, authorKind: string(review.AuthorHuman),
+			payload: localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "forged", Snapshot: snap},
+		})
+		assertCode(t, forged, http.StatusForbidden, localapi.CodeHumanActorRequired, "human")
+		sess := loadSession(t, h, opened.SessionID, "corr-local-forge-get")
+		if len(sess.Decisions) != 0 || sess.Version != 1 {
+			t.Fatalf("forged decision stored %+v", sess)
+		}
+		if sess.Decisions != nil && len(sess.Decisions) > 0 && sess.Decisions[0].ActorKind == string(review.AuthorHuman) {
+			t.Fatal("agent credential was stored as a human actor")
+		}
+	})
+}
+
+func TestT65Stage3(t *testing.T) {
+	bin := buildWorkerBinary(t)
+	dir := t.TempDir()
+	var pids []int
+	t.Cleanup(func() {
+		for _, pid := range pids {
+			proc, err := os.FindProcess(pid)
+			if err != nil {
+				continue
+			}
+			_ = proc.Kill()
+		}
+	})
+
+	first := runConnect(t, bin, dir)
+	second := runConnect(t, bin, dir)
+	if first.Port != second.Port || first.InstanceID != second.InstanceID || first.Protocol != second.Protocol {
+		t.Fatalf("two writers: %+v %+v", first, second)
+	}
+	pid := noteWorkerPID(t, dir, &pids)
+	if pid2 := noteWorkerPID(t, dir, nil); pid2 != pid {
+		t.Fatalf("second client changed writer pid %d to %d", pid, pid2)
+	}
+	if files := databaseFiles(t, dir); len(files) != 1 || filepath.Base(files[0]) != "sessions.db" {
+		t.Fatalf("databases = %v", files)
+	}
+	held, err := worker.LockHeld(dir)
+	if err != nil || !held {
+		t.Fatalf("lock held %v %v", held, err)
+	}
+
+	human := readWorkerToken(t, dir, first.Credentials.Human)
+	agent := readWorkerToken(t, dir, first.Credentials.Agent)
+	if human == "" || agent == "" || human == agent {
+		t.Fatal("human and agent credentials are not distinct")
+	}
+	assertCredentialPrivate(t, dir, human, agent)
+
+	health := workerCall(t, first, human, localapi.Request{Op: localapi.OpHealth})
+	if !health.Ready || health.Protocol != localapi.ProtocolMajor || health.InstanceID != first.InstanceID {
+		t.Fatalf("health %+v", health)
+	}
+	status, body := fetchWorker(t, first.Port, "not-the-worker-token", http.MethodGet, "/v1/health", nil)
+	if status != http.StatusUnauthorized || !bytes.Contains(body, []byte(localapi.CodeUnauthorized)) || bytes.Contains(body, []byte("not-the-worker-token")) {
+		t.Fatalf("bad token status %d body %s", status, body)
+	}
+
+	snap := stageSnapshot()
+	mismatch := workerCall(t, first, human, localapi.Request{
+		Op: localapi.OpCommand, Protocol: 99, CorrelationID: "corr-proto", CommandID: "cmd-proto",
+		Kind: string(localapi.CommandCreateSession), Payload: localapi.CreateSessionPayload{Snapshot: snap},
+	})
+	if mismatch.StatusCode != http.StatusBadRequest || mismatch.Error == nil || mismatch.Error.Code != localapi.CodeProtocolMismatch {
+		t.Fatalf("protocol %+v", mismatch.Error)
+	}
+
+	created := workerCall(t, first, human, localapi.Request{
+		Op: localapi.OpCommand, CorrelationID: "corr-create", CommandID: "create-proc",
+		Kind: string(localapi.CommandCreateSession), Payload: localapi.CreateSessionPayload{Snapshot: snap},
+	})
+	if created.StatusCode != http.StatusOK || created.Error != nil {
+		t.Fatalf("create status %d err %+v", created.StatusCode, created.Error)
+	}
+	opened := mustData[cmdData](t, created)
+	if opened.SessionID != "sess-create-proc" || opened.Version != 1 || created.Snapshot == nil || *created.Snapshot != snap {
+		t.Fatalf("create %+v snapshot %+v", opened, created.Snapshot)
+	}
+	sess := workerSession(t, first, human, opened.SessionID, "corr-get")
+	if sess.Version != 1 || sess.State != string(engine.SessionCreated) || sess.Snapshot != snap || len(sess.Decisions) != 0 {
+		t.Fatalf("session %+v", sess)
+	}
+	view := workerCall(t, first, human, localapi.Request{
+		Op: localapi.OpQuery, CorrelationID: "corr-view", SessionID: opened.SessionID,
+		Kind: string(localapi.QueryGetView), Payload: localapi.GetViewPayload{Lens: "goal"}, Limit: 10,
+	})
+	if view.StatusCode != http.StatusOK || view.Error != nil || view.Snapshot == nil || *view.Snapshot != snap {
+		t.Fatalf("view status %d err %+v snapshot %+v", view.StatusCode, view.Error, view.Snapshot)
+	}
+	gotView := mustData[viewData](t, view)
+	if gotView.SessionID != opened.SessionID || gotView.Lens != "goal" || gotView.GraphVersion != 1 {
+		t.Fatalf("view %+v", gotView)
+	}
+
+	forged := workerCall(t, first, agent, localapi.Request{
+		Op: localapi.OpCommand, CorrelationID: "corr-forge", CommandID: "cmd-forge",
+		ExpectedVersion: version(1), SessionID: opened.SessionID, AuthorKind: string(review.AuthorHuman),
+		Kind:    string(localapi.CommandRecordDecision),
+		Payload: localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "forged", Snapshot: snap},
+	})
+	if forged.StatusCode != http.StatusForbidden || forged.Error == nil || forged.Error.Code != localapi.CodeHumanActorRequired {
+		t.Fatalf("forgery %+v", forged.Error)
+	}
+	sess = workerSession(t, first, human, opened.SessionID, "corr-forge-get")
+	if len(sess.Decisions) != 0 || sess.Version != 1 {
+		t.Fatalf("forged decision stored %+v", sess)
+	}
+
+	jobResp := workerCall(t, first, human, localapi.Request{
+		Op: localapi.OpCommand, CorrelationID: "corr-job", CommandID: "cmd-job",
+		ExpectedVersion: version(1), SessionID: opened.SessionID,
+		Kind:    string(localapi.CommandRequestAnalysis),
+		Payload: localapi.RequestAnalysisPayload{AnalysisID: "analysis-proc"},
+	})
+	if jobResp.StatusCode != http.StatusOK || jobResp.Error != nil {
+		t.Fatalf("analysis status %d err %+v", jobResp.StatusCode, jobResp.Error)
+	}
+	job := mustData[cmdData](t, jobResp)
+	if job.JobID == "" || job.SessionID != opened.SessionID {
+		t.Fatalf("job %+v", job)
+	}
+	state := waitJobState(t, first, human, opened.SessionID, job.JobID)
+	if state != string(engine.JobFailed) {
+		t.Fatalf("job %s state %s, want %s", job.JobID, state, engine.JobFailed)
+	}
+
+	replay := workerCall(t, first, human, localapi.Request{
+		Op: localapi.OpCommand, CorrelationID: "corr-create-retry", CommandID: "create-proc",
+		Kind: string(localapi.CommandCreateSession), Payload: localapi.CreateSessionPayload{Snapshot: snap},
+	})
+	if replay.StatusCode != http.StatusOK || replay.Error != nil {
+		t.Fatalf("replay status %d err %+v", replay.StatusCode, replay.Error)
+	}
+	replayed := mustData[cmdData](t, replay)
+	if replayed.SessionID != opened.SessionID || replayed.Version != 1 || replay.CorrelationID != "corr-create-retry" {
+		t.Fatalf("replay %+v envelope %s", replayed, replay.CorrelationID)
+	}
+	if files := databaseFiles(t, dir); len(files) != 1 {
+		t.Fatalf("query opened another database: %v", files)
+	}
+
+	stopWorker(t, dir, pid)
+	restarted := runConnect(t, bin, dir)
+	newPID := noteWorkerPID(t, dir, &pids)
+	if newPID == pid {
+		t.Fatalf("restart reused pid %d", pid)
+	}
+	if restarted.InstanceID == "" || restarted.Port <= 0 {
+		t.Fatalf("restart endpoint %+v", restarted)
+	}
+	if files := databaseFiles(t, dir); len(files) != 1 || filepath.Base(files[0]) != "sessions.db" {
+		t.Fatalf("restart databases %v", files)
+	}
+	human = readWorkerToken(t, dir, restarted.Credentials.Human)
+	restored := workerSession(t, restarted, human, opened.SessionID, "corr-restored")
+	if restored.Version != 1 || restored.Snapshot != snap || restored.State != string(engine.SessionCreated) {
+		t.Fatalf("restored session %+v", restored)
+	}
+	again := workerCall(t, restarted, human, localapi.Request{
+		Op: localapi.OpCommand, CorrelationID: "corr-create-after-restart", CommandID: "create-proc",
+		Kind: string(localapi.CommandCreateSession), Payload: localapi.CreateSessionPayload{Snapshot: snap},
+	})
+	if again.StatusCode != http.StatusOK || again.Error != nil {
+		t.Fatalf("restart replay status %d err %+v", again.StatusCode, again.Error)
+	}
+	if mustData[cmdData](t, again).SessionID != opened.SessionID || mustData[cmdData](t, again).Version != 1 {
+		t.Fatalf("restart replay %+v", mustData[cmdData](t, again))
+	}
+}
+
+func buildWorkerBinary(t *testing.T) string {
+	t.Helper()
+	root := moduleRoot(t)
+	bin := filepath.Join(t.TempDir(), "changegraph.exe")
+	cmd := exec.Command("go", "build", "-o", bin, "./cmd/changegraph")
+	cmd.Dir = root
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("build worker: %v\n%s", err, out)
+	}
+	return bin
+}
+
+func moduleRoot(t *testing.T) string {
+	t.Helper()
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("no caller")
+	}
+	root := filepath.Clean(filepath.Join(filepath.Dir(file), "..", "..", ".."))
+	if _, err := os.Stat(filepath.Join(root, "go.mod")); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+func runConnect(t *testing.T, bin, dir string) worker.Endpoint {
+	t.Helper()
+	cmd := exec.Command(bin)
+	cmd.Env = setTestEnv(os.Environ(), "CHANGEGRAPH_WORKER_MODE", "connect")
+	cmd.Env = setTestEnv(cmd.Env, "CHANGEGRAPH_STATE_DIR", dir)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("connect: %v\nstderr:\n%s\nstdout:\n%s\nlog:\n%s", err, stderr.String(), stdout.String(), workerLog(dir))
+	}
+	var ep worker.Endpoint
+	if err := json.Unmarshal(stdout.Bytes(), &ep); err != nil {
+		t.Fatalf("endpoint: %v\n%s", err, stdout.String())
+	}
+	if ep.Port <= 0 || ep.InstanceID == "" || ep.Protocol != worker.ProtocolMajor {
+		t.Fatalf("endpoint %+v", ep)
+	}
+	return ep
+}
+
+func setTestEnv(env []string, key, val string) []string {
+	prefix := key + "="
+	out := make([]string, 0, len(env)+1)
+	for _, entry := range env {
+		if strings.HasPrefix(entry, prefix) {
+			continue
+		}
+		out = append(out, entry)
+	}
+	return append(out, prefix+val)
+}
+
+func noteWorkerPID(t *testing.T, dir string, pids *[]int) int {
+	t.Helper()
+	body, err := os.ReadFile(filepath.Join(dir, "discovery.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		PID int `json:"pid"`
+	}
+	if err := json.Unmarshal(body, &doc); err != nil {
+		t.Fatal(err)
+	}
+	if doc.PID <= 1 {
+		t.Fatalf("pid %d", doc.PID)
+	}
+	if pids != nil {
+		*pids = append(*pids, doc.PID)
+	}
+	return doc.PID
+}
+
+func databaseFiles(t *testing.T, dir string) []string {
+	t.Helper()
+	files, err := filepath.Glob(filepath.Join(dir, "*.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return files
+}
+
+func readWorkerToken(t *testing.T, dir, name string) string {
+	t.Helper()
+	if name == "" || strings.Contains(name, "..") || strings.ContainsAny(name, `/\`) {
+		t.Fatalf("credential ref %q", name)
+	}
+	body, err := os.ReadFile(filepath.Join(dir, name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.TrimSpace(string(body))
+}
+
+func assertCredentialPrivate(t *testing.T, dir, human, agent string) {
+	t.Helper()
+	disc, err := os.ReadFile(filepath.Join(dir, "discovery.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	logBody := workerLog(dir)
+	if bytes.Contains(disc, []byte(human)) || bytes.Contains(disc, []byte(agent)) {
+		t.Fatal("discovery contains a credential")
+	}
+	if !bytes.Contains(logBody, []byte("argv")) {
+		t.Fatalf("worker log has no argv: %s", logBody)
+	}
+	if bytes.Contains(logBody, []byte(human)) || bytes.Contains(logBody, []byte(agent)) {
+		t.Fatal("credential was written to the worker log")
+	}
+}
+
+func workerLog(dir string) []byte {
+	body, _ := os.ReadFile(filepath.Join(dir, "worker.log"))
+	return body
+}
+
+func workerCall(t *testing.T, ep worker.Endpoint, token string, req localapi.Request) localapi.Response {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	client := localapi.NewClient(localapi.Endpoint{
+		Port: ep.Port, Protocol: ep.Protocol, InstanceID: ep.InstanceID, Token: token,
+	}, nil)
+	resp, err := client.Call(ctx, req)
+	if err != nil {
+		t.Fatalf("call %s: %v", req.Kind, err)
+	}
+	return resp
+}
+
+func workerSession(t *testing.T, ep worker.Endpoint, token, id, corr string) sessData {
+	t.Helper()
+	resp := workerCall(t, ep, token, localapi.Request{
+		Op: localapi.OpQuery, CorrelationID: corr, SessionID: id, Kind: string(localapi.QueryGetSession),
+	})
+	if resp.StatusCode != http.StatusOK || resp.Error != nil {
+		t.Fatalf("session status %d err %+v", resp.StatusCode, resp.Error)
+	}
+	return mustData[sessData](t, resp)
+}
+
+func waitJobState(t *testing.T, ep worker.Endpoint, token, sessionID, jobID string) string {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	var state string
+	for {
+		resp := workerCall(t, ep, token, localapi.Request{
+			Op: localapi.OpQuery, CorrelationID: "corr-job-state", SessionID: sessionID,
+			Kind: string(localapi.QueryGetJob), Payload: localapi.JobPayload{JobID: jobID},
+		})
+		if resp.StatusCode != http.StatusOK || resp.Error != nil {
+			t.Fatalf("job status %d err %+v", resp.StatusCode, resp.Error)
+		}
+		state = mustData[jobData](t, resp).State
+		if state != string(engine.JobQueued) && state != string(engine.JobRunning) && state != string(engine.JobValidating) {
+			return state
+		}
+		if time.Now().After(deadline) {
+			return state
+		}
+		time.Sleep(15 * time.Millisecond)
+	}
+}
+
+func fetchWorker(t *testing.T, port int, token, method, path string, body []byte) (int, []byte) {
+	t.Helper()
+	var rdr io.Reader
+	if body != nil {
+		rdr = bytes.NewReader(body)
+	}
+	req, err := http.NewRequest(method, "http://127.0.0.1:"+strconv.Itoa(port)+path, rdr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	client := &http.Client{
+		Timeout: 5 * time.Second,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+		Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true},
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	out, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return res.StatusCode, out
+}
+
+func stopWorker(t *testing.T, dir string, pid int) {
+	t.Helper()
+	proc, err := os.FindProcess(pid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := proc.Kill(); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+		_, err := worker.Discover(ctx, dir)
+		cancel()
+		held, lockErr := worker.LockHeld(dir)
+		if err != nil && lockErr == nil && !held {
+			return
+		}
+		time.Sleep(30 * time.Millisecond)
+	}
+	t.Fatalf("worker %d still ready\n%s", pid, workerLog(dir))
+}
