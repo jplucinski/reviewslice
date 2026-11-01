@@ -1,8 +1,14 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"os"
+	"os/signal"
+
+	"github.com/jedrz/changegraph/internal/cli"
+	"github.com/spf13/cobra"
 )
 
 // version is the development placeholder until release packaging (T51).
@@ -11,15 +17,34 @@ func version() string {
 }
 
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "changegraph: expected a subcommand (try \"version\")")
-		os.Exit(2)
+	root := newRootCommand()
+	root.SilenceErrors = true
+	root.SilenceUsage = true
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	err := root.ExecuteContext(ctx)
+	if err == nil {
+		return
 	}
-	switch os.Args[1] {
-	case "version":
-		fmt.Println(version())
-	default:
-		fmt.Fprintf(os.Stderr, "changegraph: unknown subcommand %q\n", os.Args[1])
-		os.Exit(2)
+	code := cli.ExitUsage
+	var ee *cli.Error
+	if errors.As(err, &ee) && ee != nil {
+		if ee.Exit != 0 {
+			code = ee.Exit
+		}
+		fmt.Fprintln(os.Stderr, ee.Error())
+	} else {
+		fmt.Fprintln(os.Stderr, err.Error())
+	}
+	os.Exit(code)
+}
+
+func versionCommand() *cobra.Command {
+	return &cobra.Command{
+		Use:   "version",
+		Short: "Print the development version",
+		Run: func(cmd *cobra.Command, _ []string) {
+			fmt.Fprintln(cmd.OutOrStdout(), version())
+		},
 	}
 }

@@ -7,15 +7,19 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/jedrz/changegraph/internal/adapters/openrouter"
 	"github.com/jedrz/changegraph/internal/adapters/sqlite"
 	"github.com/jedrz/changegraph/internal/analysis"
+	"github.com/jedrz/changegraph/internal/cli"
 	"github.com/jedrz/changegraph/internal/engine"
 	"github.com/jedrz/changegraph/internal/presentation"
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/transport/localapi"
+	"github.com/jedrz/changegraph/internal/worker"
+	"github.com/spf13/cobra"
 )
 
 const (
@@ -222,6 +226,72 @@ func envInt(key string, fallback int) (int, error) {
 		return fallback, nil
 	}
 	return strconv.Atoi(raw)
+}
+
+func newRootCommand() *cobra.Command {
+	root := cli.NewRoot(cli.Dependencies{
+		Stdout:  os.Stdout,
+		Connect: connectWorker,
+		Serve:   serveFromCLI,
+	})
+	root.AddCommand(versionCommand())
+	return root
+}
+
+func connectWorker(ctx context.Context, dir string) (*localapi.Client, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	ep, err := worker.StartOrConnect(ctx, worker.Config{Dir: dir})
+	if err != nil {
+		return nil, err
+	}
+	tokenPath := ep.Credentials.Human
+	if !filepath.IsAbs(tokenPath) {
+		tokenPath = filepath.Join(dir, tokenPath)
+	}
+	token, err := os.ReadFile(tokenPath)
+	if err != nil {
+		return nil, err
+	}
+	httpClient := &http.Client{
+		Timeout: 30 * time.Second,
+		Transport: &http.Transport{
+			Proxy:             nil,
+			DisableKeepAlives: true,
+		},
+	}
+	return localapi.NewClient(localapi.Endpoint{
+		Port:       ep.Port,
+		Protocol:   ep.Protocol,
+		InstanceID: ep.InstanceID,
+		Token:      strings.TrimSpace(string(token)),
+	}, httpClient), nil
+}
+
+func serveFromCLI(ctx context.Context, dir string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	if err := os.Setenv(workerDirEnv, dir); err != nil {
+		return err
+	}
+	code := serveProcess()
+	if code != 0 {
+		return &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "WORKER",
+			Description:     "worker stopped",
+			SuggestedAction: "read the worker log and retry",
+		}
+	}
+	return nil
 }
 
 func envDuration(key string, fallback time.Duration) (time.Duration, error) {
