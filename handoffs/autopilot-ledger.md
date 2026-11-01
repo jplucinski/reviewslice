@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-01 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T65.3** (następna w kolejce) |
-| Ostatni commit task | cef16ee (T65.2) |
-| Notatki reconcile | T65.2: TestT65Stage2 exit 0; TestT65Stage1 still exit 0. Rodzic in_progress. T65:check:1–3 pending. |
+| Aktywna karta | **T38** (następna w kolejce) |
+| Ostatni commit task | 5aba104 (T65.3) |
+| Notatki reconcile | T65 done. TestT65Stage3, TestLocalAPI, vet, race exit 0. Następna odblokowana w kolejności manifestu: T38 (T39 też odblokowane). |
 
 ## Historia (append)
 
@@ -74,3 +74,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-01 | T69 | T69.1 | 90cab20 | T69:check:1 exit 0; T69:check:2 exit 0 | T65.1
 2026-11-01 | T65 | T65.1 | 13b1eee | TestT65Stage1 exit 0; T65:check:1 pending; T65:check:2 pending; T65:check:3 pending | T65.2
 2026-11-01 | T65 | T65.2 | cef16ee | TestT65Stage2 exit 0; TestT65Stage1 exit 0; T65:check:1 pending; T65:check:2 pending; T65:check:3 pending | T65.3
+2026-11-01 | T65 | T65.3 | 5aba104 | TestT65Stage3 exit 0; T65:check:1 exit 0; T65:check:2 exit 0; T65:check:3 exit 0 | T38
