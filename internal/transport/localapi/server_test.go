@@ -3,6 +3,8 @@ package localapi_test
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -15,7 +17,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jedrz/changegraph/internal/analysis"
 	"github.com/jedrz/changegraph/internal/engine"
+	"github.com/jedrz/changegraph/internal/presentation"
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/transport/localapi"
 )
@@ -722,6 +726,618 @@ func TestT65Stage1(t *testing.T) {
 		if localapi.AgentCredential(creds) != agentToken || localapi.AgentCredential(creds) == humanToken {
 			t.Fatal("MCP credential is not the agent channel")
 		}
+	})
+}
+
+type stageCall struct {
+	kind       localapi.CommandKind
+	id         string
+	version    *int64
+	session    string
+	payload    any
+	corr       string
+	token      string
+	authorKind string
+}
+
+func postCall(t *testing.T, h http.Handler, c stageCall) localapi.Response {
+	t.Helper()
+	token := c.token
+	if token == "" {
+		token = humanToken
+	}
+	fields := commandFields(c.kind, c.payload)
+	fields["commandId"] = c.id
+	fields["correlationId"] = c.corr
+	if c.session != "" {
+		fields["sessionId"] = c.session
+	}
+	if c.version != nil {
+		fields["expectedVersion"] = *c.version
+	}
+	if c.authorKind != "" {
+		fields["authorKind"] = c.authorKind
+	}
+	if c.kind == localapi.CommandCreateSession {
+		delete(fields, "sessionId")
+		delete(fields, "expectedVersion")
+	}
+	rec := do(t, h, http.MethodPost, "/v1/commands", token, envelope(t, fields), nil, nil)
+	return decode(t, rec)
+}
+
+func postQuery(t *testing.T, h http.Handler, token, corr, session string, kind localapi.QueryKind, payload any, limit int) localapi.Response {
+	t.Helper()
+	if token == "" {
+		token = humanToken
+	}
+	fields := map[string]any{
+		"correlationId": corr,
+		"sessionId":     session,
+		"kind":          kind,
+	}
+	if payload != nil {
+		fields["payload"] = payload
+	}
+	if limit > 0 {
+		fields["limit"] = limit
+	}
+	rec := do(t, h, http.MethodPost, "/v1/queries", token, envelope(t, fields), nil, nil)
+	return decode(t, rec)
+}
+
+func assertOK(t *testing.T, resp localapi.Response) {
+	t.Helper()
+	if resp.StatusCode != http.StatusOK || resp.Error != nil {
+		t.Fatalf("status %d error %+v data %s", resp.StatusCode, resp.Error, resp.Data)
+	}
+}
+
+func assertCode(t *testing.T, resp localapi.Response, status int, code, actionPart string) {
+	t.Helper()
+	if resp.StatusCode != status || resp.Error == nil || resp.Error.Code != code || resp.Error.Retryable {
+		t.Fatalf("status %d error %+v, want %d %s", resp.StatusCode, resp.Error, status, code)
+	}
+	if !strings.Contains(strings.ToLower(resp.Error.SuggestedAction), actionPart) {
+		t.Fatalf("suggested action %q", resp.Error.SuggestedAction)
+	}
+}
+
+func mustData[T any](t *testing.T, resp localapi.Response) T {
+	t.Helper()
+	var out T
+	if err := json.Unmarshal(resp.Data, &out); err != nil {
+		t.Fatalf("data %s: %v", resp.Data, err)
+	}
+	return out
+}
+
+type cmdData struct {
+	CommandID     string `json:"commandId"`
+	CorrelationID string `json:"correlationId"`
+	SessionID     string `json:"sessionId"`
+	Version       int64  `json:"version"`
+	JobID         string `json:"jobId"`
+}
+
+type decData struct {
+	NodeID    string             `json:"nodeId"`
+	Status    string             `json:"status"`
+	ActorKind string             `json:"actorKind"`
+	ActorID   string             `json:"actorId"`
+	Snapshot  review.SnapshotRef `json:"snapshot"`
+}
+
+type fbData struct {
+	TargetID  string             `json:"targetId"`
+	Verdict   string             `json:"verdict"`
+	ActorKind string             `json:"actorKind"`
+	ActorID   string             `json:"actorId"`
+	Snapshot  review.SnapshotRef `json:"snapshot"`
+}
+
+type sessData struct {
+	SessionID string             `json:"sessionId"`
+	Version   int64              `json:"version"`
+	State     string             `json:"state"`
+	Snapshot  review.SnapshotRef `json:"snapshot"`
+	Decisions []decData          `json:"decisions"`
+	Feedback  []fbData           `json:"feedback"`
+	Visits    int                `json:"visits"`
+}
+
+type jobData struct {
+	JobID      string `json:"jobId"`
+	SessionID  string `json:"sessionId"`
+	AnalysisID string `json:"analysisId"`
+	State      string `json:"state"`
+}
+
+type covData struct {
+	StrictCoverageLabel string `json:"strictCoverageLabel"`
+	Denominator         int    `json:"denominator"`
+	VisitedDistinct     int    `json:"visitedDistinct"`
+}
+
+type viewEntryData struct {
+	ID         string `json:"id"`
+	Title      string `json:"title"`
+	Provenance string `json:"provenance"`
+}
+
+type viewData struct {
+	SessionID      string          `json:"sessionId"`
+	GraphVersion   int64           `json:"graphVersion"`
+	Lens           string          `json:"lens"`
+	AllowedActions []string        `json:"allowedActions"`
+	Entries        []viewEntryData `json:"entries"`
+}
+
+type sideData struct {
+	Side string `json:"side"`
+	Path string `json:"path"`
+	Text string `json:"text"`
+}
+
+type evidenceData struct {
+	ID      string    `json:"id"`
+	Before  *sideData `json:"before"`
+	After   *sideData `json:"after"`
+	Diff    string    `json:"diff"`
+	Outcome string    `json:"outcome"`
+}
+
+type stageBlob struct {
+	side review.Side
+	path string
+	hash string
+}
+
+type stageSource struct {
+	store         *engine.MemoryStore
+	blobs         map[stageBlob][]byte
+	checkout      []byte
+	checkoutReads int
+}
+
+func (s *stageSource) LoadAggregate(ctx context.Context, id engine.SessionID) (engine.SessionAggregate, error) {
+	if err := ctx.Err(); err != nil {
+		return engine.SessionAggregate{}, err
+	}
+	return s.store.Load(ctx, id)
+}
+
+func (s *stageSource) AllowedActions(context.Context, engine.SessionAggregate) ([]string, error) {
+	return []string{"record_decision"}, nil
+}
+
+func (s *stageSource) Read(ctx context.Context, ref review.SourceRef) (presentation.SnapshotBlob, error) {
+	if err := ctx.Err(); err != nil {
+		return presentation.SnapshotBlob{}, err
+	}
+	if ref.Side != review.SideBase && ref.Side != review.SideHead {
+		s.checkoutReads++
+		return presentation.SnapshotBlob{}, errors.New("checkout is outside the snapshot")
+	}
+	b, ok := s.blobs[stageBlob{side: ref.Side, path: ref.Path, hash: ref.ContentHash}]
+	if !ok {
+		return presentation.SnapshotBlob{}, errors.New("blob not in snapshot")
+	}
+	return presentation.SnapshotBlob{Side: ref.Side, Path: ref.Path, ContentHash: ref.ContentHash, Bytes: append([]byte(nil), b...)}, nil
+}
+
+type idleRunner struct{}
+
+func (idleRunner) Run(context.Context, engine.AnalysisTask) (analysis.ValidatedFragment, error) {
+	return analysis.ValidatedFragment{}, nil
+}
+
+func contentSHA(b []byte) string {
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
+
+func newStageAPI(t *testing.T, blobs map[stageBlob][]byte) (http.Handler, *engine.MemoryStore, *stageSource) {
+	t.Helper()
+	store := engine.NewMemoryStore()
+	sched, err := engine.NewScheduler(engine.SchedulerOptions{
+		MaxQueue:    8,
+		MaxWorkers:  1,
+		Runner:      idleRunner{},
+		Checkpoints: engine.NewMemoryCheckpointStore(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	src := &stageSource{store: store, blobs: blobs, checkout: []byte("C")}
+	views := presentation.New(src)
+	h := localapi.NewHandler(localapi.NewDispatcher(engine.NewSessionService(store, sched), store, views), testCreds())
+	return h, store, src
+}
+
+func loadSession(t *testing.T, h http.Handler, id, corr string) sessData {
+	t.Helper()
+	resp := postQuery(t, h, humanToken, corr, id, localapi.QueryGetSession, nil, 0)
+	assertOK(t, resp)
+	if resp.CorrelationID != corr {
+		t.Fatalf("query correlation %s", resp.CorrelationID)
+	}
+	sess := mustData[sessData](t, resp)
+	if sess.Decisions == nil || sess.Feedback == nil {
+		t.Fatalf("null collections %+v", sess)
+	}
+	return sess
+}
+
+func TestT65Stage2(t *testing.T) {
+	snap := stageSnapshot()
+
+	t.Run("replay_version_and_snapshot", func(t *testing.T) {
+		h, _, _ := newStageAPI(t, nil)
+		created := postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "create-1", corr: "corr-create",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		})
+		assertOK(t, created)
+		if created.CorrelationID != "corr-create" || created.Snapshot == nil || *created.Snapshot != snap {
+			t.Fatalf("create response %+v snapshot %+v", created, created.Snapshot)
+		}
+		if created.GraphVersion == nil || *created.GraphVersion != 1 {
+			t.Fatalf("graph version %+v", created.GraphVersion)
+		}
+		opened := mustData[cmdData](t, created)
+		if opened.SessionID != "sess-create-1" || opened.Version != 1 || opened.CorrelationID != "corr-create" {
+			t.Fatalf("create data %+v", opened)
+		}
+		replayCreate := postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "create-1", corr: "corr-create-retry",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		})
+		assertOK(t, replayCreate)
+		if replayCreate.CorrelationID != "corr-create-retry" {
+			t.Fatalf("retry envelope correlation %s", replayCreate.CorrelationID)
+		}
+		replayOpened := mustData[cmdData](t, replayCreate)
+		if replayOpened.SessionID != opened.SessionID || replayOpened.Version != 1 || replayOpened.CorrelationID != "corr-create" {
+			t.Fatalf("replayed create %+v", replayOpened)
+		}
+		sess := loadSession(t, h, opened.SessionID, "corr-get-1")
+		if sess.Version != 1 || sess.State != string(engine.SessionCreated) || sess.Snapshot != snap || len(sess.Decisions) != 0 {
+			t.Fatalf("session %+v", sess)
+		}
+
+		decision := localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "checked", Snapshot: snap}
+		first := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "cmd-d", version: version(1), session: opened.SessionID,
+			corr: "corr-d", payload: decision,
+		})
+		assertOK(t, first)
+		if mustData[cmdData](t, first).Version != 2 || mustData[cmdData](t, first).CorrelationID != "corr-d" {
+			t.Fatalf("decision %+v", mustData[cmdData](t, first))
+		}
+		second := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "cmd-e", version: version(2), session: opened.SessionID,
+			corr: "corr-e", payload: localapi.DecisionPayload{NodeID: "n2", Status: "human_review", Reason: "also", Snapshot: snap},
+		})
+		assertOK(t, second)
+		lost := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "cmd-d", version: version(1), session: opened.SessionID,
+			corr: "corr-d-retry", payload: decision,
+		})
+		assertOK(t, lost)
+		lostData := mustData[cmdData](t, lost)
+		if lost.CorrelationID != "corr-d-retry" || lostData.CorrelationID != "corr-d" || lostData.Version != 2 {
+			t.Fatalf("lost response envelope %s data %+v", lost.CorrelationID, lostData)
+		}
+		sess = loadSession(t, h, opened.SessionID, "corr-get-2")
+		if sess.Version != 3 || len(sess.Decisions) != 2 || sess.Decisions[0].NodeID != "n1" || sess.Decisions[0].Snapshot != snap {
+			t.Fatalf("after replay %+v", sess)
+		}
+
+		stale := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "cmd-stale", version: version(1), session: opened.SessionID,
+			corr: "corr-stale", payload: localapi.DecisionPayload{NodeID: "n3", Status: "human_review", Reason: "late", Snapshot: snap},
+		})
+		assertCode(t, stale, http.StatusConflict, localapi.CodeVersionConflict, "command id")
+		if stale.CorrelationID != "corr-stale" {
+			t.Fatalf("conflict correlation %s", stale.CorrelationID)
+		}
+		sess = loadSession(t, h, opened.SessionID, "corr-get-3")
+		if sess.Version != 3 || len(sess.Decisions) != 2 {
+			t.Fatalf("version conflict wrote %+v", sess)
+		}
+
+		clash := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "cmd-d", version: version(3), session: opened.SessionID,
+			corr: "corr-clash", payload: localapi.DecisionPayload{NodeID: "n9", Status: "human_review", Reason: "other", Snapshot: snap},
+		})
+		assertCode(t, clash, http.StatusConflict, localapi.CodeIdempotencyConflict, "command id")
+		sess = loadSession(t, h, opened.SessionID, "corr-get-4")
+		if len(sess.Decisions) != 2 || sess.Decisions[0].NodeID != "n1" {
+			t.Fatalf("idempotency wrote %+v", sess.Decisions)
+		}
+
+		next := snap
+		next.HeadSHA = "head-2"
+		updated := postCall(t, h, stageCall{
+			kind: localapi.CommandUpdateSnapshot, id: "cmd-u", version: version(3), session: opened.SessionID,
+			corr: "corr-u", payload: localapi.UpdateSnapshotPayload{Snapshot: next},
+		})
+		assertOK(t, updated)
+		if updated.Snapshot == nil || updated.Snapshot.HeadSHA != "head-2" || mustData[cmdData](t, updated).Version != 4 {
+			t.Fatalf("update %+v data %+v", updated.Snapshot, mustData[cmdData](t, updated))
+		}
+		later := snap
+		later.HeadSHA = "head-3"
+		rejected := postCall(t, h, stageCall{
+			kind: localapi.CommandUpdateSnapshot, id: "cmd-u2", version: version(3), session: opened.SessionID,
+			corr: "corr-u2", payload: localapi.UpdateSnapshotPayload{Snapshot: later},
+		})
+		assertCode(t, rejected, http.StatusConflict, localapi.CodeVersionConflict, "command id")
+		sess = loadSession(t, h, opened.SessionID, "corr-get-5")
+		if sess.Version != 4 || sess.Snapshot.HeadSHA != "head-2" || len(sess.Decisions) != 2 || sess.Decisions[0].Snapshot != snap {
+			t.Fatalf("snapshot overwrite %+v", sess)
+		}
+	})
+
+	t.Run("agent_permissions", func(t *testing.T) {
+		h, _, _ := newStageAPI(t, nil)
+		opened := mustData[cmdData](t, postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "create-agent", corr: "corr-ca",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		}))
+		forged := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "cmd-forge", version: version(1), session: opened.SessionID,
+			corr: "corr-forge", token: agentToken, authorKind: string(review.AuthorHuman),
+			payload: localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "forged", Snapshot: snap},
+		})
+		assertCode(t, forged, http.StatusForbidden, localapi.CodeHumanActorRequired, "human")
+		sess := loadSession(t, h, opened.SessionID, "corr-agent-get")
+		if len(sess.Decisions) != 0 || sess.Version != 1 {
+			t.Fatalf("forged decision stored %+v", sess)
+		}
+		human := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordDecision, id: "cmd-human", version: version(1), session: opened.SessionID,
+			corr: "corr-human", payload: localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "seen", Snapshot: snap},
+		})
+		assertOK(t, human)
+		denied := postCall(t, h, stageCall{
+			kind: localapi.CommandProposeDecision, id: "cmd-human-prop", version: version(2), session: opened.SessionID,
+			corr: "corr-human-prop", payload: localapi.DecisionPayload{NodeID: "n1", Status: "proposed", Snapshot: snap},
+		})
+		assertCode(t, denied, http.StatusForbidden, localapi.CodeAgentActorRequired, "agent")
+		proposed := postCall(t, h, stageCall{
+			kind: localapi.CommandProposeDecision, id: "cmd-prop", version: version(2), session: opened.SessionID,
+			corr: "corr-prop", token: agentToken, authorKind: string(review.AuthorHuman),
+			payload: localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "guess", Snapshot: snap},
+		})
+		assertOK(t, proposed)
+		again := postCall(t, h, stageCall{
+			kind: localapi.CommandProposeDecision, id: "cmd-prop", version: version(2), session: opened.SessionID,
+			corr: "corr-prop-retry", token: agentToken,
+			payload: localapi.DecisionPayload{NodeID: "n1", Status: "human_review", Reason: "guess", Snapshot: snap},
+		})
+		assertOK(t, again)
+		if mustData[cmdData](t, again).Version != 3 || mustData[cmdData](t, again).CorrelationID != "corr-prop" {
+			t.Fatalf("proposal replay %+v", mustData[cmdData](t, again))
+		}
+		sess = loadSession(t, h, opened.SessionID, "corr-agent-get-2")
+		if sess.Version != 3 || len(sess.Decisions) != 2 {
+			t.Fatalf("decisions %+v", sess)
+		}
+		if sess.Decisions[0].Status != "human_review" || sess.Decisions[0].ActorKind != string(review.AuthorHuman) || sess.Decisions[0].ActorID != localapi.HumanActorID {
+			t.Fatalf("human decision %+v", sess.Decisions[0])
+		}
+		if sess.Decisions[1].Status != "proposed" || sess.Decisions[1].ActorKind != string(review.AuthorAgent) || sess.Decisions[1].ActorID != localapi.AgentActorID {
+			t.Fatalf("proposal %+v", sess.Decisions[1])
+		}
+	})
+
+	t.Run("analysis_status_and_replay", func(t *testing.T) {
+		h, _, _ := newStageAPI(t, nil)
+		opened := mustData[cmdData](t, postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "create-job", corr: "corr-cj",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		}))
+		srv := httptest.NewServer(h)
+		t.Cleanup(srv.Close)
+		client := localapi.NewClient(localapi.Endpoint{
+			Port: mustPort(t, srv.URL), Protocol: localapi.ProtocolMajor, InstanceID: instanceID, Token: humanToken,
+		}, nil)
+		jobResp, err := client.Call(context.Background(), localapi.Request{
+			Op: localapi.OpCommand, CorrelationID: "corr-job", CommandID: "cmd-job",
+			ExpectedVersion: version(1), SessionID: opened.SessionID,
+			Kind:    string(localapi.CommandRequestAnalysis),
+			Payload: localapi.RequestAnalysisPayload{AnalysisID: "analysis-1"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if jobResp.StatusCode != http.StatusOK || jobResp.Error != nil || jobResp.CorrelationID != "corr-job" {
+			t.Fatalf("analysis %+v", jobResp.Error)
+		}
+		job := mustData[cmdData](t, jobResp)
+		if job.JobID == "" || job.CorrelationID != "corr-job" || job.SessionID != opened.SessionID {
+			t.Fatalf("job data %+v", job)
+		}
+		retry, err := client.Call(context.Background(), localapi.Request{
+			Op: localapi.OpCommand, CorrelationID: "corr-job-retry", CommandID: "cmd-job",
+			ExpectedVersion: version(9), SessionID: opened.SessionID,
+			Kind:    string(localapi.CommandRequestAnalysis),
+			Payload: localapi.RequestAnalysisPayload{AnalysisID: "analysis-1"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if retry.StatusCode != http.StatusOK || retry.CorrelationID != "corr-job-retry" {
+			t.Fatalf("analysis retry status %d corr %s err %+v", retry.StatusCode, retry.CorrelationID, retry.Error)
+		}
+		retried := mustData[cmdData](t, retry)
+		if retried.JobID != job.JobID || retried.CorrelationID != "corr-job" || retried.Version != 1 {
+			t.Fatalf("analysis replay %+v want job %s", retried, job.JobID)
+		}
+		clash := postCall(t, h, stageCall{
+			kind: localapi.CommandRequestAnalysis, id: "cmd-job", version: version(1), session: opened.SessionID,
+			corr: "corr-job-clash", payload: localapi.RequestAnalysisPayload{AnalysisID: "analysis-2"},
+		})
+		assertCode(t, clash, http.StatusConflict, localapi.CodeIdempotencyConflict, "command id")
+		status := postQuery(t, h, humanToken, "corr-job-status", opened.SessionID, localapi.QueryGetJob, localapi.JobPayload{JobID: job.JobID}, 0)
+		assertOK(t, status)
+		gotJob := mustData[jobData](t, status)
+		if gotJob.JobID != job.JobID || gotJob.AnalysisID != "analysis-1" || gotJob.State != string(engine.JobQueued) || gotJob.SessionID != opened.SessionID {
+			t.Fatalf("job status %+v", gotJob)
+		}
+		cancelled := postCall(t, h, stageCall{
+			kind: localapi.CommandCancelJob, id: "cmd-cancel", version: version(1), session: opened.SessionID,
+			corr: "corr-cancel", payload: localapi.JobPayload{JobID: job.JobID},
+		})
+		assertOK(t, cancelled)
+		status = postQuery(t, h, agentToken, "corr-job-cancelled", opened.SessionID, localapi.QueryGetJob, localapi.JobPayload{JobID: job.JobID}, 0)
+		assertOK(t, status)
+		if mustData[jobData](t, status).State != string(engine.JobCancelled) {
+			t.Fatalf("cancelled %+v", mustData[jobData](t, status))
+		}
+		resumed := postCall(t, h, stageCall{
+			kind: localapi.CommandResumeJob, id: "cmd-resume", version: version(1), session: opened.SessionID,
+			corr: "corr-resume", payload: localapi.JobPayload{JobID: job.JobID},
+		})
+		assertCode(t, resumed, http.StatusConflict, localapi.CodeNoValidCheckpoint, "checkpoint")
+		status = postQuery(t, h, humanToken, "corr-job-still", opened.SessionID, localapi.QueryGetJob, localapi.JobPayload{JobID: job.JobID}, 0)
+		assertOK(t, status)
+		if mustData[jobData](t, status).State != string(engine.JobCancelled) {
+			t.Fatalf("resume changed job %+v", mustData[jobData](t, status))
+		}
+		missing := postQuery(t, h, humanToken, "corr-job-missing", opened.SessionID, localapi.QueryGetJob, localapi.JobPayload{JobID: "job-missing"}, 0)
+		assertCode(t, missing, http.StatusNotFound, localapi.CodeJobNotFound, "job")
+	})
+
+	t.Run("feedback_and_coverage", func(t *testing.T) {
+		h, _, _ := newStageAPI(t, nil)
+		opened := mustData[cmdData](t, postCall(t, h, stageCall{
+			kind: localapi.CommandCreateSession, id: "create-fb", corr: "corr-cf",
+			payload: localapi.CreateSessionPayload{Snapshot: snap},
+		}))
+		feedback := localapi.FeedbackPayload{TargetID: "claim-1", Verdict: engine.FeedbackCorrect, Comment: "looks right", Snapshot: snap}
+		saved := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordFeedback, id: "cmd-fb", version: version(1), session: opened.SessionID,
+			corr: "corr-fb", payload: feedback,
+		})
+		assertOK(t, saved)
+		replay := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordFeedback, id: "cmd-fb", version: version(1), session: opened.SessionID,
+			corr: "corr-fb-retry", payload: feedback,
+		})
+		assertOK(t, replay)
+		if mustData[cmdData](t, replay).CorrelationID != "corr-fb" || mustData[cmdData](t, replay).Version != 2 {
+			t.Fatalf("feedback replay %+v", mustData[cmdData](t, replay))
+		}
+		rejected := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordFeedback, id: "cmd-fb-agent", version: version(2), session: opened.SessionID,
+			corr: "corr-fb-agent", token: agentToken, authorKind: string(review.AuthorHuman),
+			payload: feedback,
+		})
+		assertCode(t, rejected, http.StatusForbidden, localapi.CodeHumanActorRequired, "human")
+		visit := localapi.VisitPayload{NodeID: "n1", Kind: engine.VisitVisited, Depth: "file", Snapshot: snap}
+		visited := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordVisit, id: "cmd-vis", version: version(2), session: opened.SessionID,
+			corr: "corr-vis", payload: visit,
+		})
+		assertOK(t, visited)
+		replayVisit := postCall(t, h, stageCall{
+			kind: localapi.CommandRecordVisit, id: "cmd-vis", version: version(9), session: opened.SessionID,
+			corr: "corr-vis-retry", payload: visit,
+		})
+		assertOK(t, replayVisit)
+		sess := loadSession(t, h, opened.SessionID, "corr-fb-get")
+		if len(sess.Feedback) != 1 || sess.Visits != 1 || sess.Version != 3 {
+			t.Fatalf("feedback session %+v", sess)
+		}
+		if sess.Feedback[0].TargetID != "claim-1" || sess.Feedback[0].Verdict != string(engine.FeedbackCorrect) || sess.Feedback[0].ActorKind != string(review.AuthorHuman) || sess.Feedback[0].ActorID != localapi.HumanActorID || sess.Feedback[0].Snapshot != snap {
+			t.Fatalf("feedback %+v", sess.Feedback[0])
+		}
+		coverage := postQuery(t, h, humanToken, "corr-cov", opened.SessionID, localapi.QueryGetCoverage, nil, 0)
+		assertOK(t, coverage)
+		cov := mustData[covData](t, coverage)
+		if cov.StrictCoverageLabel != "N/A" || cov.Denominator != 0 || cov.VisitedDistinct != 1 {
+			t.Fatalf("coverage %+v", cov)
+		}
+	})
+
+	t.Run("evidence_and_view", func(t *testing.T) {
+		evSnap := review.SnapshotRef{RepoID: "repo", BaseSHA: "base-sha", HeadSHA: "head-sha"}
+		base, head := []byte("A"), []byte("B")
+		baseHash, headHash := contentSHA(base), contentSHA(head)
+		blobs := map[stageBlob][]byte{
+			{side: review.SideBase, path: "Pay.java", hash: baseHash}: base,
+			{side: review.SideHead, path: "Pay.java", hash: headHash}: head,
+		}
+		h, store, src := newStageAPI(t, blobs)
+		_, err := store.Commit(context.Background(), engine.Mutation{
+			Session: engine.SessionAggregate{
+				ID: "sess-ev", Version: 1, State: engine.SessionCreated, Snapshot: evSnap,
+				Graph: review.Graph{
+					SchemaVersion: "1.0", GraphID: "g-evidence", Snapshot: evSnap,
+					Nodes: []review.Node{
+						{
+							ID: "n-pay", Type: review.NodeTypeChange, Title: "Pay",
+							Provenance: review.Provenance{Status: review.StatusUnknown, SchemaVersion: "1.0"},
+						},
+						{
+							ID: "ev-pay", Type: review.NodeTypeEvidence, Subtype: string(review.OutcomeFailed), Title: "PayTest",
+							Before: &review.SourceRef{Snapshot: evSnap, Side: review.SideBase, Path: "Pay.java", ContentHash: baseHash},
+							After:  &review.SourceRef{Snapshot: evSnap, Side: review.SideHead, Path: "Pay.java", ContentHash: headHash},
+						},
+					},
+				},
+			},
+			ExpectedVersion: 0, CommandID: "seed-ev", PayloadHash: "seed-ev",
+			Result: engine.CommandResult{CommandID: "seed-ev", Version: 1},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		nodeResp := postQuery(t, h, humanToken, "corr-node", "sess-ev", localapi.QueryGetNode, localapi.GetNodePayload{NodeID: "n-pay"}, 0)
+		assertOK(t, nodeResp)
+		var node struct {
+			ID         string `json:"id"`
+			Type       string `json:"type"`
+			Title      string `json:"title"`
+			Provenance struct {
+				Status string `json:"status"`
+			} `json:"provenance"`
+		}
+		if err := json.Unmarshal(nodeResp.Data, &node); err != nil {
+			t.Fatal(err)
+		}
+		if node.ID != "n-pay" || node.Type != string(review.NodeTypeChange) || node.Title != "Pay" || node.Provenance.Status != string(review.StatusUnknown) {
+			t.Fatalf("node %+v", node)
+		}
+		viewResp := postQuery(t, h, agentToken, "corr-view", "sess-ev", localapi.QueryGetView, localapi.GetViewPayload{Lens: "goal", FocusID: "n-pay"}, 10)
+		assertOK(t, viewResp)
+		if viewResp.GraphVersion == nil || *viewResp.GraphVersion != 1 || viewResp.Snapshot == nil || *viewResp.Snapshot != evSnap {
+			t.Fatalf("view envelope version %+v snapshot %+v", viewResp.GraphVersion, viewResp.Snapshot)
+		}
+		view := mustData[viewData](t, viewResp)
+		if view.SessionID != "sess-ev" || view.Lens != "goal" || view.GraphVersion != 1 || len(view.AllowedActions) != 1 || view.AllowedActions[0] != "record_decision" {
+			t.Fatalf("view %+v", view)
+		}
+		if len(view.Entries) != 1 || view.Entries[0].ID != "n-pay" || view.Entries[0].Title != "Pay" || view.Entries[0].Provenance != string(review.StatusUnknown) {
+			t.Fatalf("entries %+v", view.Entries)
+		}
+		evResp := postQuery(t, h, humanToken, "corr-ev", "sess-ev", localapi.QueryGetEvidence, localapi.GetEvidencePayload{EvidenceID: "ev-pay"}, 0)
+		assertOK(t, evResp)
+		ev := mustData[evidenceData](t, evResp)
+		if ev.ID != "ev-pay" || ev.Outcome != string(review.OutcomeFailed) || ev.Diff != "--- BASE\n+++ HEAD\n-A\n+B\n" {
+			t.Fatalf("evidence %+v", ev)
+		}
+		if ev.Before == nil || ev.After == nil || ev.Before.Text != "A" || ev.After.Text != "B" || ev.Before.Side != string(review.SideBase) || ev.After.Side != string(review.SideHead) || ev.Before.Path != "Pay.java" {
+			t.Fatalf("sides %+v %+v", ev.Before, ev.After)
+		}
+		if ev.Before.Text == string(src.checkout) || ev.After.Text == string(src.checkout) || src.checkoutReads != 0 {
+			t.Fatalf("checkout reads %d before %q after %q", src.checkoutReads, ev.Before.Text, ev.After.Text)
+		}
+		missing := postQuery(t, h, humanToken, "corr-ev-missing", "sess-ev", localapi.QueryGetEvidence, localapi.GetEvidencePayload{EvidenceID: "ev-missing"}, 0)
+		assertCode(t, missing, http.StatusNotFound, localapi.CodeEvidenceNotFound, "evidence")
 	})
 }
 

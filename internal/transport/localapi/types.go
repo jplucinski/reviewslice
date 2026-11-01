@@ -7,6 +7,7 @@ import (
 	"errors"
 
 	"github.com/jedrz/changegraph/internal/engine"
+	"github.com/jedrz/changegraph/internal/presentation"
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/worker"
 )
@@ -49,6 +50,28 @@ const (
 	CodeDeadline = "DEADLINE"
 	// CodeLoopback means the connection is not from a loopback address.
 	CodeLoopback = "LOOPBACK_ONLY"
+	// CodeVersionConflict means expectedVersion is not the stored session version.
+	CodeVersionConflict = "VERSION_CONFLICT"
+	// CodeIdempotencyConflict means commandId was reused with a different payload.
+	CodeIdempotencyConflict = "IDEMPOTENCY_CONFLICT"
+	// CodeHumanActorRequired means the human credential is required.
+	CodeHumanActorRequired = "HUMAN_ACTOR_REQUIRED"
+	// CodeAgentActorRequired means the agent credential is required.
+	CodeAgentActorRequired = "AGENT_ACTOR_REQUIRED"
+	// CodeStaleSnapshot means the command snapshot is not the session snapshot.
+	CodeStaleSnapshot = "STALE_SNAPSHOT"
+	// CodeRationaleRequired means a waiver or accepted risk has no reason.
+	CodeRationaleRequired = "RATIONALE_REQUIRED"
+	// CodeJobNotFound means the job id is not in this session.
+	CodeJobNotFound = "JOB_NOT_FOUND"
+	// CodeSessionNotFound means the session id is unknown.
+	CodeSessionNotFound = "SESSION_NOT_FOUND"
+	// CodeEvidenceNotFound means the evidence id is not in the session graph.
+	CodeEvidenceNotFound = "EVIDENCE_NOT_FOUND"
+	// CodeNoValidCheckpoint means resume has no validated checkpoint.
+	CodeNoValidCheckpoint = "NO_VALID_CHECKPOINT"
+	// CodeStaleCursor means the query cursor does not match the graph version.
+	CodeStaleCursor = "STALE_CURSOR"
 )
 
 const (
@@ -61,6 +84,15 @@ const (
 	actionDeadline    = "retry the same command id and payload"
 	actionLoopback    = "send the request to 127.0.0.1"
 	actionInvalid     = "correct the request and retry"
+	actionVersion     = "reload the session and submit a new command id"
+	actionIdempotency = "retry the same command id with the original payload"
+	actionHuman       = "use the human credential to record this decision"
+	actionAgent       = "use the agent credential to propose a decision"
+	actionCheckpoint  = "resume a job only when it has a validated checkpoint"
+	actionJob         = "query a job id returned by request_analysis"
+	actionEvidence    = "request an evidence id from the session graph"
+	actionNotFound    = "request an id that belongs to this session"
+	actionCursor      = "reload the view and use the cursor for its graph version"
 )
 
 // ErrRedirect is returned when a response asks the client to follow a redirect.
@@ -214,6 +246,33 @@ type Result struct {
 // Actor is the credential principal. Request.AuthorKind is always empty.
 type Services interface {
 	Dispatch(ctx context.Context, actor engine.Actor, req Request) (Result, error)
+}
+
+// Commands is the engine method family used for commands, job status, and coverage.
+// Actor parameters are the credential principal.
+type Commands interface {
+	CreateSession(ctx context.Context, cmd engine.CreateSessionCommand) (engine.Session, error)
+	RequestAnalysis(ctx context.Context, cmd engine.RequestAnalysisCommand) (engine.JobRef, error)
+	CancelJob(ctx context.Context, id engine.JobID) error
+	ResumeJob(ctx context.Context, id engine.JobID) error
+	RecordDecision(ctx context.Context, cmd engine.DecisionCommand, actor engine.Actor) (engine.CommandResult, error)
+	ProposeDecision(ctx context.Context, cmd engine.DecisionCommand, actor engine.Actor) (engine.CommandResult, error)
+	RecordVisit(ctx context.Context, cmd engine.VisitCommand, actor engine.Actor) (engine.CommandResult, error)
+	RecordFeedback(ctx context.Context, cmd engine.FeedbackCommand, actor engine.Actor) (engine.CommandResult, error)
+	UpdateSnapshot(ctx context.Context, cmd engine.UpdateSnapshotCommand) (engine.CommandResult, error)
+	GetJob(ctx context.Context, id engine.JobID) (engine.Job, error)
+	GetCoverage(ctx context.Context, id engine.SessionID) (engine.CoverageReport, error)
+}
+
+// SessionReader loads one aggregate for get_session and get_node.
+type SessionReader interface {
+	Load(ctx context.Context, id engine.SessionID) (engine.SessionAggregate, error)
+}
+
+// Views is the presentation method family for get_view and get_evidence.
+type Views interface {
+	GetView(ctx context.Context, query presentation.ViewQuery) (presentation.ReviewView, error)
+	GetEvidence(ctx context.Context, session engine.SessionID, id review.EvidenceID) (presentation.EvidenceView, error)
 }
 
 // CreateSessionPayload binds a session to one snapshot identity.

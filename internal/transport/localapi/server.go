@@ -3,7 +3,9 @@ package localapi
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -11,8 +13,10 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/jedrz/changegraph/internal/engine"
+	"github.com/jedrz/changegraph/internal/presentation"
 	"github.com/jedrz/changegraph/internal/review"
 )
 
@@ -147,6 +151,10 @@ func (h *handler) serveCall(w http.ResponseWriter, r *http.Request, actor engine
 	if err != nil {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			writeError(w, http.StatusRequestTimeout, env.CorrelationID, CodeDeadline, true, actionDeadline)
+			return
+		}
+		if status, code, retryable, action, ok := publicFailure(err); ok {
+			writeError(w, status, env.CorrelationID, code, retryable, action)
 			return
 		}
 		writeError(w, http.StatusBadRequest, env.CorrelationID, CodeInvalidInput, false, actionInvalid)
@@ -439,4 +447,668 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(body)
+}
+
+// Dispatcher maps a checked wire call onto one engine or presentation method.
+// The same command id and payload returns the stored result and does not run again.
+type Dispatcher struct {
+	commands Commands
+	sessions SessionReader
+	views    Views
+
+	mu  sync.Mutex
+	log map[string]savedCommand
+}
+
+type savedCommand struct {
+	hash   string
+	result Result
+}
+
+// NewDispatcher binds the engine and presentation families the handler calls.
+func NewDispatcher(commands Commands, sessions SessionReader, views Views) *Dispatcher {
+	return &Dispatcher{
+		commands: commands,
+		sessions: sessions,
+		views:    views,
+		log:      map[string]savedCommand{},
+	}
+}
+
+// Dispatch implements Services. Request.AuthorKind is ignored; actor is the credential.
+func (d *Dispatcher) Dispatch(ctx context.Context, actor engine.Actor, req Request) (Result, error) {
+	if d == nil || d.commands == nil {
+		return Result{}, &Error{Code: CodeUnsupported, SuggestedAction: actionUnsupported}
+	}
+	if err := ctx.Err(); err != nil {
+		return Result{}, err
+	}
+	switch req.Op {
+	case OpCommand:
+		return d.command(ctx, actor, req)
+	case OpQuery:
+		return d.query(ctx, req)
+	default:
+		return Result{}, &Error{Code: CodeUnsupported, SuggestedAction: actionUnsupported}
+	}
+}
+
+func (d *Dispatcher) command(ctx context.Context, actor engine.Actor, req Request) (Result, error) {
+	if req.CommandID == "" {
+		return Result{}, invalidPayload()
+	}
+	hash, err := commandHash(req)
+	if err != nil {
+		return Result{}, err
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if prev, ok := d.log[req.CommandID]; ok {
+		if prev.hash != hash {
+			return Result{}, engine.ErrIdempotencyConflict
+		}
+		return cloneResult(prev.result), nil
+	}
+	if err := d.version(ctx, req); err != nil {
+		return Result{}, err
+	}
+	result, err := d.apply(ctx, actor, req)
+	if err != nil {
+		return Result{}, err
+	}
+	stored := cloneResult(result)
+	d.log[req.CommandID] = savedCommand{hash: hash, result: stored}
+	return cloneResult(stored), nil
+}
+
+func (d *Dispatcher) version(ctx context.Context, req Request) error {
+	if CommandKind(req.Kind) == CommandCreateSession {
+		return nil
+	}
+	if d.sessions == nil {
+		return errors.New("session reader is required")
+	}
+	if req.ExpectedVersion == nil {
+		return invalidPayload()
+	}
+	agg, err := d.sessions.Load(ctx, engine.SessionID(req.SessionID))
+	if err != nil {
+		return err
+	}
+	if agg.State == "" {
+		return presentation.ErrSessionNotFound
+	}
+	if int64(agg.Version) != *req.ExpectedVersion {
+		return engine.ErrVersionConflict
+	}
+	return nil
+}
+
+func (d *Dispatcher) apply(ctx context.Context, actor engine.Actor, req Request) (Result, error) {
+	switch CommandKind(req.Kind) {
+	case CommandCreateSession:
+		p, ok := req.Payload.(CreateSessionPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		sess, err := d.commands.CreateSession(ctx, engine.CreateSessionCommand{
+			CommandID: req.CommandID,
+			Snapshot:  p.Snapshot,
+		})
+		if err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, string(sess.ID), sess.Version, "")
+	case CommandRequestAnalysis:
+		p, ok := req.Payload.(RequestAnalysisPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		ref, err := d.commands.RequestAnalysis(ctx, engine.RequestAnalysisCommand{
+			CommandID:  req.CommandID,
+			SessionID:  engine.SessionID(req.SessionID),
+			AnalysisID: p.AnalysisID,
+		})
+		if err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, req.SessionID, 0, string(ref.ID))
+	case CommandCancelJob:
+		p, ok := req.Payload.(JobPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		if err := d.commands.CancelJob(ctx, engine.JobID(p.JobID)); err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, req.SessionID, 0, p.JobID)
+	case CommandResumeJob:
+		p, ok := req.Payload.(JobPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		if err := d.commands.ResumeJob(ctx, engine.JobID(p.JobID)); err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, req.SessionID, 0, p.JobID)
+	case CommandRecordDecision:
+		p, ok := req.Payload.(DecisionPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		res, err := d.commands.RecordDecision(ctx, decisionCommand(req, p), actor)
+		if err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, req.SessionID, res.Version, "")
+	case CommandProposeDecision:
+		p, ok := req.Payload.(DecisionPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		res, err := d.commands.ProposeDecision(ctx, decisionCommand(req, p), actor)
+		if err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, req.SessionID, res.Version, "")
+	case CommandRecordVisit:
+		p, ok := req.Payload.(VisitPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		res, err := d.commands.RecordVisit(ctx, engine.VisitCommand{
+			CommandID:       req.CommandID,
+			SessionID:       engine.SessionID(req.SessionID),
+			NodeID:          p.NodeID,
+			Lens:            p.Lens,
+			Depth:           p.Depth,
+			Kind:            p.Kind,
+			Projection:      p.Projection,
+			ExpectedVersion: expectedVersion(req),
+			Snapshot:        p.Snapshot,
+		}, actor)
+		if err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, req.SessionID, res.Version, "")
+	case CommandRecordFeedback:
+		p, ok := req.Payload.(FeedbackPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		res, err := d.commands.RecordFeedback(ctx, engine.FeedbackCommand{
+			CommandID:       req.CommandID,
+			SessionID:       engine.SessionID(req.SessionID),
+			TargetID:        p.TargetID,
+			Verdict:         p.Verdict,
+			Comment:         p.Comment,
+			ExpectedVersion: expectedVersion(req),
+			Snapshot:        p.Snapshot,
+		}, actor)
+		if err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, req.SessionID, res.Version, "")
+	case CommandUpdateSnapshot:
+		p, ok := req.Payload.(UpdateSnapshotPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		res, err := d.commands.UpdateSnapshot(ctx, engine.UpdateSnapshotCommand{
+			CommandID: req.CommandID,
+			SessionID: engine.SessionID(req.SessionID),
+			Snapshot:  p.Snapshot,
+		})
+		if err != nil {
+			return Result{}, err
+		}
+		return d.committed(ctx, req, req.SessionID, res.Version, "")
+	default:
+		return Result{}, &Error{Code: CodeUnsupported, SuggestedAction: actionUnsupported}
+	}
+}
+
+func (d *Dispatcher) committed(ctx context.Context, req Request, sessionID string, fallback engine.Version, jobID string) (Result, error) {
+	ver := int64(fallback)
+	var snap *review.SnapshotRef
+	if d.sessions != nil && sessionID != "" {
+		agg, err := d.sessions.Load(ctx, engine.SessionID(sessionID))
+		if err != nil {
+			return Result{}, err
+		}
+		if agg.State != "" {
+			ver = int64(agg.Version)
+			s := agg.Snapshot
+			snap = &s
+		}
+	}
+	if snap == nil {
+		snap = payloadSnapshot(req.Payload)
+	}
+	gv := ver
+	return Result{
+		Data: commandBody{
+			CommandID:     req.CommandID,
+			CorrelationID: req.CorrelationID,
+			SessionID:     sessionID,
+			Version:       ver,
+			JobID:         jobID,
+		},
+		Snapshot:     snap,
+		GraphVersion: &gv,
+	}, nil
+}
+
+func (d *Dispatcher) query(ctx context.Context, req Request) (Result, error) {
+	switch QueryKind(req.Kind) {
+	case QueryGetSession:
+		return d.getSession(ctx, req)
+	case QueryGetJob:
+		p, ok := req.Payload.(JobPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		return d.getJob(ctx, req, p)
+	case QueryGetView:
+		p, ok := req.Payload.(GetViewPayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		return d.getView(ctx, req, p)
+	case QueryGetNode:
+		p, ok := req.Payload.(GetNodePayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		return d.getNode(ctx, req, p)
+	case QueryGetEvidence:
+		p, ok := req.Payload.(GetEvidencePayload)
+		if !ok {
+			return Result{}, invalidPayload()
+		}
+		return d.getEvidence(ctx, req, p)
+	case QueryGetCoverage:
+		return d.getCoverage(ctx, req)
+	default:
+		return Result{}, &Error{Code: CodeUnsupported, SuggestedAction: actionUnsupported}
+	}
+}
+
+func (d *Dispatcher) getSession(ctx context.Context, req Request) (Result, error) {
+	agg, err := d.loadSession(ctx, req.SessionID)
+	if err != nil {
+		return Result{}, err
+	}
+	return sessionResult(agg, sessionData(agg)), nil
+}
+
+func (d *Dispatcher) getNode(ctx context.Context, req Request, p GetNodePayload) (Result, error) {
+	agg, err := d.loadSession(ctx, req.SessionID)
+	if err != nil {
+		return Result{}, err
+	}
+	for _, node := range agg.Graph.Nodes {
+		if node.ID == p.NodeID {
+			return sessionResult(agg, node), nil
+		}
+	}
+	return Result{}, &Error{Code: CodeInvalidInput, SuggestedAction: actionNotFound, err: errors.New("node not found")}
+}
+
+func (d *Dispatcher) getJob(ctx context.Context, req Request, p JobPayload) (Result, error) {
+	job, err := d.commands.GetJob(ctx, engine.JobID(p.JobID))
+	if err != nil {
+		return Result{}, err
+	}
+	if string(job.SessionID) != req.SessionID {
+		return Result{}, engine.ErrJobNotFound
+	}
+	return Result{Data: jobBody{
+		JobID:      string(job.ID),
+		SessionID:  string(job.SessionID),
+		AnalysisID: job.AnalysisID,
+		State:      string(job.State),
+	}}, nil
+}
+
+func (d *Dispatcher) getView(ctx context.Context, req Request, p GetViewPayload) (Result, error) {
+	if d.views == nil {
+		return Result{}, errors.New("presentation is required")
+	}
+	view, err := d.views.GetView(ctx, presentation.ViewQuery{
+		SessionID: engine.SessionID(req.SessionID),
+		Lens:      p.Lens,
+		FocusID:   p.FocusID,
+		Cursor:    req.Cursor,
+		Limit:     req.Limit,
+	})
+	if err != nil {
+		return Result{}, err
+	}
+	return sessionResult(engine.SessionAggregate{
+		Version:  view.GraphVersion,
+		Snapshot: view.Snapshot,
+	}, viewData(view)), nil
+}
+
+func (d *Dispatcher) getEvidence(ctx context.Context, req Request, p GetEvidencePayload) (Result, error) {
+	if d.views == nil {
+		return Result{}, errors.New("presentation is required")
+	}
+	ev, err := d.views.GetEvidence(ctx, engine.SessionID(req.SessionID), p.EvidenceID)
+	if err != nil {
+		return Result{}, err
+	}
+	return Result{Data: evidenceData(ev)}, nil
+}
+
+func (d *Dispatcher) getCoverage(ctx context.Context, req Request) (Result, error) {
+	report, err := d.commands.GetCoverage(ctx, engine.SessionID(req.SessionID))
+	if err != nil {
+		return Result{}, err
+	}
+	snap := report.Snapshot
+	return Result{
+		Data: coverageBody{
+			StrictCoverageLabel: report.StrictCoverageLabel,
+			Denominator:         report.Denominator,
+			ReadinessOK:         report.ReadinessOK,
+			VisitedDistinct:     report.VisitedDistinct,
+		},
+		Snapshot: &snap,
+	}, nil
+}
+
+func (d *Dispatcher) loadSession(ctx context.Context, id string) (engine.SessionAggregate, error) {
+	if d.sessions == nil {
+		return engine.SessionAggregate{}, errors.New("session reader is required")
+	}
+	agg, err := d.sessions.Load(ctx, engine.SessionID(id))
+	if err != nil {
+		return engine.SessionAggregate{}, err
+	}
+	if agg.State == "" {
+		return engine.SessionAggregate{}, presentation.ErrSessionNotFound
+	}
+	return agg, nil
+}
+
+func decisionCommand(req Request, p DecisionPayload) engine.DecisionCommand {
+	return engine.DecisionCommand{
+		CommandID:       req.CommandID,
+		SessionID:       engine.SessionID(req.SessionID),
+		NodeID:          p.NodeID,
+		Status:          p.Status,
+		Reason:          p.Reason,
+		ExpectedVersion: expectedVersion(req),
+		Snapshot:        p.Snapshot,
+		ObligationIDs:   p.ObligationIDs,
+	}
+}
+
+func expectedVersion(req Request) engine.Version {
+	if req.ExpectedVersion == nil {
+		return 0
+	}
+	return engine.Version(*req.ExpectedVersion)
+}
+
+func sessionResult(agg engine.SessionAggregate, data any) Result {
+	snap := agg.Snapshot
+	gv := int64(agg.Version)
+	return Result{Data: data, Snapshot: &snap, GraphVersion: &gv}
+}
+
+func commandHash(req Request) (string, error) {
+	raw, err := json.Marshal(struct {
+		Kind    string `json:"kind"`
+		Session string `json:"sessionId"`
+		Payload any    `json:"payload"`
+	}{Kind: req.Kind, Session: req.SessionID, Payload: req.Payload})
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:]), nil
+}
+
+func cloneResult(in Result) Result {
+	out := in
+	if in.Snapshot != nil {
+		s := *in.Snapshot
+		out.Snapshot = &s
+	}
+	if in.GraphVersion != nil {
+		v := *in.GraphVersion
+		out.GraphVersion = &v
+	}
+	return out
+}
+
+func payloadSnapshot(payload any) *review.SnapshotRef {
+	switch p := payload.(type) {
+	case CreateSessionPayload:
+		s := p.Snapshot
+		return &s
+	case UpdateSnapshotPayload:
+		s := p.Snapshot
+		return &s
+	case DecisionPayload:
+		s := p.Snapshot
+		return &s
+	case VisitPayload:
+		s := p.Snapshot
+		return &s
+	case FeedbackPayload:
+		s := p.Snapshot
+		return &s
+	default:
+		return nil
+	}
+}
+
+func invalidPayload() error {
+	return &Error{Code: CodeInvalidInput, SuggestedAction: actionInvalid, err: errors.New("payload")}
+}
+
+func publicFailure(err error) (status int, code string, retryable bool, action string, ok bool) {
+	switch {
+	case errors.Is(err, engine.ErrVersionConflict):
+		return http.StatusConflict, CodeVersionConflict, false, actionVersion, true
+	case errors.Is(err, engine.ErrIdempotencyConflict):
+		return http.StatusConflict, CodeIdempotencyConflict, false, actionIdempotency, true
+	case errors.Is(err, engine.ErrHumanActorRequired):
+		return http.StatusForbidden, CodeHumanActorRequired, false, actionHuman, true
+	case errors.Is(err, engine.ErrAgentActorRequired):
+		return http.StatusForbidden, CodeAgentActorRequired, false, actionAgent, true
+	case errors.Is(err, engine.ErrNoValidCheckpoint):
+		return http.StatusConflict, CodeNoValidCheckpoint, false, actionCheckpoint, true
+	case errors.Is(err, engine.ErrJobNotFound):
+		return http.StatusNotFound, CodeJobNotFound, false, actionJob, true
+	case errors.Is(err, engine.ErrStaleSnapshot):
+		return http.StatusConflict, CodeStaleSnapshot, false, actionVersion, true
+	case errors.Is(err, engine.ErrRationaleRequired):
+		return http.StatusBadRequest, CodeRationaleRequired, false, actionInvalid, true
+	case errors.Is(err, presentation.ErrEvidenceNotFound):
+		return http.StatusNotFound, CodeEvidenceNotFound, false, actionEvidence, true
+	case errors.Is(err, presentation.ErrSessionNotFound):
+		return http.StatusNotFound, CodeSessionNotFound, false, actionNotFound, true
+	case errors.Is(err, presentation.ErrInvalidCursor):
+		return http.StatusBadRequest, CodeStaleCursor, false, actionCursor, true
+	}
+	var apiErr *Error
+	if errors.As(err, &apiErr) && apiErr.Code != "" {
+		action = apiErr.SuggestedAction
+		if action == "" {
+			action = actionInvalid
+		}
+		return errorStatus(apiErr.Code), apiErr.Code, false, action, true
+	}
+	return 0, "", false, "", false
+}
+
+func errorStatus(code string) int {
+	switch code {
+	case CodeVersionConflict, CodeIdempotencyConflict, CodeStaleSnapshot, CodeNoValidCheckpoint:
+		return http.StatusConflict
+	case CodeHumanActorRequired, CodeAgentActorRequired:
+		return http.StatusForbidden
+	case CodeJobNotFound, CodeSessionNotFound, CodeEvidenceNotFound:
+		return http.StatusNotFound
+	default:
+		return http.StatusBadRequest
+	}
+}
+
+type commandBody struct {
+	CommandID     string `json:"commandId"`
+	CorrelationID string `json:"correlationId"`
+	SessionID     string `json:"sessionId,omitempty"`
+	Version       int64  `json:"version"`
+	JobID         string `json:"jobId,omitempty"`
+}
+
+type sessionBody struct {
+	SessionID string             `json:"sessionId"`
+	Version   int64              `json:"version"`
+	State     string             `json:"state"`
+	Snapshot  review.SnapshotRef `json:"snapshot"`
+	Decisions []decisionBody     `json:"decisions"`
+	Feedback  []feedbackBody     `json:"feedback"`
+	Visits    int                `json:"visits"`
+}
+
+type decisionBody struct {
+	NodeID    string             `json:"nodeId"`
+	Status    string             `json:"status"`
+	ActorKind string             `json:"actorKind"`
+	ActorID   string             `json:"actorId"`
+	Reason    string             `json:"reason,omitempty"`
+	Snapshot  review.SnapshotRef `json:"snapshot"`
+}
+
+type feedbackBody struct {
+	TargetID  string             `json:"targetId"`
+	Verdict   string             `json:"verdict"`
+	Comment   string             `json:"comment,omitempty"`
+	ActorKind string             `json:"actorKind"`
+	ActorID   string             `json:"actorId"`
+	Snapshot  review.SnapshotRef `json:"snapshot"`
+}
+
+type jobBody struct {
+	JobID      string `json:"jobId"`
+	SessionID  string `json:"sessionId"`
+	AnalysisID string `json:"analysisId"`
+	State      string `json:"state"`
+}
+
+type viewBody struct {
+	SessionID      string             `json:"sessionId"`
+	GraphVersion   int64              `json:"graphVersion"`
+	Lens           string             `json:"lens"`
+	Snapshot       review.SnapshotRef `json:"snapshot"`
+	AllowedActions []string           `json:"allowedActions"`
+	Entries        []viewEntryBody    `json:"entries"`
+}
+
+type viewEntryBody struct {
+	ID         string `json:"id"`
+	Type       string `json:"type"`
+	Title      string `json:"title"`
+	Provenance string `json:"provenance"`
+}
+
+type evidenceBody struct {
+	ID      string    `json:"id"`
+	Before  *sideBody `json:"before,omitempty"`
+	After   *sideBody `json:"after,omitempty"`
+	Diff    string    `json:"diff,omitempty"`
+	Outcome string    `json:"outcome"`
+}
+
+type sideBody struct {
+	Side        string `json:"side"`
+	Path        string `json:"path"`
+	ContentHash string `json:"contentHash"`
+	Text        string `json:"text"`
+}
+
+type coverageBody struct {
+	StrictCoverageLabel string `json:"strictCoverageLabel"`
+	Denominator         int    `json:"denominator"`
+	ReadinessOK         bool   `json:"readinessOk"`
+	VisitedDistinct     int    `json:"visitedDistinct"`
+}
+
+func sessionData(agg engine.SessionAggregate) sessionBody {
+	body := sessionBody{
+		SessionID: string(agg.ID),
+		Version:   int64(agg.Version),
+		State:     string(agg.State),
+		Snapshot:  agg.Snapshot,
+		Decisions: make([]decisionBody, 0, len(agg.Decisions)),
+		Feedback:  make([]feedbackBody, 0, len(agg.Feedback)),
+		Visits:    len(agg.Visits),
+	}
+	for _, d := range agg.Decisions {
+		body.Decisions = append(body.Decisions, decisionBody{
+			NodeID:    string(d.NodeID),
+			Status:    d.Status,
+			ActorKind: string(d.Actor.Kind),
+			ActorID:   d.Actor.ID,
+			Reason:    d.Reason,
+			Snapshot:  d.Snapshot,
+		})
+	}
+	for _, f := range agg.Feedback {
+		body.Feedback = append(body.Feedback, feedbackBody{
+			TargetID:  string(f.TargetID),
+			Verdict:   string(f.Verdict),
+			Comment:   f.Comment,
+			ActorKind: string(f.Actor.Kind),
+			ActorID:   f.Actor.ID,
+			Snapshot:  f.Snapshot,
+		})
+	}
+	return body
+}
+
+func viewData(view presentation.ReviewView) viewBody {
+	actions := view.AllowedActions
+	if actions == nil {
+		actions = []string{}
+	}
+	entries := make([]viewEntryBody, 0, len(view.Entries))
+	for _, e := range view.Entries {
+		entries = append(entries, viewEntryBody{
+			ID:         string(e.Node.ID),
+			Type:       string(e.Node.Type),
+			Title:      e.Node.Title,
+			Provenance: string(e.Provenance),
+		})
+	}
+	return viewBody{
+		SessionID:      string(view.SessionID),
+		GraphVersion:   int64(view.GraphVersion),
+		Lens:           view.Lens,
+		Snapshot:       view.Snapshot,
+		AllowedActions: actions,
+		Entries:        entries,
+	}
+}
+
+func evidenceData(ev presentation.EvidenceView) evidenceBody {
+	body := evidenceBody{
+		ID:      string(ev.ID),
+		Diff:    ev.Diff,
+		Outcome: string(ev.Outcome),
+	}
+	if ev.Before != nil {
+		body.Before = &sideBody{Side: string(ev.Before.Side), Path: ev.Before.Path, ContentHash: ev.Before.ContentHash, Text: ev.Before.Text}
+	}
+	if ev.After != nil {
+		body.After = &sideBody{Side: string(ev.After.Side), Path: ev.After.Path, ContentHash: ev.After.ContentHash, Text: ev.After.Text}
+	}
+	return body
 }
