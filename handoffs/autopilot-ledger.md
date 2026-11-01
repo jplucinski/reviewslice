@@ -20,11 +20,11 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 
 | Pole | Wartość |
 |------|---------|
-| Ostatnia aktualizacja | 2026-10-29 |
+| Ostatnia aktualizacja | 2026-11-01 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T37** (następna w kolejce) |
-| Ostatni commit task | 81633c8 (T36) |
-| Notatki reconcile | T36: GetView + TestView exit 0. |
+| Aktywna karta | **T69** (następna w kolejce) |
+| Ostatni commit task | f7b01b0 (T37) |
+| Notatki reconcile | T37: RenderReport + TestReport exit 0. Następna odblokowana: T69 (deps T36, T18, T12 done). |
 
 ## Historia (append)
 
@@ -70,3 +70,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-10-29 | T35 | T35.1 | 18e2cea | T35:check:1 exit 0; T35:check:2 exit 0 | T28 sqlite feedback
 2026-10-29 | T28 | T28.1 | d258a62 | T28:check:1–3 exit 0 | T36
 2026-10-29 | T36 | T36.1 | 81633c8 | T36:check:1 exit 0; T36:check:2 exit 0 | T37
+2026-11-01 | T37 | T37.1 | f7b01b0 | T37:check:1 exit 0; T37:check:2 exit 0 | T69
