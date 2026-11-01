@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-01 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T39** (następna w kolejce) |
-| Ostatni commit task | 765efab (T38) |
-| Notatki reconcile | T38: TestCLI exit 0; vet exit 0; localapi regression exit 0. T39 deps T36, T65, T02 done. |
+| Aktywna karta | **T45** (następna w kolejce) |
+| Ostatni commit task | 0633f52 (T39) |
+| Notatki reconcile | T39: TestColumns, vet, race exit 0. Następna w manifeście: T45. T50 i T70 też odblokowane. |
 
 ## Historia (append)
 
@@ -76,3 +76,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-01 | T65 | T65.2 | cef16ee | TestT65Stage2 exit 0; TestT65Stage1 exit 0; T65:check:1 pending; T65:check:2 pending; T65:check:3 pending | T65.3
 2026-11-01 | T65 | T65.3 | 5aba104 | TestT65Stage3 exit 0; T65:check:1 exit 0; T65:check:2 exit 0; T65:check:3 exit 0 | T38
 2026-11-01 | T38 | T38.1 | 765efab | T38:check:1 exit 0; T38:check:2 exit 0 | T39
+2026-11-01 | T39 | T39.1 | 0633f52 | T39:check:1 exit 0; T39:check:2 exit 0; T39:check:3 exit 0 | T45
