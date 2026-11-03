@@ -11,6 +11,8 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -18,17 +20,19 @@ import (
 	"github.com/jedrz/changegraph/internal/engine"
 	"github.com/jedrz/changegraph/internal/presentation"
 	"github.com/jedrz/changegraph/internal/review"
+	"github.com/jedrz/changegraph/internal/source/git"
 )
 
 // NewHandler serves the loopback wire. Auth, protocol, origin, size, and deadline
 // are decided before Services is called.
 func NewHandler(services Services, credentials Credentials) http.Handler {
-	return &handler{services: services, credentials: credentials}
+	return &handler{services: services, credentials: credentials, graphs: newAuthorGraphs()}
 }
 
 type handler struct {
 	services    Services
 	credentials Credentials
+	graphs      *authorGraphs
 }
 
 func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -58,6 +62,10 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.serveCall(w, r, actor, OpCommand)
 	case r.URL.Path == "/v1/queries" && r.Method == http.MethodPost:
 		h.serveCall(w, r, actor, OpQuery)
+	case r.URL.Path == "/v1/author-graph" && r.Method == http.MethodPost:
+		h.serveAuthorGraph(w, r)
+	case r.URL.Path == "/v1/author-graph" && r.Method == http.MethodGet:
+		h.serveActiveAuthorGraph(w, r)
 	default:
 		writeError(w, http.StatusNotFound, "", CodeUnsupported, false, actionUnsupported)
 	}
@@ -1111,4 +1119,261 @@ func evidenceData(ev presentation.EvidenceView) evidenceBody {
 		body.After = &sideBody{Side: string(ev.After.Side), Path: ev.After.Path, ContentHash: ev.After.ContentHash, Text: ev.After.Text}
 	}
 	return body
+}
+
+const (
+	maxAuthorGraphBytes  int64 = 8 << 20
+	maxAuthorGraphChunks       = 64
+)
+
+var errAuthorGraphTooLarge = errors.New("author graph too large")
+
+type activatedGraph struct {
+	graph review.Graph
+	sum   string
+	bytes int
+}
+
+type graphTransfer struct {
+	count int
+	parts map[int][]byte
+}
+
+type authorGraphs struct {
+	mu        sync.Mutex
+	active    *activatedGraph
+	transfers map[string]*graphTransfer
+}
+
+func newAuthorGraphs() *authorGraphs {
+	return &authorGraphs{transfers: map[string]*graphTransfer{}}
+}
+
+func (h *handler) serveActiveAuthorGraph(w http.ResponseWriter, r *http.Request) {
+	if h.graphs == nil {
+		writeError(w, http.StatusServiceUnavailable, "", CodeUnsupported, true, actionUnsupported)
+		return
+	}
+	writeAuthorReceipt(w, "", h.graphs.current())
+}
+
+func (h *handler) serveAuthorGraph(w http.ResponseWriter, r *http.Request) {
+	if ct := r.Header.Get("Content-Type"); ct != "" && !strings.Contains(ct, "application/json") {
+		writeError(w, http.StatusBadRequest, "", CodeInvalidInput, false, actionInvalid)
+		return
+	}
+	if r.ContentLength > MaxBodyBytes {
+		writeError(w, http.StatusRequestEntityTooLarge, "", CodePayloadTooLarge, false, actionPayload)
+		return
+	}
+	body, err := io.ReadAll(io.LimitReader(r.Body, MaxBodyBytes+1))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "", CodeInvalidInput, false, actionInvalid)
+		return
+	}
+	if int64(len(body)) > MaxBodyBytes {
+		writeError(w, http.StatusRequestEntityTooLarge, "", CodePayloadTooLarge, false, actionPayload)
+		return
+	}
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.DisallowUnknownFields()
+	var env authorGraphRequest
+	if err := dec.Decode(&env); err != nil || dec.More() {
+		writeError(w, http.StatusBadRequest, "", CodeInvalidInput, false, actionInvalid)
+		return
+	}
+	if env.Protocol != ProtocolMajor {
+		writeError(w, http.StatusBadRequest, env.CorrelationID, CodeProtocolMismatch, false, actionUpgrade)
+		return
+	}
+	major, err := schemaMajor(env.SchemaVersion)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, env.CorrelationID, CodeInvalidInput, false, actionInvalid)
+		return
+	}
+	if major != review.SupportedSchemaMajor {
+		writeError(w, http.StatusBadRequest, env.CorrelationID, CodeUnsupportedSchema, false, actionUpgrade)
+		return
+	}
+	if env.CorrelationID == "" {
+		writeError(w, http.StatusBadRequest, "", CodeInvalidInput, false, actionInvalid)
+		return
+	}
+	if h.graphs == nil {
+		writeError(w, http.StatusServiceUnavailable, env.CorrelationID, CodeUnsupported, true, actionUnsupported)
+		return
+	}
+	receipt, err := h.graphs.accept(r.Context(), env.Payload)
+	if err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			writeError(w, http.StatusRequestTimeout, env.CorrelationID, CodeDeadline, true, actionDeadline)
+			return
+		}
+		if errors.Is(err, errAuthorGraphTooLarge) {
+			writeError(w, http.StatusRequestEntityTooLarge, env.CorrelationID, CodePayloadTooLarge, false, actionPayload)
+			return
+		}
+		writeError(w, http.StatusBadRequest, env.CorrelationID, CodeInvalidInput, false, actionInvalid)
+		return
+	}
+	writeAuthorReceipt(w, env.CorrelationID, receipt)
+}
+
+func writeAuthorReceipt(w http.ResponseWriter, correlationID string, receipt AuthorGraphReceipt) {
+	raw, err := json.Marshal(receipt)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, correlationID, CodeInvalidInput, false, actionInvalid)
+		return
+	}
+	writeJSON(w, http.StatusOK, Response{
+		Protocol:      ProtocolMajor,
+		SchemaVersion: SchemaVersion,
+		CorrelationID: correlationID,
+		Data:          raw,
+	})
+}
+
+func (s *authorGraphs) current() AuthorGraphReceipt {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.receiptLocked()
+}
+
+func (s *authorGraphs) accept(ctx context.Context, p AuthorGraphPayload) (AuthorGraphReceipt, error) {
+	if err := ctx.Err(); err != nil {
+		return AuthorGraphReceipt{}, err
+	}
+	if p.Path != "" {
+		raw, err := readAuthorGraphFile(p.WorkspaceRoot, p.Path)
+		if err != nil {
+			return AuthorGraphReceipt{}, err
+		}
+		if err := ctx.Err(); err != nil {
+			return AuthorGraphReceipt{}, err
+		}
+		return s.activate(raw)
+	}
+	if p.Count <= 1 {
+		return s.activate(p.Chunk)
+	}
+	return s.addChunk(p.TransferID, p.Index, p.Count, p.Chunk)
+}
+
+func (s *authorGraphs) activate(raw []byte) (AuthorGraphReceipt, error) {
+	if int64(len(raw)) > maxAuthorGraphBytes {
+		return AuthorGraphReceipt{}, errAuthorGraphTooLarge
+	}
+	g, err := parseAuthorGraph(raw)
+	if err != nil {
+		return AuthorGraphReceipt{}, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.setActiveLocked(raw, g), nil
+}
+
+func (s *authorGraphs) addChunk(id string, index, count int, part []byte) (AuthorGraphReceipt, error) {
+	if id == "" || count < 2 || count > maxAuthorGraphChunks || index < 0 || index >= count {
+		return AuthorGraphReceipt{}, errors.New("author graph chunk")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	tr, ok := s.transfers[id]
+	if !ok {
+		tr = &graphTransfer{count: count, parts: map[int][]byte{}}
+		s.transfers[id] = tr
+	}
+	if tr.count != count {
+		delete(s.transfers, id)
+		return AuthorGraphReceipt{}, errors.New("author graph chunk")
+	}
+	if prev, exists := tr.parts[index]; exists && !bytes.Equal(prev, part) {
+		delete(s.transfers, id)
+		return AuthorGraphReceipt{}, errors.New("author graph chunk")
+	}
+	tr.parts[index] = append([]byte(nil), part...)
+	if len(tr.parts) < count {
+		return AuthorGraphReceipt{}, nil
+	}
+	var buf bytes.Buffer
+	var total int
+	for i := 0; i < count; i++ {
+		total += len(tr.parts[i])
+		if int64(total) > maxAuthorGraphBytes {
+			delete(s.transfers, id)
+			return AuthorGraphReceipt{}, errAuthorGraphTooLarge
+		}
+	}
+	for i := 0; i < count; i++ {
+		buf.Write(tr.parts[i])
+	}
+	delete(s.transfers, id)
+	g, err := parseAuthorGraph(buf.Bytes())
+	if err != nil {
+		return AuthorGraphReceipt{}, err
+	}
+	return s.setActiveLocked(buf.Bytes(), g), nil
+}
+
+func (s *authorGraphs) setActiveLocked(raw []byte, g review.Graph) AuthorGraphReceipt {
+	sum := sha256.Sum256(raw)
+	s.active = &activatedGraph{
+		graph: g,
+		sum:   hex.EncodeToString(sum[:]),
+		bytes: len(raw),
+	}
+	return s.receiptLocked()
+}
+
+func (s *authorGraphs) receiptLocked() AuthorGraphReceipt {
+	if s.active == nil {
+		return AuthorGraphReceipt{}
+	}
+	return AuthorGraphReceipt{
+		Activated: true,
+		GraphID:   string(s.active.graph.GraphID),
+		SHA256:    s.active.sum,
+		Bytes:     s.active.bytes,
+	}
+}
+
+func readAuthorGraphFile(root, rel string) ([]byte, error) {
+	if strings.TrimSpace(root) == "" || strings.TrimSpace(rel) == "" {
+		return nil, errors.New("author graph path")
+	}
+	if err := git.ValidatePath(root, rel); err != nil {
+		return nil, err
+	}
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		return nil, err
+	}
+	f, err := os.Open(filepath.Join(abs, filepath.FromSlash(rel)))
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, maxAuthorGraphBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(raw)) > maxAuthorGraphBytes {
+		return nil, errAuthorGraphTooLarge
+	}
+	return raw, nil
+}
+
+func parseAuthorGraph(raw []byte) (review.Graph, error) {
+	var g review.Graph
+	if err := json.Unmarshal(raw, &g); err != nil {
+		return review.Graph{}, err
+	}
+	major, err := schemaMajor(g.SchemaVersion)
+	if err != nil || major != review.SupportedSchemaMajor {
+		return review.Graph{}, errors.New("author graph schema")
+	}
+	if diags := review.ValidateStructure(g); len(diags) != 0 {
+		return review.Graph{}, errors.New(diags[0].Code)
+	}
+	return g, nil
 }

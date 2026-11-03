@@ -383,3 +383,30 @@ type wireEnvelope struct {
 	Limit           int                 `json:"limit,omitempty"`
 	AuthorKind      string              `json:"authorKind,omitempty"`
 }
+
+// AuthorGraphPayload is one inline chunk or a workspace-relative file.
+// Path is repository-relative. The server checks it with git.ValidatePath.
+type AuthorGraphPayload struct {
+	WorkspaceRoot string `json:"workspaceRoot,omitempty"`
+	Path          string `json:"path,omitempty"`
+	TransferID    string `json:"transferId,omitempty"`
+	Index         int    `json:"index"`
+	Count         int    `json:"count"`
+	Chunk         []byte `json:"chunk,omitempty"`
+}
+
+// AuthorGraphReceipt is the activation result. The graph body is not echoed.
+type AuthorGraphReceipt struct {
+	Activated bool   `json:"activated"`
+	GraphID   string `json:"graphId,omitempty"`
+	SHA256    string `json:"sha256,omitempty"`
+	Bytes     int    `json:"bytes,omitempty"`
+}
+
+// authorGraphRequest is the POST /v1/author-graph document.
+type authorGraphRequest struct {
+	Protocol      int                `json:"protocol"`
+	SchemaVersion string             `json:"schemaVersion"`
+	CorrelationID string             `json:"correlationId"`
+	Payload       AuthorGraphPayload `json:"payload"`
+}
