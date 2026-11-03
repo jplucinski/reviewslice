@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-01 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T47** (następna w kolejce) |
-| Ostatni commit task | 40b470e (T46) |
-| Notatki reconcile | T46 done. TestCLI/exit_codes zaktualizowany: mcp exit 0, doctor zostaje exit 3. Następna w manifeście: T47. T50 i T70 też odblokowane. |
+| Aktywna karta | **T48** (następna w kolejce) |
+| Ostatni commit task | 535166c (T47) |
+| Notatki reconcile | T47: TestAuthorGraph, TestSemanticAPI, localapi, vet exit 0. Następna: T48 (kwalifikacja, command null). T50 i T70 też odblokowane. |
 
 ## Historia (append)
 
@@ -80,3 +80,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-01 | — | pauza | 10674de | T45 przerwane przed checkiem | T45.1
 2026-11-03 | T45 | T45.1 | 009cbcf | T45:check:1 exit 0; T45:check:2 exit 0 | T46
 2026-11-03 | T46 | T46.1 | 40b470e | T46:check:1 exit 0; T46:check:2 exit 0; T46:check:3 exit 0; TestCLI exit 0 | T47
+2026-11-03 | T47 | T47.1 | 535166c | T47:check:1 exit 0; T47:check:2 exit 0 | T48
