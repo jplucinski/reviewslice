@@ -22,9 +22,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-01 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **pauza** przed T45.1 |
-| Ostatni commit task | 0633f52 (T39) |
-| Notatki reconcile | Pauza na prośbę użytkownika. T45 niezacommitowane: tylko `internal/agent/service_test.go` (pakiet się nie buduje, brak `service.go`). Nie traktować jako done. Wznowienie: T45.1 na czystym drzewie albo od tego testu. T50 i T70 też odblokowane. |
+| Aktywna karta | **T46** (następna w kolejce) |
+| Ostatni commit task | 009cbcf (T45) |
+| Notatki reconcile | T45: TestSemanticAPI i vet exit 0. Następna w manifeście: T46. T47, T50 i T70 też odblokowane. |
 
 ## Historia (append)
 
@@ -77,4 +77,5 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-01 | T65 | T65.3 | 5aba104 | TestT65Stage3 exit 0; T65:check:1 exit 0; T65:check:2 exit 0; T65:check:3 exit 0 | T38
 2026-11-01 | T38 | T38.1 | 765efab | T38:check:1 exit 0; T38:check:2 exit 0 | T39
 2026-11-01 | T39 | T39.1 | 0633f52 | T39:check:1 exit 0; T39:check:2 exit 0; T39:check:3 exit 0 | T45
-2026-11-01 | — | pauza | 10674de | T45 przerwane przed checkiem | T45.1 |
+2026-11-01 | — | pauza | 10674de | T45 przerwane przed checkiem | T45.1
+2026-11-03 | T45 | T45.1 | 009cbcf | T45:check:1 exit 0; T45:check:2 exit 0 | T46
