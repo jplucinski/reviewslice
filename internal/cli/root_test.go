@@ -232,10 +232,13 @@ func assertExitCodes(t *testing.T, bin string) {
 		t.Fatalf("version exit %d stdout %q stderr %s", code, stdout, stderr)
 	}
 
-	code, _, stderr = runCLI(t, bin, env, false, 15*time.Second, "mcp")
-	if code != 3 || !strings.Contains(stderr, "NOT_AVAILABLE") || !strings.Contains(stderr, "next:") {
+	mcpState := filepath.Join(t.TempDir(), "mcp-state")
+	stopWorkerOnCleanup(t, mcpState)
+	code, stdout, stderr = runCLI(t, bin, env, false, 15*time.Second, "mcp", "--state-dir", mcpState)
+	if code != 0 || strings.Contains(stderr, "NOT_AVAILABLE") || !strings.Contains(stderr, "mcp-stderr") {
 		t.Fatalf("mcp exit %d stderr %s", code, stderr)
 	}
+	assertNoCredential(t, mcpState, stdout, stderr)
 	code, _, stderr = runCLI(t, bin, env, false, 15*time.Second, "doctor")
 	if code != 3 || !strings.Contains(stderr, "NOT_AVAILABLE") || !strings.Contains(stderr, "next:") {
 		t.Fatalf("doctor exit %d stderr %s", code, stderr)

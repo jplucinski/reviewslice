@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -10,8 +11,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jedrz/changegraph/internal/adapters/mcp"
 	"github.com/jedrz/changegraph/internal/adapters/openrouter"
 	"github.com/jedrz/changegraph/internal/adapters/sqlite"
+	"github.com/jedrz/changegraph/internal/agent"
 	"github.com/jedrz/changegraph/internal/analysis"
 	"github.com/jedrz/changegraph/internal/cli"
 	"github.com/jedrz/changegraph/internal/engine"
@@ -235,10 +238,94 @@ func newRootCommand() *cobra.Command {
 		Serve:   serveFromCLI,
 	})
 	root.AddCommand(versionCommand())
+	wireMCP(root)
 	return root
 }
 
+func wireMCP(root *cobra.Command) {
+	for _, cmd := range root.Commands() {
+		if cmd.Name() != "mcp" {
+			continue
+		}
+		cmd.Short = "Serve the semantic API over MCP stdio"
+		cmd.RunE = runMCP
+		return
+	}
+}
+
+func runMCP(cmd *cobra.Command, _ []string) error {
+	ctx := cmd.Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	dir, err := mcpStateDir(cmd)
+	if err != nil {
+		return &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "STATE",
+			Description:     err.Error(),
+			SuggestedAction: "pass a usable --state-dir",
+		}
+	}
+	client, err := connectAgent(ctx, dir)
+	if err != nil {
+		return &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "MCP",
+			Description:     err.Error(),
+			SuggestedAction: "start the worker and retry",
+		}
+	}
+	server := mcp.NewServer(agent.New(agent.NewClient(client)), agent.AgentPrincipal{ID: localapi.AgentActorID}, os.Stderr)
+	if err := mcp.RunStdio(ctx, server); err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, io.EOF) {
+		return &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "MCP",
+			Description:     err.Error(),
+			SuggestedAction: "retry the mcp command",
+		}
+	}
+	return nil
+}
+
+func mcpStateDir(cmd *cobra.Command) (string, error) {
+	dir, err := cmd.Flags().GetString("state-dir")
+	if err != nil {
+		return "", err
+	}
+	if dir == "" {
+		repo, err := cmd.Flags().GetString("repo")
+		if err != nil {
+			return "", err
+		}
+		if repo == "" {
+			repo = "."
+		}
+		abs, err := filepath.Abs(repo)
+		if err != nil {
+			return "", err
+		}
+		return filepath.Join(filepath.Clean(abs), ".changegraph"), nil
+	}
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Clean(abs), nil
+}
+
 func connectWorker(ctx context.Context, dir string) (*localapi.Client, error) {
+	return connectLoopback(ctx, dir, false)
+}
+
+func connectAgent(ctx context.Context, dir string) (*localapi.Client, error) {
+	return connectLoopback(ctx, dir, true)
+}
+
+func connectLoopback(ctx context.Context, dir string, agentChannel bool) (*localapi.Client, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -250,6 +337,12 @@ func connectWorker(ctx context.Context, dir string) (*localapi.Client, error) {
 		return nil, err
 	}
 	tokenPath := ep.Credentials.Human
+	if agentChannel {
+		tokenPath = ep.Credentials.Agent
+	}
+	if tokenPath == "" {
+		return nil, errors.New("credential file is required")
+	}
 	if !filepath.IsAbs(tokenPath) {
 		tokenPath = filepath.Join(dir, tokenPath)
 	}
