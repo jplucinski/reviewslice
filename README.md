@@ -102,9 +102,10 @@ Autopilot to **tryb koordynowany**: Ty dajesz sygnał startu; agent sam wybiera 
 |------------|------|
 | Cisza | Między kartami nie dostajesz raportów „co dalej?” — agent leci kolejką. |
 | Jeden subagent / karta | Implementacja w izolowanym subagencie: karta, `allowedPaths` i check, bez historii czatu. |
-| Commit | **Jedna ukończona karta = jeden commit** (hooki pre-commit bez `--no-verify`). |
+| Commit | **Jedna ukończona karta = jeden commit** (hooki pre-commit bez `--no-verify`): kod, `status` w `docs/contexts/Tnn.json` i wiersz ledgera. |
 | Bez push/PR | Dopóki wyraźnie nie poprosisz (`push`, `zrób PR`). |
-| Kontakt | Tylko przy **BLOCKED**: brak decyzji, secretów, czerwone checki po poprawkach, sprzeczny spec, brak artefaktu od innej karty. |
+| Kontakt | Tylko przy **BLOCKED**. Wiadomość kończy się jedną decyzją tak/nie i ścieżką albo brakiem, który odblokowuje. Inna odpowiedź powtarza tę decyzję i nie poszerza `allowedPaths`. |
+| Pauza | `pause` / `stop` zapisuje `git status --short` w ledgerze i commituje tylko ledger. Niedokończona karta nie jest `done`. |
 
 ### Przydatne komendy poza autopilotem
 
@@ -115,7 +116,12 @@ stop                        → zatrzymaj po bieżącej karcie
 commituj tylko T03          → jednorazowa karta bez pełnej kolejki
 ```
 
-(Słowo **`stop`** i warianty to konwencja z czatu — agent powinien dokończyć bieżącą kartę albo przerwać na najbliższym bezpiecznym punkcie, zależnie od tego, co napiszesz.)
+`pause` i `stop` przerywają na najbliższym bezpiecznym punkcie i zostawiają w ledgerze `git status --short`.
+
+### Bramki przed subagentem
+
+- Karta, która zastępuje stub, ma w `allowedPaths` test konsumenta ze starą asercją. Brak tej ścieżki zatrzymuje kolejkę: `Dodać <ścieżka> do allowedPaths tej karty? tak/nie`.
+- Kwalifikacja z `command: null` startuje, gdy pakiet nazywa komendę próby. Inaczej karta zostaje `planned`, a BLOCKED nazywa brakującą komendę, host albo fixture.
 
 ### Gdzie śledzić postęp
 
@@ -127,7 +133,7 @@ commituj tylko T03          → jednorazowa karta bez pełnej kolejki
 1. Przeczytaj [AGENTS.md](AGENTS.md).
 2. Jedna karta `docs/tasks/Tnn.md`. Z manifestu tylko `allowedPaths` i `requiredChecks`.
 3. Poprawiaj kod, aż check skończy się kodem 0. Podaj id, komendę i exit code.
-4. W trybie autopilot: krótka notatka w [handoffs/autopilot-ledger.md](handoffs/autopilot-ledger.md), commit po zielonym checku, bez pytania między kartami.
+4. W trybie autopilot: przed subagentem sprawdź bramki w [handoffs/autopilot-ledger.md](handoffs/autopilot-ledger.md). Po zielonym checku jeden commit (kod, status, wiersz ledgera), bez pytania między kartami.
 
 ## Linki
 

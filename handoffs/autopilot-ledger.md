@@ -4,27 +4,32 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 
 ## Polityka commitów
 
-- **Każda ukończona karta (task)** kończy się **jednym commitem** na bieżącej gałęzi (pre-commit hooki bez `--no-verify`).
+- **Każda ukończona karta (task)** kończy się **jednym commitem** na bieżącej gałęzi (pre-commit hooki bez `--no-verify`). W tym samym commicie są pliki karty, `status` w `docs/contexts/Tnn.json` i wiersz tego ledgera. Osobny commit ledgera nie powstaje.
 - Commit tylko gdy required checks karty są zielone (patrz AGENTS.md pkt 4). Handoff i plik `handoffs/Tnn/` (contract/fixture/evidence) **nie są** warunkiem commitu — piszemy je tylko na osobną prośbę (AGENTS.md pkt 6).
 - Status karty aktualizuje się w `docs/contexts/Tnn.json` (pole `status`), nie w pliku handoffu.
 - **Bez push/PR** bez osobnej prośby.
+- **Pauza** (`pause`, `stop`): wpisz w ten ledger wynik `git status --short` i zacommituj tylko ledger. Pliki karty zostają niezacommitowane, dopóki required checks nie są zielone. Status nie przechodzi na `done`.
 
 ## Kolejka (algorytm)
 
 1. `reconcile`: `docs/contexts/Tnn.json` (`status`) vs `docs/TASK-MANIFEST.json`; `handoffs/Tnn/` nie jest źródłem statusu.
 2. Następna karta: deps z `docs/TASK-MANIFEST.json` spełnione, status ≠ `done`, sensowny priorytet (odblokowanie E0, potem manifest).
-3. Subagent dostaje: `docs/tasks/Tnn.md`, `docs/contexts/Tnn.json`, aktywny packet, allowed paths, checks; **nie** dziedziczy historii czatu; nie pisze handoffu.
-4. Po subagenicie: uruchom checks z manifestu, ustaw `status` w `docs/contexts/Tnn.json`, zaktualizuj ten plik, commit, następna karta.
+3. Bramki przed subagentem:
+   - **Stub.** Karta, która zastępuje dotychczasową komendę albo stub, ma w `allowedPaths` test konsumenta z tą asercją. Brak tej ścieżki: nie uruchamiaj subagenta. BLOCKED kończy się decyzją `Dodać <ścieżka> (asercja <nazwa>) do allowedPaths tej karty? tak/nie`.
+   - **Kwalifikacja.** Gdy każdy required check ma `command: null`, pakiet musi nazywać komendę próby. Brak komendy, hosta albo fixture: nie uruchamiaj subagenta, status zostaje `planned`, BLOCKED nazywa ten brak.
+4. Subagent dostaje: `docs/tasks/Tnn.md`, `docs/contexts/Tnn.json`, aktywny packet, allowed paths, checks; **nie** dziedziczy historii czatu; nie pisze handoffu.
+5. Po subagencie: uruchom checks z manifestu. Zielone: ustaw `status` w `docs/contexts/Tnn.json`, dopisz wiersz tego ledgera, jeden commit (kod + status + ledger), następna karta.
+6. **BLOCKED** kończy się jedną decyzją tak/nie oraz ścieżką albo brakiem, który ją odblokowuje. Odpowiedź inna niż tak/nie powtarza tę decyzję i nie daje zapisu poza `allowedPaths`.
 
 ## Stan
 
 | Pole | Wartość |
 |------|---------|
-| Ostatnia aktualizacja | 2026-11-01 |
+| Ostatnia aktualizacja | 2026-11-04 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
 | Aktywna karta | **T48** (następna w kolejce) |
 | Ostatni commit task | 535166c (T47) |
-| Notatki reconcile | T47: TestAuthorGraph, TestSemanticAPI, localapi, vet exit 0. Następna: T48 (kwalifikacja, command null). T50 i T70 też odblokowane. |
+| Notatki reconcile | T47 zielone (535166c). T48 zostaje `planned`: `T48:qualification` ma `command: null`, a pakiet nie nazywa komendy próby. Nie dispatchuj, dopóki próba nie jest nazwana. T50 i T70 też odblokowane. |
 
 ## Historia (append)
 
