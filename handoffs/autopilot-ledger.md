@@ -27,9 +27,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-06 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T51** (akceptacja ręczna, następny commit) |
-| Ostatni commit task | ten commit (T48) |
-| Notatki reconcile | T48 `done` przez ręczną akceptację właściciela 2026-11-06. Próba nie uruchomiona; `command` pozostaje `null`. T51 ma ten sam rodzaj akceptacji i idzie w następnym commicie. |
+| Aktywna karta | **T53** (następna z komendą próby) |
+| Ostatni commit task | ten commit (T51) |
+| Notatki reconcile | T48 i T51 `done` przez ręczną akceptację właściciela 2026-11-06. Próby nie uruchomiono; `command` pozostaje `null`. T52 i T60 zostają `planned`: ich `qualification` ma `command: null` i nie zostały objęte tą akceptacją. T53 ma komendy i spełnione zależności (T28, T51, T65). |
 
 ## Historia (append)
 
@@ -96,4 +96,5 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-06 | T43 | T43.1 | ten commit | T43:check:1 exit 0; T43:check:2 exit 0 | T44
 2026-11-06 | T44 | T44.1+2 | ten commit | T44:check:1 exit 0; T44:check:2 exit 0 | T49
 2026-11-06 | T49 | T49.1+2 | ten commit | T49:check:1 exit 0; T49:check:2 exit 0; T49:check:3 exit 0; T49:check:4 exit 0 | BLOCKED T51
-2026-11-06 | T48 | manual | ten commit | T48:qualification akceptacja ręczna, próba nieuruchomiona | T51
+2026-11-06 | T48 | manual | fed07d0 | T48:qualification akceptacja ręczna, próba nieuruchomiona | T51
+2026-11-06 | T51 | manual | ten commit | T51:qualification akceptacja ręczna, próba nieuruchomiona | T53
