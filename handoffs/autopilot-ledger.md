@@ -27,9 +27,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-06 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T43** (następna w kolejce) |
-| Ostatni commit task | ten commit (T42) |
-| Notatki reconcile | T42 zielone. T48 zostaje `planned`: `T48:qualification` ma `command: null`. Nie dispatchuj T48, dopóki próba nie jest nazwana. T43 ma spełnione zależności (T39, T40, T41). |
+| Aktywna karta | **T44** (następna w kolejce, etap T44.1) |
+| Ostatni commit task | ten commit (T43) |
+| Notatki reconcile | T43 zielone. T48 zostaje `planned`: `T48:qualification` ma `command: null`. Nie dispatchuj T48, dopóki próba nie jest nazwana. T44 ma spełnione zależności (T42, T25). |
 
 ## Historia (append)
 
@@ -93,3 +93,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-06 | T40 | T40.1 | 94ff75d | T40:check:1 exit 0; T40:check:2 exit 0 | T41
 2026-11-06 | T41 | T41.1 | ten commit | T41:check:1 exit 0; T41:check:2 exit 0 | T42
 2026-11-06 | T42 | T42.1+2+3 | ten commit | T42:check:1 exit 0; T42:check:2 exit 0 | T43
+2026-11-06 | T43 | T43.1 | ten commit | T43:check:1 exit 0; T43:check:2 exit 0 | T44
