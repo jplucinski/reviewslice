@@ -34,6 +34,48 @@ const (
 	ActionFocusNext         ActionID = "focus.next"
 	ActionFocusPrevious     ActionID = "focus.previous"
 	ActionNavigationDismiss ActionID = "navigation.dismiss"
+	ActionViewportLineUp    ActionID = "viewport.line.up"
+	ActionViewportLineDown  ActionID = "viewport.line.down"
+	ActionViewportLeft      ActionID = "viewport.left"
+	ActionViewportRight     ActionID = "viewport.right"
+	ActionViewportPageUp    ActionID = "viewport.page.up"
+	ActionViewportPageDown  ActionID = "viewport.page.down"
+	ActionViewportTop       ActionID = "viewport.top"
+	ActionViewportBottom    ActionID = "viewport.bottom"
+	ActionEvidenceModeNext  ActionID = "evidence.mode.next"
+	ActionEvidenceReturn    ActionID = "evidence.return"
+	ActionSearchCursorLeft  ActionID = "search.cursor.left"
+	ActionSearchCursorRight ActionID = "search.cursor.right"
+	ActionSearchCursorHome  ActionID = "search.cursor.home"
+	ActionSearchCursorEnd   ActionID = "search.cursor.end"
+	ActionSearchDeleteBack  ActionID = "search.delete.backward"
+	ActionSearchDeleteFwd   ActionID = "search.delete.forward"
+	ActionSearchResultPrev  ActionID = "search.result.previous"
+	ActionSearchResultNext  ActionID = "search.result.next"
+	ActionSearchOpenResult  ActionID = "search.open.result"
+	ActionSearchClose       ActionID = "search.close"
+	ActionFilterNext        ActionID = "filter.next"
+	ActionFilterPrevious    ActionID = "filter.previous"
+	ActionFilterToggle      ActionID = "filter.toggle"
+	ActionFilterOptionPrev  ActionID = "filter.option.previous"
+	ActionFilterOptionNext  ActionID = "filter.option.next"
+	ActionFilterActivate    ActionID = "filter.activate"
+	ActionFilterCancel      ActionID = "filter.cancel"
+	ActionHelpLineUp        ActionID = "help.line.up"
+	ActionHelpLineDown      ActionID = "help.line.down"
+	ActionHelpPageUp        ActionID = "help.page.up"
+	ActionHelpPageDown      ActionID = "help.page.down"
+	ActionHelpClose         ActionID = "help.close"
+	ActionFormNext          ActionID = "form.next"
+	ActionFormPrevious      ActionID = "form.previous"
+	ActionFormNewline       ActionID = "form.newline"
+	ActionFormActivate      ActionID = "form.activate"
+	ActionFormToggle        ActionID = "form.toggle"
+	ActionFormCancel        ActionID = "form.cancel"
+	ActionConfirmNext       ActionID = "confirm.next"
+	ActionConfirmPrevious   ActionID = "confirm.previous"
+	ActionConfirmActivate   ActionID = "confirm.activate"
+	ActionConfirmBack       ActionID = "confirm.back"
 )
 
 // InputScope is the surface that owns the current key.
@@ -44,7 +86,32 @@ const (
 	ScopeList InputScope = "list"
 	// ScopeText is an active text field. Browse shortcuts stay inactive there.
 	ScopeText InputScope = "text"
+	// ScopeViewport is the code, diff, and evidence preview.
+	ScopeViewport InputScope = "viewport"
+	// ScopeSearch is the search or palette query field.
+	ScopeSearch InputScope = "search"
+	// ScopeFilter is the filter panel.
+	ScopeFilter InputScope = "filter"
+	// ScopeHelp is the read-only help modal.
+	ScopeHelp InputScope = "help"
+	// ScopeFormField is a single-line form control.
+	ScopeFormField InputScope = "form.field"
+	// ScopeFormRationale is the multiline rationale.
+	ScopeFormRationale InputScope = "form.rationale"
+	// ScopeFormButton is a form button.
+	ScopeFormButton InputScope = "form.button"
+	// ScopeFormCheck is a checkbox or radio control.
+	ScopeFormCheck InputScope = "form.check"
+	// ScopeConfirm is a confirmation modal.
+	ScopeConfirm InputScope = "confirm"
 )
+
+// KeyContext is the priority stack for one key. Modal wins, then a text field, then the panel.
+type KeyContext struct {
+	Modal InputScope
+	Field InputScope
+	Panel InputScope
+}
 
 // BindingSpec is one key, its action, the scope it belongs to, and its help label.
 type BindingSpec struct {
@@ -93,6 +160,47 @@ func ResolveAction(msg tea.KeyPressMsg, scope InputScope, available ActionAvaila
 		return spec.Action, true
 	}
 	return "", false
+}
+
+// DispatchAction applies modal, text, and panel priority and returns one action.
+// A modal or non-text panel consumes keys that do not match, so they do not reach another scope.
+func DispatchAction(msg tea.KeyPressMsg, ctx KeyContext, available ActionAvailability) (ActionID, bool) {
+	scope := ctx.Panel
+	if scope == "" {
+		scope = ScopeList
+	}
+	if ctx.Field != "" {
+		scope = ctx.Field
+	}
+	if ctx.Modal != "" {
+		scope = ctx.Modal
+	}
+	id, ok := ResolveAction(msg, scope, available)
+	if ok {
+		return id, true
+	}
+	if insertsText(scope) || scope == ScopeList {
+		return "", false
+	}
+	return "", true
+}
+
+func insertsText(scope InputScope) bool {
+	switch scope {
+	case ScopeText, ScopeSearch, ScopeFormField, ScopeFormRationale:
+		return true
+	default:
+		return false
+	}
+}
+
+// GuardedQuit returns the quit command when the T42 guard allows it.
+// A nil guard allows the quit. A refusing guard does not force a second quit.
+func GuardedQuit(guard func() bool) tea.Cmd {
+	if guard != nil && !guard() {
+		return nil
+	}
+	return tea.Quit
 }
 
 // ValidateBindings rejects two different uses of the same key inside one scope.

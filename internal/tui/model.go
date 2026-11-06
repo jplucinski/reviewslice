@@ -81,6 +81,9 @@ type Model struct {
 	levels       []column
 	parent       *column
 	logicalFocus string
+	inputScope   InputScope
+	evidenceMode string
+	quitGuard    func() bool
 	graphVersion engine.Version
 	width        int
 	height       int
@@ -156,9 +159,19 @@ func (m Model) View() tea.View {
 	return tea.NewView(lipgloss.JoinVertical(lipgloss.Left, main, status))
 }
 
+// WithInputScope selects the panel scope used when no modal or text field is active.
+func (m Model) WithInputScope(scope InputScope) Model {
+	m.inputScope = scope
+	return m
+}
+
 func (m Model) onKey(k tea.KeyPressMsg) (Model, tea.Cmd) {
-	action, consumed := ResolveAction(k, ScopeList, m.availability())
-	if !consumed {
+	panel := m.inputScope
+	if panel == "" {
+		panel = ScopeList
+	}
+	action, consumed := DispatchAction(k, KeyContext{Panel: panel}, m.availability())
+	if !consumed || action == "" {
 		m.notice = "no binding"
 		return m, nil
 	}
@@ -168,10 +181,15 @@ func (m Model) onKey(k tea.KeyPressMsg) (Model, tea.Cmd) {
 	}
 	switch action {
 	case ActionQuit:
+		cmd := GuardedQuit(m.quitGuard)
+		if cmd == nil {
+			m.notice = "quit held"
+			return m, nil
+		}
 		if m.cancel != nil {
 			m.cancel()
 		}
-		return m, tea.Quit
+		return m, cmd
 	case ActionListPrevious:
 		return m.moveSelection(-1), nil
 	case ActionListNext:
@@ -195,9 +213,58 @@ func (m Model) onKey(k tea.KeyPressMsg) (Model, tea.Cmd) {
 	case ActionNavigationDismiss:
 		m.notice = ""
 		return m, nil
+	case ActionViewportLineUp:
+		m.vp.ScrollUp(1)
+		return m, nil
+	case ActionViewportLineDown:
+		m.vp.ScrollDown(1)
+		return m, nil
+	case ActionViewportLeft:
+		m.vp.ScrollLeft(4)
+		return m, nil
+	case ActionViewportRight:
+		m.vp.ScrollRight(4)
+		return m, nil
+	case ActionViewportPageUp:
+		m.vp.ScrollUp(viewportPage(m.vp.Height()))
+		return m, nil
+	case ActionViewportPageDown:
+		m.vp.ScrollDown(viewportPage(m.vp.Height()))
+		return m, nil
+	case ActionViewportTop:
+		m.vp.GotoTop()
+		return m, nil
+	case ActionViewportBottom:
+		m.vp.GotoBottom()
+		return m, nil
+	case ActionEvidenceModeNext:
+		m.evidenceMode = nextEvidenceMode(m.evidenceMode)
+		m.notice = m.evidenceMode
+		return m, nil
+	case ActionEvidenceReturn:
+		m.inputScope = ScopeList
+		return m, nil
 	default:
 		m.notice = "no binding"
 		return m, nil
+	}
+}
+
+func viewportPage(height int) int {
+	if height <= 1 {
+		return 1
+	}
+	return height - 1
+}
+
+func nextEvidenceMode(cur string) string {
+	switch cur {
+	case "", "BASE":
+		return "HEAD"
+	case "HEAD":
+		return "DIFF"
+	default:
+		return "BASE"
 	}
 }
 
