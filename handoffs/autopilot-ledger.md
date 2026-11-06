@@ -27,9 +27,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-06 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T40** (następna w kolejce) |
-| Ostatni commit task | ten commit (T70) |
-| Notatki reconcile | T70 zielone. T48 zostaje `planned`: `T48:qualification` ma `command: null`. Nie dispatchuj T48, dopóki próba nie jest nazwana. T40 ma spełnione zależności. |
+| Aktywna karta | **T41** (następna w kolejce) |
+| Ostatni commit task | ten commit (T40) |
+| Notatki reconcile | T40 zielone. T48 zostaje `planned`: `T48:qualification` ma `command: null`. Nie dispatchuj T48, dopóki próba nie jest nazwana. T41 ma spełnione zależności. |
 
 ## Historia (append)
 
@@ -89,4 +89,5 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-06 | T50 | T50.1 | 1d54268 | T50:check:1 exit 0; T50:check:2 exit 0 | T70
 2026-11-06 | T70 | T70.1 | 97c7613 | TestKeyRouting/global exit 0; T70:check:1 pending; T70:check:2 exit 0 | T70.2
 2026-11-06 | T70 | T70.2 | 622ef25 | TestKeyRouting/scopes exit 0; T70:check:1 pending; T70:check:2 exit 0 | T70.3
-2026-11-06 | T70 | T70.3 | ten commit | TestHelp exit 0; T70:check:1 exit 0; T70:check:2 exit 0 | T40
+2026-11-06 | T70 | T70.3 | 6765ce5 | TestHelp exit 0; T70:check:1 exit 0; T70:check:2 exit 0 | T40
+2026-11-06 | T40 | T40.1 | ten commit | T40:check:1 exit 0; T40:check:2 exit 0 | T41
