@@ -25,11 +25,11 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 
 | Pole | Wartość |
 |------|---------|
-| Ostatnia aktualizacja | 2026-11-04 |
+| Ostatnia aktualizacja | 2026-11-06 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T48** (następna w kolejce) |
-| Ostatni commit task | 535166c (T47) |
-| Notatki reconcile | T47 zielone (535166c). T48 zostaje `planned`: `T48:qualification` ma `command: null`, a pakiet nie nazywa komendy próby. Nie dispatchuj, dopóki próba nie jest nazwana. T50 i T70 też odblokowane. |
+| Aktywna karta | **T70** (następna w kolejce) |
+| Ostatni commit task | ten commit (T50) |
+| Notatki reconcile | T50 zielone. T48 zostaje `planned`: `T48:qualification` ma `command: null`, a pakiet nie nazywa komendy próby. Nie dispatchuj, dopóki próba nie jest nazwana. T70 ma spełnione zależności i nazwane komendy. |
 
 ## Historia (append)
 
@@ -86,3 +86,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-03 | T45 | T45.1 | 009cbcf | T45:check:1 exit 0; T45:check:2 exit 0 | T46
 2026-11-03 | T46 | T46.1 | 40b470e | T46:check:1 exit 0; T46:check:2 exit 0; T46:check:3 exit 0; TestCLI exit 0 | T47
 2026-11-03 | T47 | T47.1 | 535166c | T47:check:1 exit 0; T47:check:2 exit 0 | T48
+2026-11-06 | T50 | T50.1 | ten commit | T50:check:1 exit 0; T50:check:2 exit 0 | T70
