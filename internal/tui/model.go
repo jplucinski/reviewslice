@@ -157,30 +157,99 @@ func (m Model) View() tea.View {
 }
 
 func (m Model) onKey(k tea.KeyPressMsg) (Model, tea.Cmd) {
-	if (k.Mod.Contains(tea.ModCtrl) && (k.Code == 'c' || k.Code == 'C')) || k.Code == 3 {
+	action, consumed := ResolveAction(k, ScopeList, m.availability())
+	if !consumed {
+		m.notice = "no binding"
+		return m, nil
+	}
+	if reason, blocked := m.availability().Reason(action); blocked {
+		m.notice = reason
+		return m, nil
+	}
+	switch action {
+	case ActionQuit:
 		if m.cancel != nil {
 			m.cancel()
 		}
 		return m, tea.Quit
-	}
-	if k.Code == tea.KeyTab {
-		if k.Mod.Contains(tea.ModShift) {
-			return m.moveFocus(-1), nil
-		}
-		return m.moveFocus(1), nil
-	}
-	switch k.Code {
-	case tea.KeyUp:
+	case ActionListPrevious:
 		return m.moveSelection(-1), nil
-	case tea.KeyDown:
+	case ActionListNext:
 		return m.moveSelection(1), nil
-	case tea.KeyLeft, tea.KeyEscape:
+	case ActionListFirst:
+		return m.moveSelectionTo(0), nil
+	case ActionListLast:
+		return m.moveSelectionTo(1 << 30), nil
+	case ActionListPageUp:
+		return m.moveSelection(-(m.pageSize())), nil
+	case ActionListPageDown:
+		return m.moveSelection(m.pageSize()), nil
+	case ActionFocusNext:
+		return m.moveFocus(1), nil
+	case ActionFocusPrevious:
+		return m.moveFocus(-1), nil
+	case ActionNavigationParent:
 		return m.back(), nil
-	case tea.KeyEnter, tea.KeyRight:
+	case ActionNavigationOpen:
 		return m.descend()
+	case ActionNavigationDismiss:
+		m.notice = ""
+		return m, nil
 	default:
 		m.notice = "no binding"
 		return m, nil
+	}
+}
+
+func (m Model) availability() ActionAvailability {
+	return ActionAvailability{}
+}
+
+func (m Model) pageSize() int {
+	page := m.height / 4
+	if page < 1 {
+		return 1
+	}
+	return page
+}
+
+func (m Model) moveSelectionTo(index int) Model {
+	_, focus, _ := m.layout()
+	switch focus {
+	case idCategories:
+		if len(rootCategories) == 0 {
+			m.notice = "nothing further to open"
+			return m
+		}
+		if index < 0 {
+			index = 0
+		}
+		if index >= len(rootCategories) {
+			index = len(rootCategories) - 1
+		}
+		m.catIndex = index
+		m.catScroll = 0
+		m.notice = ""
+		return m
+	case idParent:
+		m.notice = "already at the top"
+		return m
+	default:
+		col := m.columnPtr(focus)
+		if col == nil || len(col.rows) == 0 {
+			m.notice = "no binding"
+			return m
+		}
+		if index < 0 {
+			index = 0
+		}
+		if index >= len(col.rows) {
+			index = len(col.rows) - 1
+		}
+		col.selected = index
+		col.scroll = 0
+		m.notice = ""
+		return m
 	}
 }
 
