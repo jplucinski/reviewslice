@@ -22,7 +22,7 @@ CI (gofmt, vet, test): [.github/workflows/check.yml](.github/workflows/check.yml
 | **Development** | Budowa produktu: małe karty `T01`–`T70`, kontrakty, checki, handoffy między kartami. |
 | **Runtime** | Analiza cudzego repo → graf (read-only, osobne role). Opis: [docs/HARNESS.md](docs/HARNESS.md) §1. |
 
-Instrukcje dla modeli w każdej sesji Cursor: **[AGENTS.md](AGENTS.md)** (jedna karta, allowed paths, check).
+Instrukcje dla modeli w każdej sesji Cursor: **[AGENTS.md](AGENTS.md)**. Czat z użytkownikiem jest koordynatorem: jedna karta albo jeden etap idzie do jednego subagenta.
 
 ## Jak korzystać z development harnessu
 
@@ -53,7 +53,7 @@ Instrukcje dla modeli w każdej sesji Cursor: **[AGENTS.md](AGENTS.md)** (jedna 
    /task T03.1
    ```
 
-4. Agent czyta kartę, pisze tylko w **`allowedPaths`** i poprawia kod, aż **`requiredChecks`** skończą się kodem 0. W odpowiedzi podaje id, komendę i exit code. Review i handoff tylko na osobną prośbę.
+4. Koordynator nie wczytuje karty. Odpala **jednego subagenta** na to ID. Subagent pisze tylko w **`allowedPaths`** i poprawia kod, aż **`requiredChecks`** skończą się kodem 0. Do czatu wraca id, komenda i exit code. Review i handoff tylko na osobną prośbę.
 
 Alternatywa bez slash command — jedna wiadomość, np.:
 
@@ -130,9 +130,9 @@ commituj tylko T03          → jednorazowa karta bez pełnej kolejki
 
 ## Dla modeli (skrót)
 
-1. Przeczytaj [AGENTS.md](AGENTS.md).
-2. Jedna karta `docs/tasks/Tnn.md`. Z manifestu tylko `allowedPaths` i `requiredChecks`.
-3. Poprawiaj kod, aż check skończy się kodem 0. Podaj id, komendę i exit code.
+1. Przeczytaj [AGENTS.md](AGENTS.md). Czat z użytkownikiem nie implementuje karty.
+2. Jedna karta albo jeden etap = jeden subagent. Prompt mówi, że jest wykonawcą i nie odpala kolejnego.
+3. Wykonawca czyta `docs/tasks/Tnn.md` i z manifestu tylko `allowedPaths` oraz `requiredChecks`. Check do exit code 0. Koordynator dostaje id, komendę i exit code.
 4. W trybie autopilot: przed subagentem sprawdź bramki w [handoffs/autopilot-ledger.md](handoffs/autopilot-ledger.md). Po zielonym checku jeden commit (kod, status, wiersz ledgera), bez pytania między kartami.
 
 ## Linki

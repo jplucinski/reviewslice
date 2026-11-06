@@ -1,6 +1,6 @@
 # Autopilot ledger (koordynator)
 
-Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subagent na kartę/etap**, cisza między kartami, kontakt tylko przy **BLOCKED**.
+Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subagent na kartę/etap**, cisza między kartami, kontakt tylko przy **BLOCKED**. To samo odcięcie kontekstu obowiązuje przy jednej karcie (`/task Tnn`, `Tnn.k`): koordynator nie wczytuje pakietu.
 
 ## Polityka commitów
 
