@@ -83,6 +83,8 @@ type Model struct {
 	logicalFocus string
 	inputScope   InputScope
 	evidenceMode string
+	helpOpen     bool
+	helpScope    InputScope
 	quitGuard    func() bool
 	graphVersion engine.Version
 	width        int
@@ -156,7 +158,15 @@ func (m Model) View() tea.View {
 	if m.notice != "" {
 		status += " | " + m.notice
 	}
-	return tea.NewView(lipgloss.JoinVertical(lipgloss.Left, main, status))
+	parts := []string{main, status, CommandBarText(false)}
+	if m.helpOpen {
+		scope := m.helpScope
+		if scope == "" {
+			scope = ScopeList
+		}
+		parts = append(parts, HelpText(scope, m.availability(), false))
+	}
+	return tea.NewView(lipgloss.JoinVertical(lipgloss.Left, parts...))
 }
 
 // WithInputScope selects the panel scope used when no modal or text field is active.
@@ -170,7 +180,11 @@ func (m Model) onKey(k tea.KeyPressMsg) (Model, tea.Cmd) {
 	if panel == "" {
 		panel = ScopeList
 	}
-	action, consumed := DispatchAction(k, KeyContext{Panel: panel}, m.availability())
+	ctx := KeyContext{Panel: panel}
+	if m.helpOpen {
+		ctx.Modal = ScopeHelp
+	}
+	action, consumed := DispatchAction(k, ctx, m.availability())
 	if !consumed || action == "" {
 		m.notice = "no binding"
 		return m, nil
@@ -212,6 +226,18 @@ func (m Model) onKey(k tea.KeyPressMsg) (Model, tea.Cmd) {
 		return m.descend()
 	case ActionNavigationDismiss:
 		m.notice = ""
+		return m, nil
+	case ActionHelpOpen:
+		m.helpOpen = true
+		m.helpScope = panel
+		m.notice = ""
+		return m, nil
+	case ActionHelpClose:
+		m.helpOpen = false
+		m.notice = ""
+		return m, nil
+	case ActionPaletteOpen:
+		m.notice = string(ActionPaletteOpen)
 		return m, nil
 	case ActionViewportLineUp:
 		m.vp.ScrollUp(1)
