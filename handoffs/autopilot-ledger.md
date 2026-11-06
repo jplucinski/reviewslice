@@ -27,9 +27,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-06 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T49** (następna w kolejce, etap T49.1) |
-| Ostatni commit task | ten commit (T44) |
-| Notatki reconcile | T44 zielone. T48 zostaje `planned`: `T48:qualification` ma `command: null`. Nie dispatchuj T48, dopóki próba nie jest nazwana. T49 ma spełnione zależności (T46, T42, T34, T65). |
+| Aktywna karta | **T51** (BLOCKED, nie dispatchować) |
+| Ostatni commit task | ten commit (T49) |
+| Notatki reconcile | T49 zielone. T48 zostaje `planned`: `T48:qualification` ma `command: null`. T51 zostaje `planned`: `T51:qualification` ma `command: null`, pakiet nie nazywa komendy próby, hosta ani fixture. Nie dispatchuj T48 ani T51, dopóki próba nie jest nazwana. |
 
 ## Historia (append)
 
@@ -95,3 +95,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-06 | T42 | T42.1+2+3 | ten commit | T42:check:1 exit 0; T42:check:2 exit 0 | T43
 2026-11-06 | T43 | T43.1 | ten commit | T43:check:1 exit 0; T43:check:2 exit 0 | T44
 2026-11-06 | T44 | T44.1+2 | ten commit | T44:check:1 exit 0; T44:check:2 exit 0 | T49
+2026-11-06 | T49 | T49.1+2 | ten commit | T49:check:1 exit 0; T49:check:2 exit 0; T49:check:3 exit 0; T49:check:4 exit 0 | BLOCKED T51
