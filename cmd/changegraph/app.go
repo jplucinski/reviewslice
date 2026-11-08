@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -239,7 +240,122 @@ func newRootCommand() *cobra.Command {
 	})
 	root.AddCommand(versionCommand())
 	wireMCP(root)
+	wireDoctor(root)
 	return root
+}
+
+func wireDoctor(root *cobra.Command) {
+	for _, cmd := range root.Commands() {
+		if cmd.Name() != "doctor" {
+			continue
+		}
+		cmd.Short = "Print a local diagnostic report without sending it"
+		cmd.Flags().Bool("bundle", false, "preview the redacted bundle manifest")
+		cmd.RunE = runDoctor
+		return
+	}
+}
+
+func runDoctor(cmd *cobra.Command, _ []string) error {
+	ctx := cmd.Context()
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	repo, err := cmd.Flags().GetString("repo")
+	if err != nil {
+		return err
+	}
+	preview, err := cmd.Flags().GetBool("bundle")
+	if err != nil {
+		return err
+	}
+	limit, err := envInt64(envLimit, 0)
+	if err != nil {
+		return &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "BUDGET",
+			Description:     "budget limit is not a number",
+			SuggestedAction: "set CHANGEGRAPH_BUDGET_LIMIT_MICROS to an integer",
+		}
+	}
+	req := cli.DoctorRequest{
+		CorrelationID: "local-doctor",
+		JobState:      "UNKNOWN",
+		Provenance:    "UNKNOWN",
+		Budgets: []cli.BudgetLine{{
+			ID:          "configured",
+			LimitMicros: limit,
+			Status:      "UNKNOWN",
+		}},
+		RepoMissing:   repoMissing(repo),
+		PreviewBundle: preview,
+	}
+	if preview {
+		req.Config = diagnosticConfig()
+		req.Redactor = configRedactor{}
+	}
+	report, err := cli.Doctor(ctx, req)
+	if err != nil {
+		return &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "DOCTOR",
+			Description:     "diagnostic report failed",
+			SuggestedAction: "retry doctor",
+		}
+	}
+	enc := json.NewEncoder(cmd.OutOrStdout())
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(report); err != nil {
+		return &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "OUTPUT",
+			Description:     "diagnostic report could not be written",
+			SuggestedAction: "retry doctor",
+		}
+	}
+	if len(report.Findings) == 0 {
+		return nil
+	}
+	finding := report.Findings[0]
+	return &cli.Error{
+		Exit:            cli.ExitFailed,
+		Code:            finding.Code,
+		Description:     finding.Description,
+		SuggestedAction: finding.NextAction,
+	}
+}
+
+func diagnosticConfig() string {
+	return "model=" + os.Getenv(envModel) + "\napi_key=" + os.Getenv(envAPIKey)
+}
+
+func repoMissing(repo string) bool {
+	repo = strings.TrimSpace(repo)
+	if repo == "" {
+		repo = "."
+	}
+	info, err := os.Stat(repo)
+	if err != nil || !info.IsDir() {
+		return true
+	}
+	info, err = os.Stat(filepath.Join(repo, ".git"))
+	return err != nil || info == nil
+}
+
+type configRedactor struct{}
+
+func (configRedactor) Redact(ctx context.Context, config string) (string, error) {
+	policy := analysis.DefaultOutgoingPolicy()
+	if key := os.Getenv(envAPIKey); key != "" {
+		policy.CanarySecrets = []string{key}
+	}
+	out, err := analysis.PrepareOutgoingRequest(ctx, analysis.Request{
+		Messages: []analysis.Message{{Role: "user", Content: config}},
+	}, policy)
+	if err != nil || len(out.Messages) == 0 {
+		return "", errors.New("configuration could not be redacted")
+	}
+	return out.Messages[0].Content, nil
 }
 
 func wireMCP(root *cobra.Command) {
@@ -406,4 +522,5 @@ var (
 	_ presentation.SourceReader = (*sessionViews)(nil)
 	_ analysis.PriceSource      = unpricedSource{}
 	_ analysis.ModelClient      = offlineModel{}
+	_ cli.ConfigRedactor        = configRedactor{}
 )
