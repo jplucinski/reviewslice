@@ -48,7 +48,7 @@ func composeApplication(ctx context.Context, dir string) (*application, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	store, err := sqlite.New(ctx, filepath.Join(dir, sessionsDBName))
+	store, err := sqlite.Open(ctx, filepath.Join(dir, sessionsDBName))
 	if err != nil {
 		return nil, err
 	}
