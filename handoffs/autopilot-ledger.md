@@ -27,9 +27,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-08 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T55** (następna w kolejce, etap T55.1) |
-| Ostatni commit task | ten commit (T54) |
-| Notatki reconcile | T54 zielone. T52 i T60 zostają `planned`: ich `qualification` ma `command: null`. T55 ma komendy i spełnione zależności (T44, T49, T50, T53, T27). |
+| Aktywna karta | **T56** (następna w kolejce, etap T56.1) |
+| Ostatni commit task | ten commit (T55) |
+| Notatki reconcile | T55 zielone. T52, T57 i T60 zostają `planned`: ich `qualification` ma `command: null`. T56 ma komendy i spełnione zależności (T54, T55). |
 
 ## Historia (append)
 
@@ -100,3 +100,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-06 | T51 | manual | ten commit | T51:qualification akceptacja ręczna, próba nieuruchomiona | T53
 2026-11-08 | T53 | T53.1 | ten commit | T53:check:1 exit 0; T53:check:2 exit 0 | T54
 2026-11-08 | T54 | T54.1 | ten commit | T54:check:1 exit 0; T54:check:2 exit 0 | T55
+2026-11-08 | T55 | T55.1+2+3 | ten commit | T55:check:1 exit 0; T55:check:2 exit 0 | T56
