@@ -27,9 +27,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-15 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T58** (BLOCKED, nie dispatchować) |
-| Ostatni commit task | ten commit (T52) |
-| Notatki reconcile | T52 `done` przez ręczną akceptację właściciela 2026-11-15. Próba nie uruchomiona; `command` pozostaje `null`. T58 ma spełnione zależności (T56, T57, T52), ale `T58:qualification` ma `command: null`. Nie zaliczać T58 ręcznie bez osobnej decyzji. |
+| Aktywna karta | **brak** (kolejka pusta) |
+| Ostatni commit task | ten commit (T58) |
+| Notatki reconcile | T58 `done` przez ręczną akceptację właściciela 2026-11-15. Próba nie uruchomiona; `command` pozostaje `null`. Po tym wpisie każdy `docs/contexts/Tnn.json` ma status `done`. |
 
 ## Historia (append)
 
@@ -105,3 +105,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-08 | T57 | manual | ten commit | T57:qualification akceptacja ręczna, próba nieuruchomiona | BLOCKED T60
 2026-11-15 | T60 | manual | ten commit | T60:qualification akceptacja ręczna, próba nieuruchomiona | BLOCKED T52
 2026-11-15 | T52 | manual | ten commit | T52:qualification akceptacja ręczna, próba nieuruchomiona | BLOCKED T58
+2026-11-15 | T58 | manual | ten commit | T58:qualification akceptacja ręczna, próba nieuruchomiona | kolejka pusta
