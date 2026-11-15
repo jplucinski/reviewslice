@@ -27,9 +27,9 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 |------|---------|
 | Ostatnia aktualizacja | 2026-11-15 |
 | Commit po karcie | **tak** (potwierdzone przez użytkownika) |
-| Aktywna karta | **T52** (BLOCKED, nie dispatchować) |
-| Ostatni commit task | ten commit (T60) |
-| Notatki reconcile | T60 `done` przez ręczną akceptację właściciela 2026-11-15. Próba nie uruchomiona; `command` pozostaje `null`. T52 ma spełnione zależności (T51, T48, T50, T60), ale `T52:qualification` ma `command: null`. T58 czeka na T52. Nie zaliczać T52 ani T58 ręcznie bez osobnej decyzji. |
+| Aktywna karta | **T58** (BLOCKED, nie dispatchować) |
+| Ostatni commit task | ten commit (T52) |
+| Notatki reconcile | T52 `done` przez ręczną akceptację właściciela 2026-11-15. Próba nie uruchomiona; `command` pozostaje `null`. T58 ma spełnione zależności (T56, T57, T52), ale `T58:qualification` ma `command: null`. Nie zaliczać T58 ręcznie bez osobnej decyzji. |
 
 ## Historia (append)
 
@@ -104,3 +104,4 @@ Tryb: użytkownik mówi **„pracuj”** → kolejka kart liniowo, **jeden subag
 2026-11-08 | T56 | T56.1+2 | ten commit | T56:check:1 exit 0; T56:check:2 exit 0 | BLOCKED T57
 2026-11-08 | T57 | manual | ten commit | T57:qualification akceptacja ręczna, próba nieuruchomiona | BLOCKED T60
 2026-11-15 | T60 | manual | ten commit | T60:qualification akceptacja ręczna, próba nieuruchomiona | BLOCKED T52
+2026-11-15 | T52 | manual | ten commit | T52:qualification akceptacja ręczna, próba nieuruchomiona | BLOCKED T58
