@@ -49,6 +49,19 @@ func TestDeck(t *testing.T) {
 	if cont == 0 {
 		t.Fatal("tall hunk stayed one card")
 	}
+	var contHunk Card
+	for _, c := range parts {
+		if c.Kind == "hunk" && c.Cont {
+			contHunk = c
+			break
+		}
+	}
+	if contHunk.SourceLine == 1 {
+		t.Fatalf("continuation SourceLine should track file line, got %+v", contHunk)
+	}
+	if contHunk.SourceLine < 6 {
+		t.Fatalf("continuation SourceLine too early %+v", contHunk)
+	}
 	none := Deck(BaseGraph(snap, nil), nil, 40, 12)
 	if len(none) != 2 || none[0].Kind != "summary" || none[1].Kind != "decision" {
 		t.Fatalf("empty %+v", none)
@@ -62,6 +75,19 @@ func TestDeck(t *testing.T) {
 	}
 	if !sawErr {
 		t.Fatal("hash error missing")
+	}
+	noBlob := Deck(g, map[string]Blob{}, 40, 12)
+	sawMissing := false
+	for _, c := range noBlob {
+		if c.Kind == "hunk" && c.Path == "A.java" {
+			t.Fatal("hunk for missing blob")
+		}
+		if c.Kind == "error" && strings.Contains(c.Body, "brak blobu") && c.Path == "A.java" {
+			sawMissing = true
+		}
+	}
+	if !sawMissing {
+		t.Fatal("brak blobu error missing")
 	}
 	anchor := Anchor{Kind: "hunk", NodeID: "f1", Path: "A.java", Hunk: hunk.Hunk, Line: hunk.SourceLine}
 	if Find(cards, anchor) < 0 {

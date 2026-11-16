@@ -103,6 +103,7 @@ func Deck(g review.Graph, blobs map[string]Blob, width, height int) []Card {
 		path := n.Title
 		blob, ok := blobs[id]
 		if !ok {
+			cards = append(cards, splitTextCards(CardError, id, path, "brak blobu", path, 0, bodyRows, width)...)
 			continue
 		}
 		if blob.Err != "" {
@@ -158,7 +159,12 @@ func hunkCards(nodeID, path, summary, titlePath string, hunkNo int, diff string,
 	if !numbered {
 		headN = 1
 	}
-	diffLines := wrapText(diff, width)
+	oldStart := 1
+	if strings.HasPrefix(diff, "@@") {
+		hdr, _, _ := strings.Cut(diff, "\n")
+		oldStart, _ = parseHunkHeader(hdr)
+	}
+	diffLines := diffVisualRows(diff, width)
 	var cards []Card
 	off := 0
 	first := true
@@ -175,14 +181,15 @@ func hunkCards(nodeID, path, summary, titlePath string, hunkNo int, diff string,
 		if end > len(diffLines) {
 			end = len(diffLines)
 		}
-		slice := strings.Join(diffLines[off:end], "\n")
+		chunk := diffLines[off:end]
+		slice := strings.Join(diffRowTexts(chunk), "\n")
 		if end == off && cont {
 			break
 		}
 		if end == off && !cont && diff == "brak diffa" {
 			slice = diff
 		}
-		srcLine := firstSourceLine(slice)
+		srcLine := cardSourceLine(chunk, oldStart)
 		base, head := diffSides(slice)
 		body := strings.Join(append(header, slice), "\n")
 		cards = append(cards, Card{
@@ -207,6 +214,84 @@ func hunkCards(nodeID, path, summary, titlePath string, hunkNo int, diff string,
 		})
 	}
 	return cards
+}
+
+type diffRow struct {
+	text string
+	src  int
+}
+
+func diffVisualRows(diff string, width int) []diffRow {
+	if diff == "" {
+		return nil
+	}
+	if diff == "brak diffa" {
+		var out []diffRow
+		for _, t := range wrapText(diff, width) {
+			out = append(out, diffRow{text: t, src: 1})
+		}
+		return out
+	}
+	lines := strings.Split(diff, "\n")
+	var out []diffRow
+	oldStart, newStart := 1, 1
+	i := 0
+	if len(lines) > 0 && strings.HasPrefix(lines[0], "@@") {
+		oldStart, newStart = parseHunkHeader(lines[0])
+		for _, t := range wrapText(lines[0], width) {
+			out = append(out, diffRow{text: t, src: 0})
+		}
+		i = 1
+	}
+	oldLine, newLine := oldStart, newStart
+	for ; i < len(lines); i++ {
+		line := lines[i]
+		src := oldLine
+		if line != "" {
+			switch line[0] {
+			case '+':
+				src = newLine
+			case '-', ' ':
+				src = oldLine
+			}
+		}
+		for _, t := range wrapText(line, width) {
+			out = append(out, diffRow{text: t, src: src})
+		}
+		if line == "" {
+			continue
+		}
+		switch line[0] {
+		case ' ':
+			oldLine++
+			newLine++
+		case '-':
+			oldLine++
+		case '+':
+			newLine++
+		}
+	}
+	return out
+}
+
+func diffRowTexts(rows []diffRow) []string {
+	out := make([]string, len(rows))
+	for i, r := range rows {
+		out[i] = r.text
+	}
+	return out
+}
+
+func cardSourceLine(rows []diffRow, fallback int) int {
+	for _, r := range rows {
+		if r.src > 0 {
+			return r.src
+		}
+	}
+	if fallback > 0 {
+		return fallback
+	}
+	return 1
 }
 
 func hunkHeader(path string, hunkNo int, summaryLine string, cont bool) []string {
