@@ -1,10 +1,13 @@
 package walk
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 
+	"github.com/jedrz/changegraph/internal/analysis"
 	"github.com/jedrz/changegraph/internal/review"
 )
 
@@ -333,4 +336,118 @@ func cloneGraph(g review.Graph) review.Graph {
 	out.Edges = append([]review.Edge(nil), g.Edges...)
 	out.Assessments = append([]review.Assessment(nil), g.Assessments...)
 	return out
+}
+
+// Annotate sends each packet through client and merges accepted notes.
+// The error is only context cancellation. status is ok or the q-annotation summary.
+func Annotate(ctx context.Context, client analysis.ModelClient, model string, g review.Graph, files []Indexed, ids map[string]string, maxTokens int) (review.Graph, string, error) {
+	if len(files) == 0 {
+		return DropAnnotation(g), "ok", nil
+	}
+	packets := BuildPackets(files, ids)
+	var failed []string
+	code := ""
+	policy := analysis.DefaultRetryPolicy()
+	for _, packet := range packets {
+		if err := ctx.Err(); err != nil {
+			out, _ := finish(g, code, failed)
+			return out, "", err
+		}
+		raw, err := policy.Execute(ctx, client, analysis.Request{
+			AnalysisID: "annotation",
+			Model:      model,
+			MaxTokens:  maxTokens,
+			Messages:   []analysis.Message{{Role: "user", Content: packetJSON(packet)}},
+		}, func(content string) error {
+			_, parseErr := ParseBatch(content, packet)
+			return parseErr
+		})
+		if err != nil {
+			if ctx.Err() != nil {
+				out, _ := finish(g, code, failed)
+				return out, "", err
+			}
+			code = executeFailureCode(err, raw, code)
+			failed = append(failed, packetIDs(packet)...)
+			continue
+		}
+		if !raw.Complete {
+			code = firstCode(code, "provider_error")
+			failed = append(failed, packetIDs(packet)...)
+			continue
+		}
+		note, err := ParseBatch(raw.Response.Content, packet)
+		if err != nil {
+			code = firstCode(code, "batch_rejected")
+			failed = append(failed, packetIDs(packet)...)
+			continue
+		}
+		next, err := Merge(g, note)
+		if err != nil {
+			code = firstCode(code, "batch_rejected")
+			failed = append(failed, packetIDs(packet)...)
+			continue
+		}
+		g = next
+	}
+	g, status := finish(g, code, failed)
+	return g, status, nil
+}
+
+func finish(g review.Graph, code string, failed []string) (review.Graph, string) {
+	if code == "" {
+		return DropAnnotation(g), "ok"
+	}
+	g = PutAnnotation(g, code, failed)
+	for _, n := range g.Nodes {
+		if n.ID == "q-annotation" {
+			return g, n.Summary
+		}
+	}
+	return g, code
+}
+
+func failureCode(err error, current string) string {
+	if errors.Is(err, analysis.ErrPricingUnavailable) {
+		return firstCode(current, "pricing_unavailable")
+	}
+	if strings.Contains(err.Error(), "not configured") {
+		return firstCode(current, "unconfigured")
+	}
+	return firstCode(current, "provider_error")
+}
+
+func executeFailureCode(err error, raw analysis.ExecutionResult, current string) string {
+	for _, gap := range raw.Gaps {
+		if gap == "schema_invalid" {
+			return firstCode(current, "batch_rejected")
+		}
+	}
+	return failureCode(err, current)
+}
+
+func firstCode(current, next string) string {
+	if current == "" {
+		return next
+	}
+	return current
+}
+
+func packetIDs(packet Batch) []string {
+	out := make([]string, len(packet.Files))
+	for i, file := range packet.Files {
+		out[i] = file.ID
+	}
+	return out
+}
+
+func packetJSON(packet Batch) string {
+	raw, err := json.Marshal(struct {
+		ChangeID string      `json:"changeId"`
+		Files    []BatchFile `json:"files"`
+	}{ChangeID: "ch", Files: packet.Files})
+	if err != nil {
+		return "{}"
+	}
+	return string(raw)
 }
