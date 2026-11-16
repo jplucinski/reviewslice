@@ -2,12 +2,15 @@ package walk
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
 
 	"github.com/jedrz/changegraph/internal/analysis"
+	"github.com/jedrz/changegraph/internal/engine"
 	"github.com/jedrz/changegraph/internal/review"
 )
 
@@ -450,4 +453,31 @@ func packetJSON(packet Batch) string {
 		return "{}"
 	}
 	return string(raw)
+}
+
+// Install stores graph and leaves decisions already on the aggregate in place.
+// CommandID includes a content hash so a second install of the same SHA is a new command.
+func Install(ctx context.Context, svc *engine.Service, id engine.SessionID, g review.Graph) error {
+	_, err := svc.ApplyAuthoredGraph(ctx, engine.ApplyAuthoredGraphCommand{
+		CommandID: "walk-" + graphDigest(g),
+		SessionID: id,
+		Snapshot:  g.Snapshot,
+		Graph:     g,
+	})
+	return err
+}
+
+func graphDigest(g review.Graph) string {
+	var b strings.Builder
+	for _, n := range g.Nodes {
+		fmt.Fprintf(&b, "%s %s %s ", n.ID, n.Summary, n.Title)
+		if n.Before != nil {
+			b.WriteString(n.Before.ContentHash)
+		}
+		if n.After != nil {
+			b.WriteString(n.After.ContentHash)
+		}
+	}
+	sum := sha256.Sum256([]byte(b.String()))
+	return hex.EncodeToString(sum[:8])
 }

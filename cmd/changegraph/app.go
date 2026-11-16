@@ -238,7 +238,7 @@ func newRootCommand() *cobra.Command {
 		Connect: connectWorker,
 		Serve:   serveFromCLI,
 	})
-	root.AddCommand(versionCommand())
+	root.AddCommand(versionCommand(), indexCommand(), tuiCommand(), agentCommand())
 	wireMCP(root)
 	wireDoctor(root)
 	return root
