@@ -81,37 +81,49 @@ func authorReview(ctx context.Context, repo, stateDir, sessionID, base, head str
 		model = "unconfigured"
 	}
 	annotated, status, annErr := walk.Annotate(ctx, client, model, graph, indexed, ids, maxTokens)
-	if annErr != nil && ctx.Err() == nil {
-		return authorResult{}, annErr
+	if annErr != nil && status == "" {
+		status = annErr.Error()
 	}
-	if err := walk.Install(ctx, svc, engine.SessionID(sessionID), annotated); err != nil {
-		return authorResult{}, &cli.Error{
-			Exit:            cli.ExitFailed,
-			Code:            "SESSION",
-			Description:     err.Error(),
-			SuggestedAction: "run changegraph analyze, then agent",
+	stored := graph
+	hasCH := graphHasNode(annotated, "ch")
+	if ctx.Err() != nil {
+		if hasCH {
+			_ = walk.Install(ctx, svc, engine.SessionID(sessionID), annotated)
+			stored = annotated
+		}
+	} else if !(annErr != nil && !hasCH) {
+		if err := walk.Install(ctx, svc, engine.SessionID(sessionID), annotated); err != nil {
+			if status == "" {
+				status = err.Error()
+			}
+		} else {
+			stored = annotated
 		}
 	}
+	var version int64
 	agg, err := store.Load(ctx, engine.SessionID(sessionID))
-	if err != nil {
-		return authorResult{}, &cli.Error{
-			Exit:            cli.ExitFailed,
-			Code:            "SESSION",
-			Description:     err.Error(),
-			SuggestedAction: "run changegraph analyze, then agent",
-		}
-	}
-	if err := writeStoredSnapshot(stateDir, agg.Version, snap); err != nil {
-		return authorResult{}, err
+	if err == nil {
+		version = int64(agg.Version)
+		_ = writeStoredSnapshot(stateDir, agg.Version, snap)
 	}
 	return authorResult{
 		Base:       snap.BaseSHA,
 		Head:       snap.HeadSHA,
-		Nodes:      len(annotated.Nodes),
+		Nodes:      len(stored.Nodes),
 		Files:      len(indexed),
 		Annotation: status,
-		Version:    int64(agg.Version),
+		Version:    version,
 	}, nil
+}
+
+func graphHasNode(g review.Graph, id string) bool {
+	want := review.NodeID(id)
+	for _, n := range g.Nodes {
+		if n.ID == want {
+			return true
+		}
+	}
+	return false
 }
 
 func indexedFiles(cat *java.Catalog) ([]walk.Indexed, map[string]string) {

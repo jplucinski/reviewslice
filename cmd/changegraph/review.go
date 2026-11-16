@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"time"
@@ -200,7 +201,10 @@ func (p packetGate) Analyze(ctx context.Context, req analysis.Request) (analysis
 		chars = len(req.Messages[0].Content)
 	}
 	src := walk.CeilingSource{Model: p.model, LimitMicros: p.limit, OutputTokens: p.tokens, InputChars: chars, Now: time.Now()}
-	gate := analysis.NewModelGate(p.inner, p.ledger, src, analysis.DefaultOutgoingPolicy()).(*analysis.ModelGate)
+	gate, ok := analysis.NewModelGate(p.inner, p.ledger, src, analysis.DefaultOutgoingPolicy()).(*analysis.ModelGate)
+	if !ok || gate == nil {
+		return analysis.Response{}, errors.New("model gate is required")
+	}
 	gate.LimitMicros = p.limit
 	req.Model = p.model
 	req.MaxTokens = p.tokens
