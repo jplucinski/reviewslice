@@ -24,6 +24,15 @@ func (s *scriptClient) Analyze(ctx context.Context, req analysis.Request) (analy
 	return analysis.Response{FinishReason: "stop", Content: body}, nil
 }
 
+type cancelOnAnalyzeClient struct {
+	cancel context.CancelFunc
+}
+
+func (c *cancelOnAnalyzeClient) Analyze(ctx context.Context, req analysis.Request) (analysis.Response, error) {
+	c.cancel()
+	return analysis.Response{}, context.Canceled
+}
+
 func TestAnnotate(t *testing.T) {
 	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
 	files := []Indexed{{Path: "A.java", After: &SideText{Hash: "h", Text: "class A {}"}}}
@@ -61,10 +70,18 @@ func TestAnnotate(t *testing.T) {
 	if err != nil || !strings.HasPrefix(status, "provider_error") {
 		t.Fatalf("provider %s", status)
 	}
-	cancelled := &scriptClient{err: context.Canceled}
-	got, _, err = Annotate(context.Background(), cancelled, "model-a", g, files, ids, 200)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	cancelClient := &cancelOnAnalyzeClient{cancel: cancel}
+	got, status, err = Annotate(ctx, cancelClient, "model-a", g, files, ids, 200)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled err %v", err)
+	}
+	if status != "" {
+		t.Fatalf("cancelled status %q", status)
+	}
 	if nodeSummary(got, "f1") != "" {
-		t.Fatalf("cancelled summary %q err %v", nodeSummary(got, "f1"), err)
+		t.Fatalf("cancelled merged packet into f1: %q", nodeSummary(got, "f1"))
 	}
 }
 
