@@ -50,6 +50,16 @@ func TestDeckScreen(t *testing.T) {
 	if !strings.Contains(afterV, "class A {}") {
 		t.Fatalf("v should show BASE text: %s", afterV)
 	}
+	m = deckKey(t, m, 'v')
+	afterV2 := deckText(m)
+	if !strings.Contains(afterV2, "class A { int x; }") {
+		t.Fatalf("v should show HEAD text: %s", afterV2)
+	}
+	for _, line := range strings.Split(afterV2, "\n") {
+		if strings.HasPrefix(line, "+") {
+			t.Fatalf("HEAD should not have + lines: %q in %s", line, afterV2)
+		}
+	}
 	m = NewDeck(DeckInput{SessionID: "sess", Graph: g, Blobs: blobs, Form: FormInput{Ctx: context.Background(), SessionID: "sess", ActorID: "human", Target: "ch", Snapshot: snap, Version: 2, Commands: deckCommands{}}})
 	m = deckSize(t, m, 40, 16)
 	m = deckKey(t, m, tea.KeyDown)

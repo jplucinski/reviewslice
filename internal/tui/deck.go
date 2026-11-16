@@ -1,6 +1,8 @@
 package tui
 
 import (
+	"strings"
+
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/jedrz/changegraph/internal/engine"
@@ -121,17 +123,9 @@ func (m DeckModel) View() tea.View {
 		body := card.Body
 		switch m.mode {
 		case "BASE":
-			if blob, ok := m.blobs[card.NodeID]; ok && blob.Before != "" {
-				body = card.Path + "\n" + blob.Before
-			} else {
-				body = card.Path + "\n" + card.Base
-			}
+			body = card.Path + "\n" + hunkSourceText(card.Base)
 		case "HEAD":
-			if blob, ok := m.blobs[card.NodeID]; ok && blob.After != "" {
-				body = card.Path + "\n" + blob.After
-			} else {
-				body = card.Path + "\n" + card.Head
-			}
+			body = card.Path + "\n" + hunkSourceText(card.Head)
 		}
 		return tea.NewView(body)
 	}
@@ -151,4 +145,18 @@ func (m DeckModel) cards() []walk.Card {
 
 func anchorOf(c walk.Card) walk.Anchor {
 	return walk.Anchor{Kind: string(c.Kind), NodeID: c.NodeID, Path: c.Path, Hunk: c.Hunk, Line: c.SourceLine}
+}
+
+func hunkSourceText(diff string) string {
+	var out []string
+	for _, line := range strings.Split(diff, "\n") {
+		if strings.HasPrefix(line, "@@") {
+			continue
+		}
+		if line != "" && (line[0] == '+' || line[0] == '-' || line[0] == ' ') {
+			line = line[1:]
+		}
+		out = append(out, line)
+	}
+	return strings.Join(out, "\n")
 }
