@@ -1,0 +1,154 @@
+package tui
+
+import (
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/jedrz/changegraph/internal/engine"
+	"github.com/jedrz/changegraph/internal/review"
+	"github.com/jedrz/changegraph/internal/walk"
+)
+
+// DeckInput is the stored graph and the blobs the deck renders.
+type DeckInput struct {
+	SessionID engine.SessionID
+	Graph     review.Graph
+	Blobs     map[string]walk.Blob
+	Form      FormInput
+}
+
+// DeckModel is one full-screen card. It has no scroll offset.
+type DeckModel struct {
+	graph  review.Graph
+	blobs  map[string]walk.Blob
+	formIn FormInput
+	width  int
+	height int
+	index  int
+	mode   string
+	anchor walk.Anchor
+	form   *Form
+}
+
+// NewDeck starts on the summary card in DIFF.
+func NewDeck(in DeckInput) DeckModel {
+	return DeckModel{graph: in.Graph, blobs: in.Blobs, formIn: in.Form, mode: "DIFF", width: 80, height: 24}
+}
+
+func (m DeckModel) Init() tea.Cmd { return nil }
+
+func (m DeckModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		if msg.Width > 0 {
+			m.width = msg.Width
+		}
+		if msg.Height > 0 {
+			m.height = msg.Height
+		}
+		if i := walk.Find(m.cards(), m.anchor); i >= 0 {
+			m.index = i
+		}
+		return m, nil
+	case tea.KeyPressMsg:
+		return m.onKey(msg)
+	default:
+		return m, nil
+	}
+}
+
+func (m DeckModel) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	cards := m.cards()
+	if len(cards) == 0 {
+		return m, nil
+	}
+	if m.index >= len(cards) {
+		m.index = len(cards) - 1
+	}
+	if cards[m.index].Kind == walk.CardDecision && m.form != nil && k.Code != 'r' && k.Text != "r" {
+		next, cmd := m.form.Update(k)
+		m.form = &next
+		return m, cmd
+	}
+	switch {
+	case k.Code == tea.KeyUp:
+		if m.index > 0 {
+			m.index--
+			m.anchor = anchorOf(cards[m.index])
+		}
+	case k.Code == tea.KeyDown:
+		if m.index+1 < len(cards) {
+			m.index++
+			m.anchor = anchorOf(cards[m.index])
+		}
+	case k.Text == "v" || k.Code == 'v':
+		if cards[m.index].Kind == walk.CardHunk {
+			switch m.mode {
+			case "DIFF":
+				m.mode = "BASE"
+			case "BASE":
+				m.mode = "HEAD"
+			default:
+				m.mode = "DIFF"
+			}
+		}
+	case k.Text == "r" || k.Code == 'r':
+		m.index = len(cards) - 1
+		m.anchor = anchorOf(cards[m.index])
+		in := m.formIn
+		in.Target = "ch"
+		form, err := OpenForm(ActionReviewOpen, in)
+		if err == nil {
+			m.form = &form
+		}
+	}
+	return m, nil
+}
+
+func (m DeckModel) View() tea.View {
+	cards := m.cards()
+	if len(cards) == 0 {
+		return tea.NewView("")
+	}
+	index := m.index
+	if index >= len(cards) {
+		index = len(cards) - 1
+	}
+	card := cards[index]
+	if card.Kind == walk.CardDecision && m.form != nil {
+		return tea.NewView("Uzasadnienie\n" + m.form.FocusLabel() + "\n" + m.form.Text("rationale") + "\n" + m.form.Error())
+	}
+	if card.Kind == walk.CardHunk {
+		body := card.Body
+		switch m.mode {
+		case "BASE":
+			if blob, ok := m.blobs[card.NodeID]; ok && blob.Before != "" {
+				body = card.Path + "\n" + blob.Before
+			} else {
+				body = card.Path + "\n" + card.Base
+			}
+		case "HEAD":
+			if blob, ok := m.blobs[card.NodeID]; ok && blob.After != "" {
+				body = card.Path + "\n" + blob.After
+			} else {
+				body = card.Path + "\n" + card.Head
+			}
+		}
+		return tea.NewView(body)
+	}
+	return tea.NewView(card.Body)
+}
+
+func (m DeckModel) cards() []walk.Card {
+	w, h := m.width, m.height
+	if w < 1 {
+		w = 1
+	}
+	if h < 1 {
+		h = 1
+	}
+	return walk.Deck(m.graph, m.blobs, w, h)
+}
+
+func anchorOf(c walk.Card) walk.Anchor {
+	return walk.Anchor{Kind: string(c.Kind), NodeID: c.NodeID, Path: c.Path, Hunk: c.Hunk, Line: c.SourceLine}
+}
