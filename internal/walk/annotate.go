@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+
+	"github.com/jedrz/changegraph/internal/review"
 )
 
 const (
@@ -192,4 +194,143 @@ func ParseBatch(raw string, packet Batch) (Note, error) {
 		note.Questions = append(note.Questions, NoteRisk{ID: q.ID, Title: q.Title, Summary: q.Summary, TargetID: q.TargetID, Status: q.Status})
 	}
 	return note, nil
+}
+
+// Merge copies summaries onto existing nodes and appends risks and questions.
+// A colliding id returns an error and the caller keeps the previous graph.
+func Merge(g review.Graph, note Note) (review.Graph, error) {
+	out := cloneGraph(g)
+	ids := map[review.NodeID]int{}
+	for i, n := range out.Nodes {
+		ids[n.ID] = i
+	}
+	if note.Change != nil {
+		applySummary(&out, ids, "ch", note.Change.Summary, "interpretation")
+	}
+	for _, file := range note.Files {
+		applySummary(&out, ids, review.NodeID(file.ID), file.Summary, file.Status)
+	}
+	for _, risk := range note.Risks {
+		if err := appendLink(&out, ids, risk, review.NodeTypeRisk, "supports", true); err != nil {
+			return g, err
+		}
+	}
+	for _, q := range note.Questions {
+		if err := appendLink(&out, ids, q, review.NodeTypeQuestion, "raises_question", false); err != nil {
+			return g, err
+		}
+	}
+	if diags := review.ValidateStructure(out); len(diags) != 0 {
+		return g, fmt.Errorf("%s", diags[0].Code)
+	}
+	return out, nil
+}
+
+func applySummary(g *review.Graph, ids map[review.NodeID]int, id review.NodeID, summary, status string) {
+	i, ok := ids[id]
+	if !ok {
+		return
+	}
+	g.Nodes[i].Summary = summary
+	g.Nodes[i].Provenance.AuthorKind = review.AuthorAgent
+	g.Nodes[i].Provenance.AuthorID = "openrouter"
+	g.Nodes[i].Provenance.Status = mapStatus(status)
+	if id == "ch" {
+		g.Nodes[i].Title = firstLine(summary, 80)
+	}
+}
+
+func appendLink(g *review.Graph, ids map[review.NodeID]int, link NoteRisk, kind review.NodeType, rel string, fromLink bool) error {
+	id := review.NodeID(link.ID)
+	if _, exists := ids[id]; exists {
+		return fmt.Errorf("collision %s", id)
+	}
+	target := review.NodeID(link.TargetID)
+	if _, ok := ids[target]; !ok {
+		return fmt.Errorf("missing %s", target)
+	}
+	prov := g.Nodes[ids[target]].Provenance
+	prov.AuthorKind = review.AuthorAgent
+	prov.AuthorID = "openrouter"
+	prov.Status = mapStatus(link.Status)
+	g.Nodes = append(g.Nodes, review.Node{
+		ID: id, Type: kind, Title: link.Title, Summary: link.Summary, Provenance: prov,
+	})
+	ids[id] = len(g.Nodes) - 1
+	from, to := id, target
+	if !fromLink {
+		from, to = target, id
+	}
+	g.Edges = append(g.Edges, review.Edge{
+		ID:         review.EdgeID("edge-" + string(from) + "-" + rel + "-" + string(to)),
+		FromID:     from,
+		Relation:   review.Relation(rel),
+		ToID:       to,
+		Provenance: prov,
+	})
+	return nil
+}
+
+func mapStatus(status string) review.ProvenanceStatus {
+	if status == "interpretation" {
+		return review.StatusInterpretation
+	}
+	return review.StatusHypothesis
+}
+
+func firstLine(summary string, n int) string {
+	line, _, _ := strings.Cut(summary, "\n")
+	runes := []rune(line)
+	if len(runes) > n {
+		return string(runes[:n])
+	}
+	return line
+}
+
+// PutAnnotation replaces q-annotation with one failure note.
+func PutAnnotation(g review.Graph, code string, fileIDs []string) review.Graph {
+	out := DropAnnotation(g)
+	prov := out.Nodes[0].Provenance
+	prov.AuthorKind = review.AuthorTool
+	prov.AuthorID = "index"
+	prov.Status = review.StatusUnknown
+	summary := code
+	if len(fileIDs) > 0 {
+		summary += " " + strings.Join(fileIDs, " ")
+	}
+	out.Nodes = append(out.Nodes, review.Node{
+		ID: "q-annotation", Type: review.NodeTypeQuestion, Title: code, Summary: summary, Provenance: prov,
+	})
+	out.Edges = append(out.Edges, review.Edge{
+		ID: "edge-ch-raises_question-q-annotation", FromID: "ch", Relation: "raises_question", ToID: "q-annotation", Provenance: prov,
+	})
+	return out
+}
+
+// DropAnnotation removes q-annotation and edges that touch it.
+func DropAnnotation(g review.Graph) review.Graph {
+	out := cloneGraph(g)
+	nodes := out.Nodes[:0]
+	for _, n := range out.Nodes {
+		if n.ID != "q-annotation" {
+			nodes = append(nodes, n)
+		}
+	}
+	out.Nodes = nodes
+	edges := out.Edges[:0]
+	for _, e := range out.Edges {
+		if e.FromID != "q-annotation" && e.ToID != "q-annotation" {
+			edges = append(edges, e)
+		}
+	}
+	out.Edges = edges
+	return out
+}
+
+func cloneGraph(g review.Graph) review.Graph {
+	out := g
+	out.Nodes = append([]review.Node(nil), g.Nodes...)
+	out.Edges = append([]review.Edge(nil), g.Edges...)
+	out.Assessments = append([]review.Assessment(nil), g.Assessments...)
+	return out
 }
