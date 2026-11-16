@@ -43,6 +43,10 @@ func TestPacketsAndParse(t *testing.T) {
 			t.Fatalf("accepted %s", raw)
 		}
 	}
+	note, err := ParseBatch(`{"schemaVersion":"1.0","questions":[{"id":"q1","title":"why","summary":"because","targetId":"ch"}]}`, packets[0])
+	if err != nil || note.Questions[0].Status != "hypothesis" {
+		t.Fatalf("question %+v err %v", note.Questions, err)
+	}
 	huge := Indexed{Path: "wide.java", After: &SideText{Hash: "h", Text: long('x', 12000)}}
 	small := Indexed{Path: "tiny.java", After: &SideText{Hash: "h", Text: "class T {}"}}
 	split := BuildPackets([]Indexed{huge, small}, map[string]string{"wide.java": "f1", "tiny.java": "f2"})

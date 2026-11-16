@@ -13,6 +13,9 @@ import (
 	"github.com/jedrz/changegraph/internal/analysis"
 	"github.com/jedrz/changegraph/internal/cli"
 	"github.com/jedrz/changegraph/internal/engine"
+	"github.com/jedrz/changegraph/internal/review"
+	"github.com/jedrz/changegraph/internal/source"
+	"github.com/jedrz/changegraph/internal/source/git"
 	"github.com/jedrz/changegraph/internal/tui"
 	"github.com/jedrz/changegraph/internal/walk"
 	"github.com/spf13/cobra"
@@ -59,11 +62,35 @@ func runTUI(cmd *cobra.Command, _ []string) error {
 	if _, err := runAuthorReview(ctx, repo, dir, sessionID, base, head); err != nil {
 		return err
 	}
-	client, err := connectWorker(ctx, dir)
+	store, err := sqlite.Open(ctx, filepath.Join(dir, sessionsDBName))
 	if err != nil {
 		return workerError(err)
 	}
-	program := tea.NewProgram(tui.New(engine.SessionID(sessionID), tui.NewViewClient(client)))
+	defer store.Close()
+	agg, err := store.Load(ctx, engine.SessionID(sessionID))
+	if err != nil {
+		return workerError(err)
+	}
+	blobs, err := loadDeck(ctx, repo, agg.Graph)
+	if err != nil {
+		return workerError(err)
+	}
+	svc := engine.NewSessionService(store, nil)
+	model := tui.NewDeck(tui.DeckInput{
+		SessionID: engine.SessionID(sessionID),
+		Graph:     agg.Graph,
+		Blobs:     blobs,
+		Form: tui.FormInput{
+			Ctx:        ctx,
+			Commands:   deckCommands{svc: svc, store: store},
+			SessionID:  engine.SessionID(sessionID),
+			ActorID:    "human",
+			Target:     "ch",
+			Snapshot:   agg.Snapshot,
+			Version:    agg.Version,
+		},
+	})
+	program := tea.NewProgram(model)
 	if _, err := program.Run(); err != nil {
 		return &cli.Error{
 			Exit:            cli.ExitFailed,
@@ -209,6 +236,35 @@ func (p packetGate) Analyze(ctx context.Context, req analysis.Request) (analysis
 	req.Model = p.model
 	req.MaxTokens = p.tokens
 	return gate.Analyze(ctx, req)
+}
+
+func loadDeck(ctx context.Context, repo string, g review.Graph) (map[string]walk.Blob, error) {
+	reader, err := git.Open(repo, source.ChangeSet{Snapshot: g.Snapshot})
+	if err != nil {
+		return nil, err
+	}
+	return walk.LoadBlobs(ctx, g, reader.Read)
+}
+
+type deckCommands struct {
+	svc   *engine.Service
+	store engine.SessionStore
+}
+
+func (c deckCommands) RecordDecision(ctx context.Context, cmd engine.DecisionCommand, actor engine.Actor) (engine.CommandResult, error) {
+	return c.svc.RecordDecision(ctx, cmd, actor)
+}
+
+func (c deckCommands) RecordFeedback(ctx context.Context, cmd engine.FeedbackCommand, actor engine.Actor) (engine.CommandResult, error) {
+	return c.svc.RecordFeedback(ctx, cmd, actor)
+}
+
+func (c deckCommands) RequestAnalysis(ctx context.Context, cmd engine.RequestAnalysisCommand) (engine.JobRef, error) {
+	return c.svc.RequestAnalysis(ctx, cmd)
+}
+
+func (c deckCommands) LoadSession(ctx context.Context, id engine.SessionID) (engine.SessionAggregate, error) {
+	return c.store.Load(ctx, id)
 }
 
 func workerError(err error) error {

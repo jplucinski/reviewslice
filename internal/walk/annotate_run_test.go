@@ -56,6 +56,16 @@ func TestAnnotate(t *testing.T) {
 	if nodeSummary(failed, "f1") != "" {
 		t.Fatal("rejected batch wrote a summary")
 	}
+	down := &scriptClient{err: errors.New("timeout")}
+	_, status, err = Annotate(context.Background(), down, "model-a", g, files, ids, 200)
+	if err != nil || !strings.HasPrefix(status, "provider_error") {
+		t.Fatalf("provider %s", status)
+	}
+	cancelled := &scriptClient{err: context.Canceled}
+	got, _, err = Annotate(context.Background(), cancelled, "model-a", g, files, ids, 200)
+	if nodeSummary(got, "f1") != "" {
+		t.Fatalf("cancelled summary %q err %v", nodeSummary(got, "f1"), err)
+	}
 }
 
 func nodeSummary(g review.Graph, id string) string {

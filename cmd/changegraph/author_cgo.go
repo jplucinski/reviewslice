@@ -36,6 +36,10 @@ func authorReview(ctx context.Context, repo, stateDir, sessionID, base, head str
 	if strings.TrimSpace(repo) == "" {
 		repo = "."
 	}
+	absRepo, err := filepath.Abs(repo)
+	if err != nil {
+		return authorResult{}, err
+	}
 	report, catalog, err := indexSnapshot(ctx, repo, base, head)
 	if err != nil {
 		return authorResult{}, err
@@ -51,9 +55,7 @@ func authorReview(ctx context.Context, repo, stateDir, sessionID, base, head str
 	if snap.HeadSHA == "" {
 		snap.HeadSHA = report.Head
 	}
-	if snap.RepoID == "" {
-		snap.RepoID = review.RepoID(repo)
-	}
+	snap.RepoID = review.RepoID(absRepo)
 	graph := walk.BaseGraph(snap, indexed)
 
 	store, err := sqlite.Open(ctx, filepath.Join(stateDir, sessionsDBName))
