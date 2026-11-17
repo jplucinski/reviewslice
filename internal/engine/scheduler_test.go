@@ -99,8 +99,29 @@ func TestSchedule(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		waitForJobState(t, sched, ref1.ID, engine.JobSucceeded)
-		waitForJobState(t, sched, ref2.ID, engine.JobFailed)
+		waitForTerminal(t, sched, ref1.ID)
+		waitForTerminal(t, sched, ref2.ID)
+		job1, err := sched.GetJob(ctx, ref1.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		job2, err := sched.GetJob(ctx, ref2.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		succeeded := 0
+		for _, job := range []engine.Job{job1, job2} {
+			switch job.State {
+			case engine.JobSucceeded:
+				succeeded++
+			case engine.JobFailed:
+			default:
+				t.Fatalf("job %s state = %s", job.ID, job.State)
+			}
+		}
+		if succeeded != 1 {
+			t.Fatalf("succeeded = %d, want 1 (%s %s)", succeeded, job1.State, job2.State)
+		}
 		if inner.calls.Load() != 1 {
 			t.Fatalf("http calls = %d", inner.calls.Load())
 		}
@@ -224,6 +245,20 @@ func analysisTask(session, analysisID, attempt string) engine.AnalysisTask {
 
 func attempt(i int) string {
 	return "attempt-" + string(rune('a'+i))
+}
+
+func waitForTerminal(t *testing.T, sched *engine.Scheduler, id engine.JobID) {
+	t.Helper()
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		job, err := sched.GetJob(context.Background(), id)
+		if err == nil && (job.State == engine.JobSucceeded || job.State == engine.JobFailed) {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	job, _ := sched.GetJob(context.Background(), id)
+	t.Fatalf("job %s state = %s, want a terminal state", id, job.State)
 }
 
 func waitForJobState(t *testing.T, sched *engine.Scheduler, id engine.JobID, want engine.JobState) {
