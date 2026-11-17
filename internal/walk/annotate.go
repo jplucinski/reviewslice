@@ -476,7 +476,7 @@ func packetJSON(packet Batch) string {
 }
 
 // Install stores graph and leaves decisions already on the aggregate in place.
-// CommandID includes a content hash so a second install of the same SHA is a new command.
+// CommandID includes the snapshot and a content hash; a different snapshot is a new command.
 func Install(ctx context.Context, svc *engine.Service, id engine.SessionID, g review.Graph) error {
 	if _, err := svc.UpdateSnapshot(ctx, engine.UpdateSnapshotCommand{
 		CommandID: "snap-" + graphDigest(g),
@@ -496,6 +496,7 @@ func Install(ctx context.Context, svc *engine.Service, id engine.SessionID, g re
 
 func graphDigest(g review.Graph) string {
 	var b strings.Builder
+	fmt.Fprintf(&b, "%s %s %s ", g.Snapshot.RepoID, g.Snapshot.BaseSHA, g.Snapshot.HeadSHA)
 	for _, n := range g.Nodes {
 		fmt.Fprintf(&b, "%s %s %s ", n.ID, n.Summary, n.Title)
 		if n.Before != nil {

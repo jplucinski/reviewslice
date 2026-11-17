@@ -8,6 +8,27 @@ import (
 	"github.com/jedrz/changegraph/internal/review"
 )
 
+func TestInstallDifferentHeadSHA(t *testing.T) {
+	ctx := context.Background()
+	store := engine.NewMemoryStore()
+	svc := engine.NewSessionService(store, nil)
+	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
+	sess, err := svc.CreateSession(ctx, engine.CreateSessionCommand{CommandID: "create-head-snap", Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := BaseGraph(snap, []Indexed{{Path: "A.java", After: &SideText{Hash: "h"}}})
+	if err := Install(ctx, svc, sess.ID, g); err != nil {
+		t.Fatal(err)
+	}
+	nextSnap := snap
+	nextSnap.HeadSHA = "ccc"
+	next := BaseGraph(nextSnap, []Indexed{{Path: "A.java", After: &SideText{Hash: "h"}}})
+	if err := Install(ctx, svc, sess.ID, next); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestInstallKeepsDecision(t *testing.T) {
 	ctx := context.Background()
 	store := engine.NewMemoryStore()
