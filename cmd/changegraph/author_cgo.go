@@ -4,7 +4,10 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -16,6 +19,8 @@ import (
 	"github.com/jedrz/changegraph/internal/cli"
 	"github.com/jedrz/changegraph/internal/engine"
 	"github.com/jedrz/changegraph/internal/review"
+	"github.com/jedrz/changegraph/internal/source"
+	"github.com/jedrz/changegraph/internal/source/git"
 	"github.com/jedrz/changegraph/internal/source/java"
 	"github.com/jedrz/changegraph/internal/walk"
 )
@@ -44,7 +49,15 @@ func authorReview(ctx context.Context, repo, stateDir, sessionID, base, head str
 	if err != nil {
 		return authorResult{}, err
 	}
-	indexed, ids := indexedFiles(catalog)
+	indexed, ids, err := indexedFiles(ctx, absRepo, catalog, report.Committed)
+	if err != nil {
+		return authorResult{}, &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "INDEX",
+			Description:     err.Error(),
+			SuggestedAction: "check the repository and the base and head revisions",
+		}
+	}
 	snap := review.SnapshotRef{}
 	if catalog != nil {
 		snap = catalog.Snapshot
@@ -87,23 +100,16 @@ func authorReview(ctx context.Context, repo, stateDir, sessionID, base, head str
 		status = annErr.Error()
 	}
 	stored := graph
-	hasCH := graphHasNode(annotated, "ch")
-	if ctx.Err() != nil {
-		if hasCH {
-			_ = walk.Install(ctx, svc, engine.SessionID(sessionID), annotated)
-			stored = annotated
-		}
-	} else if !(annErr != nil && !hasCH) {
-		if err := walk.Install(ctx, svc, engine.SessionID(sessionID), annotated); err != nil {
-			if status == "" {
-				status = err.Error()
-			}
+	persist := context.WithoutCancel(ctx)
+	if !(annErr != nil && !graphHasNode(annotated, "ch")) {
+		if err := walk.Install(persist, svc, engine.SessionID(sessionID), annotated); err != nil {
+			status = err.Error()
 		} else {
 			stored = annotated
 		}
 	}
 	var version int64
-	agg, err := store.Load(ctx, engine.SessionID(sessionID))
+	agg, err := store.Load(persist, engine.SessionID(sessionID))
 	if err == nil {
 		version = int64(agg.Version)
 		_ = writeStoredSnapshot(stateDir, agg.Version, snap)
@@ -128,43 +134,70 @@ func graphHasNode(g review.Graph, id string) bool {
 	return false
 }
 
-func indexedFiles(cat *java.Catalog) ([]walk.Indexed, map[string]string) {
+func indexedFiles(ctx context.Context, repo string, cat *java.Catalog, committed []string) ([]walk.Indexed, map[string]string, error) {
 	if cat == nil {
-		return nil, map[string]string{}
+		return nil, map[string]string{}, nil
 	}
-	byPath := map[string]*walk.Indexed{}
+	seen := map[string]struct{}{}
 	var paths []string
-	for _, file := range cat.Files() {
-		item := byPath[file.Path]
-		if item == nil {
-			item = &walk.Indexed{Path: file.Path}
-			byPath[file.Path] = item
-			paths = append(paths, file.Path)
+	for _, path := range committed {
+		if !isJava(path) {
+			continue
 		}
-		side := &walk.SideText{Hash: file.ContentHash, Text: string(file.Bytes)}
-		if file.Side == review.SideBase {
-			item.Before = side
-		} else {
-			item.After = side
+		if _, ok := seen[path]; ok {
+			continue
 		}
+		seen[path] = struct{}{}
+		paths = append(paths, path)
+	}
+	sort.Strings(paths)
+	if len(paths) == 0 {
+		return nil, map[string]string{}, nil
+	}
+	reader, err := git.Open(repo, source.ChangeSet{Snapshot: cat.Snapshot})
+	if err != nil {
+		return nil, nil, err
 	}
 	names := map[string][]string{}
 	for _, sym := range cat.Symbols() {
 		if sym.Name == "" {
 			continue
 		}
+		if _, ok := seen[sym.Path]; !ok {
+			continue
+		}
 		names[sym.Path] = append(names[sym.Path], sym.Name)
 	}
-	sort.Strings(paths)
 	out := make([]walk.Indexed, 0, len(paths))
 	ids := map[string]string{}
-	for i, path := range paths {
-		item := *byPath[path]
-		item.Symbols = names[path]
-		out = append(out, item)
-		ids[path] = fmt.Sprintf("f%d", i+1)
+	for _, path := range paths {
+		before, err := commitSide(ctx, reader, review.SideBase, path)
+		if err != nil {
+			return nil, nil, err
+		}
+		after, err := commitSide(ctx, reader, review.SideHead, path)
+		if err != nil {
+			return nil, nil, err
+		}
+		if before == nil && after == nil {
+			continue
+		}
+		out = append(out, walk.Indexed{Path: path, Before: before, After: after, Symbols: names[path]})
+		ids[path] = fmt.Sprintf("f%d", len(out))
 	}
-	return out, ids
+	return out, ids, nil
+}
+
+func commitSide(ctx context.Context, reader *git.Reader, side review.Side, path string) (*walk.SideText, error) {
+	body, err := reader.Read(ctx, side, path)
+	if err != nil {
+		if errors.Is(err, source.ErrNotFound) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	sum := sha256.Sum256(body)
+	return &walk.SideText{Hash: hex.EncodeToString(sum[:]), Text: string(body)}, nil
 }
 
 func writeStoredSnapshot(dir string, version engine.Version, snap review.SnapshotRef) error {

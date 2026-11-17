@@ -81,13 +81,13 @@ func runTUI(cmd *cobra.Command, _ []string) error {
 		Graph:     agg.Graph,
 		Blobs:     blobs,
 		Form: tui.FormInput{
-			Ctx:        ctx,
-			Commands:   deckCommands{svc: svc, store: store},
-			SessionID:  engine.SessionID(sessionID),
-			ActorID:    "human",
-			Target:     "ch",
-			Snapshot:   agg.Snapshot,
-			Version:    agg.Version,
+			Ctx:       ctx,
+			Commands:  deckCommands{svc: svc, store: store},
+			SessionID: engine.SessionID(sessionID),
+			ActorID:   "human",
+			Target:    "ch",
+			Snapshot:  agg.Snapshot,
+			Version:   agg.Version,
 		},
 	})
 	program := tea.NewProgram(model)
@@ -200,7 +200,7 @@ func runAuthorReview(ctx context.Context, repo, dir, sessionID, base, head strin
 		return authorResult{}, workerError(err)
 	}
 	defer store.Close()
-	client, model, tokens, err := modelClient(store)
+	client, model, tokens, err := providerClient()
 	if err != nil {
 		return authorResult{}, workerError(err)
 	}

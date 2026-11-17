@@ -2,6 +2,7 @@ package analysis
 
 import (
 	"context"
+	"errors"
 	"strconv"
 	"strings"
 	"time"
@@ -63,10 +64,14 @@ func (g *ModelGate) Analyze(ctx context.Context, req Request) (Response, error) 
 	}
 	resp, err := g.inner.Analyze(ctx, redacted)
 	if err != nil {
+		kind := SettlementUnknown
+		if errors.Is(err, ErrNotSent) {
+			kind = SettlementNotSent
+		}
 		_ = g.ledger.Settle(context.WithoutCancel(ctx), Settlement{
 			BudgetID:  reservation.BudgetID,
 			AttemptID: reservation.AttemptID,
-			Kind:      SettlementUnknown,
+			Kind:      kind,
 		})
 		return Response{}, err
 	}

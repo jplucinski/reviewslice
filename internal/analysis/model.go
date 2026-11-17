@@ -12,6 +12,10 @@ var ErrCapability = errors.New("model capability")
 // ErrIncomplete means the provider returned a truncated or invalid analysis.
 var ErrIncomplete = errors.New("incomplete analysis")
 
+// ErrNotSent means Analyze failed before any provider HTTP call.
+// ModelGate releases the reservation with SettlementNotSent.
+var ErrNotSent = errors.New("call not sent")
+
 // ModelClient is the consumer port for one analysis call.
 // The production implementation is openrouter.Client. Test fakes stay in _test.go.
 type ModelClient interface {

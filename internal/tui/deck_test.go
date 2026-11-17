@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -15,7 +16,7 @@ import (
 func TestDeckScreen(t *testing.T) {
 	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
 	g := walk.BaseGraph(snap, []walk.Indexed{{
-		Path: "A.java",
+		Path:   "A.java",
 		Before: &walk.SideText{Hash: "0"},
 		After:  &walk.SideText{Hash: "1"},
 	}})
@@ -82,6 +83,82 @@ func TestDeckScreen(t *testing.T) {
 	if g.Nodes[0].Summary != "adds A" {
 		t.Fatal("r changed the summary")
 	}
+	if !strings.Contains(deckText(m), "human_review") || !strings.Contains(deckText(m), "Zapisz") {
+		t.Fatalf("decision controls %s", deckText(m))
+	}
+}
+
+func TestDeckEngineError(t *testing.T) {
+	m := openDeck(t)
+	m = deckKey(t, m, 'r')
+	m = deckFocus(t, m, "rationale")
+	for _, c := range "kept" {
+		m = deckPress(t, m, tea.KeyPressMsg{Code: c, Text: string(c)})
+	}
+	m = deckFocus(t, m, "save")
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(DeckModel)
+	if cmd == nil {
+		t.Fatal("save did not submit")
+	}
+	next, _ = m.Update(EngineMsg{Err: errors.New("engine save failed")})
+	m = next.(DeckModel)
+	body := deckText(m)
+	if !strings.Contains(body, "engine save failed") || !strings.Contains(body, "kept") || !strings.Contains(body, "human_review") || !strings.Contains(body, "Zapisz") {
+		t.Fatalf("error view %s", body)
+	}
+}
+
+func TestDeckEscReleasesKeys(t *testing.T) {
+	m := openDeck(t)
+	m = deckKey(t, m, 'r')
+	held := deckKey(t, m, tea.KeyDown)
+	if !strings.Contains(deckText(held), "Zapisz") {
+		t.Fatalf("down left the form: %s", deckText(held))
+	}
+	closed := deckPress(t, held, tea.KeyPressMsg{Code: tea.KeyEsc})
+	if strings.Contains(deckText(closed), "Zapisz") {
+		t.Fatalf("esc kept the form: %s", deckText(closed))
+	}
+	moved := deckKey(t, closed, tea.KeyUp)
+	if deckText(moved) == deckText(closed) {
+		t.Fatal("up did not move after esc")
+	}
+}
+
+func openDeck(t *testing.T) DeckModel {
+	t.Helper()
+	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
+	g := walk.BaseGraph(snap, []walk.Indexed{{
+		Path:   "A.java",
+		Before: &walk.SideText{Hash: "0"},
+		After:  &walk.SideText{Hash: "1"},
+	}})
+	g.Nodes[0].Summary = "adds A"
+	blobs := map[string]walk.Blob{"f1": {Before: "class A {}", After: "class A { int x; }"}}
+	m := NewDeck(DeckInput{
+		SessionID: "sess", Graph: g, Blobs: blobs,
+		Form: FormInput{Ctx: context.Background(), SessionID: "sess", ActorID: "human", Target: "ch", Snapshot: snap, Version: 2, Commands: deckCommands{}},
+	})
+	return deckSize(t, m, 40, 16)
+}
+
+func deckPress(t *testing.T, m DeckModel, msg tea.Msg) DeckModel {
+	t.Helper()
+	next, _ := m.Update(msg)
+	return next.(DeckModel)
+}
+
+func deckFocus(t *testing.T, m DeckModel, id string) DeckModel {
+	t.Helper()
+	for i := 0; i < 12; i++ {
+		if m.form != nil && m.form.FocusID() == id {
+			return m
+		}
+		m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeyTab})
+	}
+	t.Fatalf("focus did not reach %s", id)
+	return m
 }
 
 type deckCommands struct{}

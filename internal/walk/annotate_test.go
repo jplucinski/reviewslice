@@ -1,6 +1,10 @@
 package walk
 
-import "testing"
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
 
 func TestPacketsAndParse(t *testing.T) {
 	body := ""
@@ -8,7 +12,7 @@ func TestPacketsAndParse(t *testing.T) {
 		body += "line\n"
 	}
 	files := []Indexed{{
-		Path: "A.java",
+		Path:   "A.java",
 		Before: &SideText{Hash: "b", Text: "a"},
 		After:  &SideText{Hash: "h", Text: body},
 		Symbols: func() []string {
@@ -24,8 +28,38 @@ func TestPacketsAndParse(t *testing.T) {
 		t.Fatalf("packets %+v", packets)
 	}
 	file := packets[0].Files[0]
-	if file.ID != "f1" || len(file.Symbols) != 20 || !file.Truncated {
-		t.Fatalf("file %+v", file)
+	if file.ID != "f1" || len(file.Symbols) != 20 || file.Truncated {
+		t.Fatalf("symbol cap must not set truncated: %+v", file)
+	}
+	var before, after string
+	for i := 1; i <= 100; i++ {
+		line := fmt.Sprintf("line-%d\n", i)
+		before += line
+		if i == 90 {
+			after += "line-90-edited\n"
+			continue
+		}
+		after += line
+	}
+	late := BuildPackets([]Indexed{{
+		Path:   "Late.java",
+		Before: &SideText{Hash: "b", Text: before},
+		After:  &SideText{Hash: "h", Text: after},
+	}}, map[string]string{"Late.java": "f9"})
+	if len(late) != 1 || late[0].Files[0].Truncated || !strings.Contains(late[0].Files[0].Diff, "line-90-edited") || !strings.Contains(late[0].Files[0].Diff, "@@") {
+		t.Fatalf("late diff truncated=%v diff=%q", late[0].Files[0].Truncated, late[0].Files[0].Diff)
+	}
+	wide := BuildPackets([]Indexed{{
+		Path:   "Wide.java",
+		Before: &SideText{Hash: "b", Text: strings.Repeat("old\n", 100)},
+		After:  &SideText{Hash: "h", Text: strings.Repeat("new\n", 100)},
+	}}, map[string]string{"Wide.java": "f8"})
+	if len(wide) != 1 || !wide[0].Files[0].Truncated || len(strings.Split(wide[0].Files[0].Diff, "\n")) != 80 {
+		n := 0
+		if len(wide) == 1 {
+			n = len(strings.Split(wide[0].Files[0].Diff, "\n"))
+		}
+		t.Fatalf("wide packets %d truncated %v lines %d", len(wide), len(wide) == 1 && wide[0].Files[0].Truncated, n)
 	}
 	if _, err := ParseBatch(`{"schemaVersion":"1.0","files":[{"id":"f1","summary":"renamed","status":"interpretation"}]}`, packets[0]); err != nil {
 		t.Fatal(err)

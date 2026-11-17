@@ -123,12 +123,6 @@ func indexSnapshot(ctx context.Context, repo, base, head string) (indexReport, *
 			SuggestedAction: "check the repository and the base and head revisions",
 		}
 	}
-	for _, file := range collected.DirtyManifest {
-		if file.Deleted || !isJava(file.Path) {
-			continue
-		}
-		dependencyPaths = append(dependencyPaths, file.Path)
-	}
 	res, err := pipeline.CollectFacts(ctx, pipeline.Request{
 		Repo:      repo,
 		Revisions: git.RevisionRange{Base: base, Head: head},
@@ -178,7 +172,7 @@ func indexSnapshot(ctx context.Context, repo, base, head string) (indexReport, *
 		}
 	}
 	if len(report.Indexed) == 0 {
-		report.Note = "no .java files in the commit range or the uncommitted changes"
+		report.Note = "no .java files in the commit range"
 	}
 	return report, catalog, nil
 }

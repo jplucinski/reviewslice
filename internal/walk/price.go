@@ -7,7 +7,14 @@ import (
 	"github.com/jedrz/changegraph/internal/analysis"
 )
 
-// CeilingSource prices one annotation call at the configured micro-USD ceiling.
+// annotationAttempts is how many holds must fit under one product limit:
+// two packets, one schema repair, and one spare so integer division stays under the cap.
+const annotationAttempts = 4
+
+// CeilingSource prices one annotation call.
+// UpperCostMicros is LimitMicros divided by annotationAttempts, so a later packet
+// and a schema repair can reserve while an earlier hold is still open.
+// The product limit stays on the ledger and still caps the total.
 // A zero ceiling refuses before HTTP.
 type CeilingSource struct {
 	Model        string
@@ -33,6 +40,10 @@ func (s CeilingSource) Quote(ctx context.Context, req analysis.Request) (analysi
 	if now.IsZero() {
 		now = time.Now()
 	}
+	ceiling := s.LimitMicros / annotationAttempts
+	if ceiling < 1 {
+		ceiling = 1
+	}
 	return analysis.PriceQuote{
 		PricingVersion:  "ceiling-1",
 		Model:           s.Model,
@@ -40,7 +51,7 @@ func (s CeilingSource) Quote(ctx context.Context, req analysis.Request) (analysi
 		ValidUntil:      now.Add(time.Minute),
 		InputCeiling:    in,
 		OutputCeiling:   s.OutputTokens,
-		UpperCostMicros: s.LimitMicros,
+		UpperCostMicros: ceiling,
 	}, nil
 }
 

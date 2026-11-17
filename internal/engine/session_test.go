@@ -9,6 +9,58 @@ import (
 	"github.com/jedrz/changegraph/internal/review"
 )
 
+func TestApplyAuthoredGraph(t *testing.T) {
+	ctx := context.Background()
+	store := engine.NewMemoryStore()
+	svc := engine.NewSessionService(store, nil)
+	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "base-a", HeadSHA: "head-a"}
+	sess, err := svc.CreateSession(ctx, engine.CreateSessionCommand{CommandID: "create-author", Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	prov := review.Provenance{AuthorKind: review.AuthorAgent, AuthorID: "local-agent", SchemaVersion: "1.0", Status: review.StatusUnknown, Snapshot: snap}
+	graph := review.Graph{
+		SchemaVersion: "1.0",
+		GraphID:       "g-authored",
+		Snapshot:      snap,
+		Nodes: []review.Node{{
+			ID: "ch", Type: review.NodeTypeChange, Title: "Indexed Java change", Provenance: prov,
+		}, {
+			ID: "f1", Type: review.NodeTypeBehavior, Title: "src/Sample.java", Provenance: prov,
+		}},
+		Edges: []review.Edge{{
+			ID: "e1", FromID: "f1", Relation: "implements", ToID: "ch", Provenance: prov,
+		}},
+		Assessments: []review.Assessment{
+			{Dimension: review.DimBehavior, Status: review.ImpactNotAnalyzed},
+			{Dimension: review.DimArchitecture, Status: review.ImpactNotAnalyzed},
+			{Dimension: review.DimData, Status: review.ImpactNotAnalyzed},
+			{Dimension: review.DimContracts, Status: review.ImpactNotAnalyzed},
+			{Dimension: review.DimIntegrations, Status: review.ImpactNotAnalyzed},
+			{Dimension: review.DimRuntime, Status: review.ImpactNotAnalyzed},
+		},
+	}
+	got, err := svc.ApplyAuthoredGraph(ctx, engine.ApplyAuthoredGraphCommand{
+		CommandID: "author-1",
+		SessionID: sess.ID,
+		Snapshot:  snap,
+		Graph:     graph,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.State != engine.SessionReviewable || got.Version != 2 || got.GraphID != "g-authored" {
+		t.Fatalf("applied = %+v", got)
+	}
+	agg, err := store.Load(ctx, sess.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(agg.Graph.Nodes) != 2 || agg.Graph.Nodes[1].Title != "src/Sample.java" {
+		t.Fatalf("graph = %+v", agg.Graph.Nodes)
+	}
+}
+
 func TestSession(t *testing.T) {
 	ctx := context.Background()
 	store := engine.NewMemoryStore()

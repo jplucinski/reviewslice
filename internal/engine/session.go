@@ -338,3 +338,71 @@ func payloadHashRefreshSnapshot(cmd RefreshSnapshotCommand) string {
 	s := cmd.Snapshot
 	return fmt.Sprintf("refresh|%s|%s|%s|%s|%s", cmd.SessionID, s.RepoID, s.BaseSHA, s.HeadSHA, s.DirtyContentHash)
 }
+
+// ApplyAuthoredGraphCommand installs a compiled review graph on a session.
+type ApplyAuthoredGraphCommand struct {
+	CommandID string
+	SessionID SessionID
+	Snapshot  review.SnapshotRef
+	Graph     review.Graph
+}
+
+// ApplyAuthoredGraph stores the graph the UI reads. A failed analysis session becomes reviewable.
+func (s *Service) ApplyAuthoredGraph(ctx context.Context, cmd ApplyAuthoredGraphCommand) (Session, error) {
+	store := sessionStoreFor(s)
+	if store == nil {
+		return Session{}, ErrSessionStoreRequired
+	}
+	if err := ctx.Err(); err != nil {
+		return Session{}, err
+	}
+	if cmd.CommandID == "" || cmd.SessionID == "" {
+		return Session{}, fmt.Errorf("command and session id are required")
+	}
+	if cmd.Snapshot.RepoID == "" || cmd.Snapshot.BaseSHA == "" || cmd.Snapshot.HeadSHA == "" {
+		return Session{}, fmt.Errorf("snapshot repo and revisions are required")
+	}
+	if diags := review.ValidateStructure(cmd.Graph); len(diags) != 0 {
+		return Session{}, fmt.Errorf("%s", diags[0].Code)
+	}
+	current, err := store.Load(ctx, cmd.SessionID)
+	if err != nil {
+		return Session{}, err
+	}
+	if current.State == "" {
+		return Session{}, fmt.Errorf("session not found")
+	}
+	next := current
+	graph := cmd.Graph
+	graph.Snapshot = cmd.Snapshot
+	if graph.SchemaVersion == "" {
+		graph.SchemaVersion = source.SchemaVersion
+	}
+	next.Graph = graph
+	next.Snapshot = cmd.Snapshot
+	switch current.State {
+	case SessionInReview, SessionCompleted, SessionReviewable:
+	default:
+		next.State = SessionReviewable
+	}
+	result := CommandResult{CommandID: cmd.CommandID, Version: current.Version + 1}
+	if _, err := store.Commit(ctx, Mutation{
+		Session:         next,
+		ExpectedVersion: current.Version,
+		CommandID:       cmd.CommandID,
+		PayloadHash:     payloadHashAuthoredGraph(cmd),
+		Result:          result,
+	}); err != nil {
+		return Session{}, err
+	}
+	stored, err := store.Load(ctx, cmd.SessionID)
+	if err != nil {
+		return Session{}, err
+	}
+	return sessionView(stored), nil
+}
+
+func payloadHashAuthoredGraph(cmd ApplyAuthoredGraphCommand) string {
+	s := cmd.Snapshot
+	return fmt.Sprintf("author|%s|%s|%s|%s|%s|%d", cmd.SessionID, s.RepoID, s.BaseSHA, s.HeadSHA, cmd.Graph.GraphID, len(cmd.Graph.Nodes))
+}

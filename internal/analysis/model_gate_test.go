@@ -213,6 +213,27 @@ func TestModelGate(t *testing.T) {
 			t.Fatalf("body = %q", body)
 		}
 	})
+
+	t.Run("not_sent_releases", func(t *testing.T) {
+		ledger := newMemLedger()
+		gate := openGate(t, notSentModel{}, ledger, fixedQuote(70), 100)
+		if _, err := gate.Analyze(ctx, gateReq("an-miss", "a1", "hello")); !errors.Is(err, ErrNotSent) {
+			t.Fatalf("err = %v", err)
+		}
+		state, err := ledger.Get(ctx, "an-miss")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if state.Reserved != 0 || state.Spent != 0 || state.Limit != 100 {
+			t.Fatalf("state = %+v", state)
+		}
+	})
+}
+
+type notSentModel struct{}
+
+func (notSentModel) Analyze(context.Context, Request) (Response, error) {
+	return Response{}, ErrNotSent
 }
 
 func openGate(t *testing.T, inner ModelClient, ledger BudgetLedger, quote PriceQuote, limit int64) *ModelGate {

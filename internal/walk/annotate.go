@@ -102,9 +102,6 @@ func batchFile(file Indexed, id string) BatchFile {
 		out.AfterHash = file.After.Hash
 	}
 	out.Diff, out.Truncated = PromptDiff(before, after)
-	if len(file.Symbols) > symbolCap {
-		out.Truncated = true
-	}
 	n := symbolCap
 	if len(file.Symbols) < n {
 		n = len(file.Symbols)
@@ -351,13 +348,14 @@ func Annotate(ctx context.Context, client analysis.ModelClient, model string, g 
 	var failed []string
 	code := ""
 	policy := analysis.DefaultRetryPolicy()
-	for _, packet := range packets {
+	for i, packet := range packets {
 		if err := ctx.Err(); err != nil {
 			out, _ := finish(g, code, failed)
 			return out, "", err
 		}
 		raw, err := policy.Execute(ctx, client, analysis.Request{
 			AnalysisID: "annotation",
+			AttemptID:  packetAttempt(i, packet),
 			Model:      model,
 			MaxTokens:  maxTokens,
 			Messages:   []analysis.Message{{Role: "user", Content: packetJSON(packet)}},
@@ -375,7 +373,7 @@ func Annotate(ctx context.Context, client analysis.ModelClient, model string, g 
 			continue
 		}
 		if !raw.Complete {
-			code = firstCode(code, "provider_error")
+			code = incompleteCode(raw, code)
 			failed = append(failed, packetIDs(packet)...)
 			continue
 		}
@@ -411,7 +409,7 @@ func finish(g review.Graph, code string, failed []string) (review.Graph, string)
 }
 
 func failureCode(err error, current string) string {
-	if errors.Is(err, analysis.ErrPricingUnavailable) {
+	if errors.Is(err, analysis.ErrPricingUnavailable) || errors.Is(err, analysis.ErrBudgetExceeded) {
 		return firstCode(current, "pricing_unavailable")
 	}
 	if strings.Contains(err.Error(), "not configured") {
@@ -421,12 +419,29 @@ func failureCode(err error, current string) string {
 }
 
 func executeFailureCode(err error, raw analysis.ExecutionResult, current string) string {
-	for _, gap := range raw.Gaps {
-		if gap == "schema_invalid" {
-			return firstCode(current, "batch_rejected")
-		}
+	if code, ok := gapCode(raw.Gaps); ok {
+		return firstCode(current, code)
 	}
 	return failureCode(err, current)
+}
+
+func incompleteCode(raw analysis.ExecutionResult, current string) string {
+	if code, ok := gapCode(raw.Gaps); ok {
+		return firstCode(current, code)
+	}
+	return firstCode(current, "provider_error")
+}
+
+func gapCode(gaps []string) (string, bool) {
+	for _, gap := range gaps {
+		switch gap {
+		case "schema_invalid":
+			return "batch_rejected", true
+		case "budget_exhausted":
+			return "pricing_unavailable", true
+		}
+	}
+	return "", false
 }
 
 func firstCode(current, next string) string {
@@ -444,6 +459,11 @@ func packetIDs(packet Batch) []string {
 	return out
 }
 
+func packetAttempt(i int, packet Batch) string {
+	sum := sha256.Sum256([]byte(packetJSON(packet)))
+	return fmt.Sprintf("p%d-%s", i, hex.EncodeToString(sum[:4]))
+}
+
 func packetJSON(packet Batch) string {
 	raw, err := json.Marshal(struct {
 		ChangeID string      `json:"changeId"`
@@ -458,6 +478,13 @@ func packetJSON(packet Batch) string {
 // Install stores graph and leaves decisions already on the aggregate in place.
 // CommandID includes a content hash so a second install of the same SHA is a new command.
 func Install(ctx context.Context, svc *engine.Service, id engine.SessionID, g review.Graph) error {
+	if _, err := svc.UpdateSnapshot(ctx, engine.UpdateSnapshotCommand{
+		CommandID: "snap-" + graphDigest(g),
+		SessionID: id,
+		Snapshot:  g.Snapshot,
+	}); err != nil {
+		return err
+	}
 	_, err := svc.ApplyAuthoredGraph(ctx, engine.ApplyAuthoredGraphCommand{
 		CommandID: "walk-" + graphDigest(g),
 		SessionID: id,

@@ -15,7 +15,7 @@ func TestCeilingQuote(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if q.PricingVersion == "" || q.UpperCostMicros != 1500 || q.OutputCeiling != 2000 || q.InputCeiling != 40 {
+	if q.PricingVersion == "" || q.UpperCostMicros != 375 || q.OutputCeiling != 2000 || q.InputCeiling != 40 {
 		t.Fatalf("quote %+v", q)
 	}
 	if !q.ValidUntil.After(now) || len(q.ProviderScope) != 1 || q.ProviderScope[0] != "model-a" {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -91,6 +92,21 @@ func modelClient(ledger analysis.BudgetLedger) (analysis.ModelClient, string, in
 	if limit < 0 {
 		return nil, "", 0, errors.New("budget limit must be zero or positive")
 	}
+	inner, model, maxTokens, err := providerClient()
+	if err != nil {
+		return nil, "", 0, err
+	}
+	gate, ok := analysis.NewModelGate(inner, ledger, unpricedSource{}, analysis.DefaultOutgoingPolicy()).(*analysis.ModelGate)
+	if !ok || gate == nil {
+		return nil, "", 0, errors.New("model gate is required")
+	}
+	gate.LimitMicros = limit
+	return gate, model, maxTokens, nil
+}
+
+// providerClient is the raw OpenRouter client, or offlineModel when the key or model is unset.
+// It is not wrapped in a budget gate.
+func providerClient() (analysis.ModelClient, string, int, error) {
 	timeout, err := envDuration(envTimeout, 30*time.Second)
 	if err != nil {
 		return nil, "", 0, err
@@ -105,7 +121,6 @@ func modelClient(ledger analysis.BudgetLedger) (analysis.ModelClient, string, in
 
 	apiKey := os.Getenv(envAPIKey)
 	model := os.Getenv(envModel)
-	var inner analysis.ModelClient
 	if apiKey != "" && model != "" {
 		httpClient := &http.Client{
 			Timeout: timeout,
@@ -122,20 +137,12 @@ func modelClient(ledger analysis.BudgetLedger) (analysis.ModelClient, string, in
 		if err != nil {
 			return nil, "", 0, err
 		}
-		inner = client
-	} else {
-		inner = offlineModel{}
-		if model == "" {
-			model = "unconfigured"
-		}
+		return client, model, maxTokens, nil
 	}
-
-	gate, ok := analysis.NewModelGate(inner, ledger, unpricedSource{}, analysis.DefaultOutgoingPolicy()).(*analysis.ModelGate)
-	if !ok || gate == nil {
-		return nil, "", 0, errors.New("model gate is required")
+	if model == "" {
+		model = "unconfigured"
 	}
-	gate.LimitMicros = limit
-	return gate, model, maxTokens, nil
+	return offlineModel{}, model, maxTokens, nil
 }
 
 // offlineModel refuses analysis when the OpenRouter key or model is unset.
@@ -143,7 +150,7 @@ func modelClient(ledger analysis.BudgetLedger) (analysis.ModelClient, string, in
 type offlineModel struct{}
 
 func (offlineModel) Analyze(context.Context, analysis.Request) (analysis.Response, error) {
-	return analysis.Response{}, errors.New("openrouter api key and model are not configured")
+	return analysis.Response{}, fmt.Errorf("openrouter api key and model are not configured: %w", analysis.ErrNotSent)
 }
 
 // unpricedSource is the hard cap used until a qualified price profile exists.

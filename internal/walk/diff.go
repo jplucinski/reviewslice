@@ -5,17 +5,14 @@ import (
 	"strings"
 )
 
-// PromptDiff is the model-facing diff. The 81st line is omitted and truncated is true.
+// PromptDiff is the unified diff sent to the model, cut at 80 lines.
+// truncated is true only when that cut happens.
 func PromptDiff(before, after string) (string, bool) {
-	var lines []string
-	if before != after {
-		for _, line := range strings.Split(before, "\n") {
-			lines = append(lines, "-"+line)
-		}
-		for _, line := range strings.Split(after, "\n") {
-			lines = append(lines, "+"+line)
-		}
+	diff := Unified(before, after)
+	if diff == "" {
+		return "", false
 	}
+	lines := strings.Split(strings.TrimSuffix(diff, "\n"), "\n")
 	truncated := len(lines) > 80
 	if truncated {
 		lines = lines[:80]

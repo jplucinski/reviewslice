@@ -65,6 +65,11 @@ func TestAnnotate(t *testing.T) {
 	if nodeSummary(failed, "f1") != "" {
 		t.Fatal("rejected batch wrote a summary")
 	}
+	budget := &scriptClient{err: analysis.ErrBudgetExceeded}
+	_, status, err = Annotate(context.Background(), budget, "model-a", g, files, ids, 200)
+	if err != nil || !strings.HasPrefix(status, "pricing_unavailable") {
+		t.Fatalf("budget %s err %v", status, err)
+	}
 	down := &scriptClient{err: errors.New("timeout")}
 	_, status, err = Annotate(context.Background(), down, "model-a", g, files, ids, 200)
 	if err != nil || !strings.HasPrefix(status, "provider_error") {

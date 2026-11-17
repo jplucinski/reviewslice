@@ -51,6 +51,17 @@ func (m DeckModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.index = i
 		}
 		return m, nil
+	case EngineMsg:
+		if m.form == nil {
+			return m, nil
+		}
+		next, cmd := m.form.Update(msg)
+		if next.Closed() {
+			m.form = nil
+			return m, cmd
+		}
+		m.form = &next
+		return m, cmd
 	case tea.KeyPressMsg:
 		return m.onKey(msg)
 	default:
@@ -68,6 +79,10 @@ func (m DeckModel) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	}
 	if cards[m.index].Kind == walk.CardDecision && m.form != nil && k.Code != 'r' && k.Text != "r" {
 		next, cmd := m.form.Update(k)
+		if next.Closed() {
+			m.form = nil
+			return m, cmd
+		}
 		m.form = &next
 		return m, cmd
 	}
@@ -117,7 +132,7 @@ func (m DeckModel) View() tea.View {
 	}
 	card := cards[index]
 	if card.Kind == walk.CardDecision && m.form != nil {
-		return tea.NewView("Uzasadnienie\n" + m.form.FocusLabel() + "\n" + m.form.Text("rationale") + "\n" + m.form.Error())
+		return tea.NewView(decisionText(*m.form))
 	}
 	if card.Kind == walk.CardHunk {
 		body := card.Body
@@ -141,6 +156,23 @@ func (m DeckModel) cards() []walk.Card {
 		h = 1
 	}
 	return walk.Deck(m.graph, m.blobs, w, h)
+}
+
+func decisionText(f Form) string {
+	status := "human_review"
+	switch {
+	case f.On("status.accepted_risk"):
+		status = "accepted_risk"
+	case f.On("status.waived"):
+		status = "waived"
+	}
+	return strings.Join([]string{
+		"Uzasadnienie",
+		f.Text("rationale"),
+		status,
+		"Zapisz",
+		f.Error(),
+	}, "\n")
 }
 
 func anchorOf(c walk.Card) walk.Anchor {
