@@ -3,6 +3,7 @@ package tui
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -77,13 +78,13 @@ func TestDeckScreen(t *testing.T) {
 		t.Fatal("v changed the summary")
 	}
 	m = deckKey(t, m, 'r')
-	if !strings.Contains(deckText(m), "Uzasadnienie") {
+	if !strings.Contains(deckText(m), "Rationale") {
 		t.Fatalf("decision %s", deckText(m))
 	}
 	if g.Nodes[0].Summary != "adds A" {
 		t.Fatal("r changed the summary")
 	}
-	if !strings.Contains(deckText(m), "human_review") || !strings.Contains(deckText(m), "Zapisz") {
+	if !strings.Contains(deckText(m), "human_review") || !strings.Contains(deckText(m), "Save") {
 		t.Fatalf("decision controls %s", deckText(m))
 	}
 }
@@ -104,7 +105,7 @@ func TestDeckEngineError(t *testing.T) {
 	next, _ = m.Update(EngineMsg{Err: errors.New("engine save failed")})
 	m = next.(DeckModel)
 	body := deckText(m)
-	if !strings.Contains(body, "engine save failed") || !strings.Contains(body, "kept") || !strings.Contains(body, "human_review") || !strings.Contains(body, "Zapisz") {
+	if !strings.Contains(body, "engine save failed") || !strings.Contains(body, "kept") || !strings.Contains(body, "human_review") || !strings.Contains(body, "Save") {
 		t.Fatalf("error view %s", body)
 	}
 }
@@ -113,11 +114,11 @@ func TestDeckEscReleasesKeys(t *testing.T) {
 	m := openDeck(t)
 	m = deckKey(t, m, 'r')
 	held := deckKey(t, m, tea.KeyDown)
-	if !strings.Contains(deckText(held), "Zapisz") {
+	if !strings.Contains(deckText(held), "Save") {
 		t.Fatalf("down left the form: %s", deckText(held))
 	}
 	closed := deckPress(t, held, tea.KeyPressMsg{Code: tea.KeyEsc})
-	if strings.Contains(deckText(closed), "Zapisz") {
+	if strings.Contains(deckText(closed), "Save") {
 		t.Fatalf("esc kept the form: %s", deckText(closed))
 	}
 	moved := deckKey(t, closed, tea.KeyUp)
@@ -189,3 +190,99 @@ func deckKey(t *testing.T, m DeckModel, code rune) DeckModel {
 }
 
 func deckText(m DeckModel) string { return m.View().Content }
+
+func TestDeckQuit(t *testing.T) {
+	m := openDeck(t)
+	_, cmd := m.Update(tea.KeyPressMsg{Code: 'q', Text: "q"})
+	if cmd == nil {
+		t.Fatal("q did not quit")
+	}
+	if _, ok := cmd().(tea.QuitMsg); !ok {
+		t.Fatal("q did not quit the TUI")
+	}
+	_, cmd = m.Update(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
+	if cmd == nil {
+		t.Fatal("ctrl+c did not quit")
+	}
+	if _, ok := cmd().(tea.QuitMsg); !ok {
+		t.Fatal("ctrl+c did not quit the TUI")
+	}
+}
+
+func TestDeckUserWalk(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	m := NewDeck(DeckInput{
+		SessionID: "demo", Graph: g, Blobs: blobs,
+		Form: FormInput{Ctx: context.Background(), SessionID: "demo", ActorID: "human", Target: "ch", Snapshot: g.Snapshot, Version: 1, Commands: deckCommands{}},
+	})
+	m = deckSize(t, m, 80, 24)
+	view := m.View()
+	if !view.AltScreen || view.MouseMode != tea.MouseModeCellMotion {
+		t.Fatal("deck is not full screen")
+	}
+	if !strings.Contains(view.Content, "summary") || !strings.Contains(view.Content, "1/6") || !strings.Contains(view.Content, "Demo") {
+		t.Fatalf("start %s", view.Content)
+	}
+	held := deckKey(t, m, tea.KeyUp)
+	if deckText(held) != deckText(m) {
+		t.Fatal("up left the first card")
+	}
+	m = deckKey(t, m, tea.KeyDown)
+	if !strings.Contains(deckText(m), "risk") || !strings.Contains(deckText(m), "2/6") || !strings.Contains(deckText(m), "Null z load") {
+		t.Fatalf("down %s", deckText(m))
+	}
+	m = deckPress(t, m, tea.KeyPressMsg{Code: 'j', Text: "j"})
+	if !strings.Contains(deckText(m), "question") || !strings.Contains(deckText(m), "3/6") || !strings.Contains(deckText(m), "Jednostka total") {
+		t.Fatalf("j %s", deckText(m))
+	}
+	m = deckPress(t, m, tea.MouseWheelMsg{Button: tea.MouseWheelDown})
+	if !strings.Contains(deckText(m), "Order.java") || !strings.Contains(deckText(m), "4/6") || !strings.Contains(deckText(m), "DIFF") || !strings.Contains(deckText(m), "int total") {
+		t.Fatalf("wheel %s", deckText(m))
+	}
+	m = deckPress(t, m, tea.KeyPressMsg{Code: 'k', Text: "k"})
+	if !strings.Contains(deckText(m), "question") || !strings.Contains(deckText(m), "3/6") {
+		t.Fatalf("k %s", deckText(m))
+	}
+}
+
+func TestDeckScrollsATallHunk(t *testing.T) {
+	t.Helper()
+	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
+	var beforeB, afterB strings.Builder
+	for i := 0; i < 31; i++ {
+		fmt.Fprintf(&beforeB, "a%02d\n", i)
+		fmt.Fprintf(&afterB, "b%02d\n", i)
+	}
+	before := beforeB.String()
+	after := afterB.String()
+	g := walk.BaseGraph(snap, []walk.Indexed{{
+		Path:   "Tall.java",
+		Before: &walk.SideText{Hash: "0", Text: before},
+		After:  &walk.SideText{Hash: "1", Text: after},
+	}})
+	g.Nodes[1].Summary = "tall"
+	blobs := map[string]walk.Blob{"f1": {Before: before, After: after}}
+	m := NewDeck(DeckInput{
+		SessionID: "sess", Graph: g, Blobs: blobs,
+		Form: FormInput{Ctx: context.Background(), SessionID: "sess", ActorID: "human", Target: "ch", Snapshot: snap, Version: 2, Commands: deckCommands{}},
+	})
+	m = deckSize(t, m, 20, 10)
+	m = deckKey(t, m, tea.KeyDown)
+	view := deckText(m)
+	if !strings.Contains(view, "Tall.java") || strings.Contains(view, "b30") {
+		t.Fatalf("before scroll %s", view)
+	}
+	for i := 0; i < 80; i++ {
+		if strings.Contains(deckText(m), "b30") {
+			break
+		}
+		m = deckKey(t, m, tea.KeyDown)
+	}
+	if !strings.Contains(deckText(m), "b30") {
+		t.Fatal("last change line never appeared")
+	}
+	m = deckKey(t, m, tea.KeyDown)
+	if !strings.Contains(deckText(m), "Rationale") {
+		t.Fatalf("decision %s", deckText(m))
+	}
+}

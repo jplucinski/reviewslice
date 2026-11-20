@@ -37,30 +37,21 @@ func TestDeck(t *testing.T) {
 	wide := BaseGraph(snap, []Indexed{{Path: "W.java", Before: &SideText{Hash: "a", Text: tall}, After: &SideText{Hash: "b", Text: changed}}})
 	wide.Nodes[1].Summary = "wrap"
 	parts := Deck(wide, map[string]Blob{"f1": {Before: tall, After: changed}}, 20, 8)
-	var cont int
+	var hunks int
 	for _, c := range parts {
-		if c.Kind == "hunk" && c.Cont {
-			cont++
-			if !strings.Contains(c.Body, "ciąg dalszy") {
-				t.Fatalf("cont %+v", c)
-			}
+		if c.Kind != "hunk" {
+			continue
+		}
+		hunks++
+		if c.Cont || strings.Contains(c.Body, "ciąg dalszy") {
+			t.Fatalf("sliced %+v", c)
+		}
+		if !strings.Contains(c.Diff, "old") || !strings.Contains(c.Diff, "new") {
+			t.Fatalf("partial diff %+v", c)
 		}
 	}
-	if cont == 0 {
-		t.Fatal("tall hunk stayed one card")
-	}
-	var contHunk Card
-	for _, c := range parts {
-		if c.Kind == "hunk" && c.Cont {
-			contHunk = c
-			break
-		}
-	}
-	if contHunk.SourceLine == 1 {
-		t.Fatalf("continuation SourceLine should track file line, got %+v", contHunk)
-	}
-	if contHunk.SourceLine < 6 {
-		t.Fatalf("continuation SourceLine too early %+v", contHunk)
+	if hunks != 1 {
+		t.Fatalf("hunks %d", hunks)
 	}
 	none := Deck(BaseGraph(snap, nil), nil, 40, 12)
 	if len(none) != 2 || none[0].Kind != "summary" || none[1].Kind != "decision" {

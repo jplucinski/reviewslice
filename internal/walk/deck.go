@@ -159,61 +159,20 @@ func hunkCards(nodeID, path, summary, titlePath string, hunkNo int, diff string,
 	if !numbered {
 		headN = 1
 	}
-	oldStart := 1
-	if strings.HasPrefix(diff, "@@") {
-		hdr, _, _ := strings.Cut(diff, "\n")
-		oldStart, _ = parseHunkHeader(hdr)
+	_ = bodyRows
+	_ = width
+	header := hunkHeader(path, headN, summaryLine, false)
+	body := strings.Join(append(header, diff), "\n")
+	srcLine := firstSourceLine(diff)
+	var base, head string
+	if diff != "no diff" {
+		base, head = diffSides(diff)
 	}
-	diffLines := diffVisualRows(diff, width)
-	var cards []Card
-	off := 0
-	first := true
-	for off < len(diffLines) || first {
-		first = false
-		cont := off > 0
-		header := hunkHeader(path, headN, summaryLine, cont)
-		hdrRows := len(header)
-		free := bodyRows - hdrRows
-		if free < 1 {
-			free = 1
-		}
-		end := off + free
-		if end > len(diffLines) {
-			end = len(diffLines)
-		}
-		chunk := diffLines[off:end]
-		slice := strings.Join(diffRowTexts(chunk), "\n")
-		if end == off && cont {
-			break
-		}
-		if end == off && !cont && diff == "no diff" {
-			slice = diff
-		}
-		srcLine := cardSourceLine(chunk, oldStart)
-		base, head := diffSides(slice)
-		body := strings.Join(append(header, slice), "\n")
-		cards = append(cards, Card{
-			Kind: CardHunk, NodeID: nodeID, Title: titlePath, Body: body, Path: path,
-			Hunk: hunkNo, SourceLine: srcLine, Cont: cont,
-			Diff: slice, Base: base, Head: head,
-		})
-		off = end
-		if off >= len(diffLines) {
-			break
-		}
-	}
-	if len(cards) == 0 {
-		srcLine := firstSourceLine(diff)
-		base, head := diffSides(diff)
-		header := hunkHeader(path, headN, summaryLine, false)
-		body := strings.Join(append(header, diff), "\n")
-		cards = append(cards, Card{
-			Kind: CardHunk, NodeID: nodeID, Title: titlePath, Body: body, Path: path,
-			Hunk: hunkNo, SourceLine: srcLine, Cont: false,
-			Diff: diff, Base: base, Head: head,
-		})
-	}
-	return cards
+	return []Card{{
+		Kind: CardHunk, NodeID: nodeID, Title: titlePath, Body: body, Path: path,
+		Hunk: hunkNo, SourceLine: srcLine, Cont: false,
+		Diff: diff, Base: base, Head: head,
+	}}
 }
 
 type diffRow struct {
@@ -306,25 +265,15 @@ func hunkHeader(path string, hunkNo int, summaryLine string, cont bool) []string
 }
 
 func splitTextCards(kind CardKind, nodeID, title, body, path string, hunkNo, bodyRows, width int) []Card {
-	lines := wrapText(body, width)
-	var cards []Card
-	for off := 0; off < len(lines); {
-		end := off + bodyRows
-		if end > len(lines) {
-			end = len(lines)
-		}
-		chunk := strings.Join(lines[off:end], "\n")
-		cont := off > 0
-		cards = append(cards, Card{
-			Kind: kind, NodeID: nodeID, Title: title, Body: chunk, Path: path,
-			Hunk: hunkNo, Cont: cont,
-		})
-		off = end
+	_ = bodyRows
+	_ = width
+	if body == "" {
+		return []Card{{Kind: kind, NodeID: nodeID, Title: title, Path: path, Hunk: hunkNo}}
 	}
-	if len(cards) == 0 {
-		cards = append(cards, Card{Kind: kind, NodeID: nodeID, Title: title, Path: path, Hunk: hunkNo})
-	}
-	return cards
+	return []Card{{
+		Kind: kind, NodeID: nodeID, Title: title, Body: body, Path: path,
+		Hunk: hunkNo, Cont: false,
+	}}
 }
 
 func wrapText(text string, width int) []string {
@@ -425,16 +374,10 @@ func Find(cards []Card, anchor Anchor) int {
 		}
 		return -1
 	}
-	best := -1
-	bestLine := -1
 	for i, c := range cards {
-		if string(c.Kind) != anchor.Kind || c.NodeID != anchor.NodeID || c.Path != anchor.Path || c.Hunk != anchor.Hunk {
-			continue
-		}
-		if c.SourceLine <= anchor.Line && c.SourceLine >= bestLine {
-			best = i
-			bestLine = c.SourceLine
+		if string(c.Kind) == anchor.Kind && c.NodeID == anchor.NodeID && c.Path == anchor.Path && c.Hunk == anchor.Hunk {
+			return i
 		}
 	}
-	return best
+	return -1
 }
