@@ -21,6 +21,7 @@ Własny Homebrew tap ma Formula dla macOS/Linux amd64/arm64 z właściwymi URL/S
 - `build/packaging/channels.md`
 - `build/packaging/Formula/changegraph.rb`
 - `build/packaging/bucket/changegraph.json`
+- `build/packaging/manifests/winget/`
 
 ## Port wyjściowy
 Formula/changegraph.rb, bucket/changegraph.json, manifests/winget/; release channel evidence.

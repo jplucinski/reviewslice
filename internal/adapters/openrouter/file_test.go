@@ -1,6 +1,7 @@
 package openrouter
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -56,6 +57,29 @@ func TestSaveKeepsTheOtherField(t *testing.T) {
 		if info.Mode().Perm() != 0o600 {
 			t.Fatalf("mode %o", info.Mode().Perm())
 		}
+	}
+}
+
+func TestSaveKeepsTheFileWhenReplaceFails(t *testing.T) {
+	dir := t.TempDir()
+	if err := Save(dir, File{APIKey: "sk", Model: "old"}); err != nil {
+		t.Fatal(err)
+	}
+	prev := replaceFile
+	replaceFile = func(tmp, final string) error {
+		os.Remove(tmp)
+		return errors.New("replace failed")
+	}
+	t.Cleanup(func() { replaceFile = prev })
+	if err := Save(dir, File{APIKey: "other", Model: "new"}); err == nil {
+		t.Fatal("replace failure was ignored")
+	}
+	got, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.APIKey != "sk" || got.Model != "old" {
+		t.Fatalf("existing file changed: %+v", got)
 	}
 }
 

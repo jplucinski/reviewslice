@@ -1,0 +1,17 @@
+# Manifest instalatora Winget dla windows/amd64.
+# W schemacie Winget ta platforma ma Architecture: x64.
+# InstallerSha256 jest wynikiem sha256sum, exit 0.
+# Rozmiar z wc -c, exit 0: 30326697 bajtów.
+# Revision artefaktu: 6f2c1f8c78002b6b6d8ddf2bb9a66a074551eb1c
+# Identyfikator wydawcy pozostaje pending. Nie ma go w tym pliku.
+# Publikacja w katalogu Winget pozostaje pending.
+# winget install pozostaje pending.
+# Ten plik nie jest akceptacją publicznego katalogu.
+
+ManifestType: installer
+ManifestVersion: "1.6.0"
+InstallerType: portable
+Installers:
+  - Architecture: x64
+    InstallerUrl: file:///C:/Users/jedrz/AppData/Local/Temp/reviewslice-T51/windows_amd64/changegraph.exe
+    InstallerSha256: 36458ae592a632b191452c37cac4abba741dd28d7e0d7ba7e9ce79783cc38cd8

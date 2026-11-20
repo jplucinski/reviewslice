@@ -11,9 +11,12 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// version is the development placeholder until release packaging (T51).
+// releaseVersion is the packaged version. Development builds keep the placeholder.
+// A release build replaces it with -X main.releaseVersion.
+var releaseVersion = "0.0.0-dev"
+
 func version() string {
-	return "0.0.0-dev"
+	return releaseVersion
 }
 
 func main() {

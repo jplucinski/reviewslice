@@ -1,0 +1,96 @@
+version: 2
+
+project_name: changegraph
+
+builds:
+  - id: windows-amd64
+    main: ./cmd/changegraph
+    binary: changegraph
+    env:
+      - CGO_ENABLED=1
+    flags:
+      - -trimpath
+    ldflags:
+      - -X main.releaseVersion={{ .Version }}
+      - -linkmode=external
+      - -extldflags=-static
+    goos:
+      - windows
+    goarch:
+      - amd64
+  - id: linux-amd64
+    main: ./cmd/changegraph
+    binary: changegraph
+    env:
+      - CGO_ENABLED=1
+    flags:
+      - -trimpath
+    ldflags:
+      - -X main.releaseVersion={{ .Version }}
+      - -linkmode=external
+    goos:
+      - linux
+    goarch:
+      - amd64
+  - id: linux-arm64
+    main: ./cmd/changegraph
+    binary: changegraph
+    env:
+      - CGO_ENABLED=1
+    flags:
+      - -trimpath
+    ldflags:
+      - -X main.releaseVersion={{ .Version }}
+      - -linkmode=external
+    goos:
+      - linux
+    goarch:
+      - arm64
+  - id: darwin-amd64
+    main: ./cmd/changegraph
+    binary: changegraph
+    env:
+      - CGO_ENABLED=1
+    flags:
+      - -trimpath
+    ldflags:
+      - -X main.releaseVersion={{ .Version }}
+      - -linkmode=external
+    goos:
+      - darwin
+    goarch:
+      - amd64
+  - id: darwin-arm64
+    main: ./cmd/changegraph
+    binary: changegraph
+    env:
+      - CGO_ENABLED=1
+    flags:
+      - -trimpath
+    ldflags:
+      - -X main.releaseVersion={{ .Version }}
+      - -linkmode=external
+    goos:
+      - darwin
+    goarch:
+      - arm64
+
+archives:
+  - id: changegraph
+    formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+changelog:
+  disable: true
+
+snapshot:
+  version_template: "{{ .Version }}-snapshot"

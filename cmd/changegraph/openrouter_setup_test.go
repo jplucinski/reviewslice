@@ -9,6 +9,7 @@ import (
 
 	"github.com/jedrz/changegraph/internal/adapters/openrouter"
 	"github.com/jedrz/changegraph/internal/analysis"
+	"github.com/jedrz/changegraph/internal/cli"
 )
 
 func TestReviewCredentialsEnvSkipsTheFile(t *testing.T) {
@@ -98,5 +99,19 @@ func TestProviderClientFromMissingValueDoesNotSend(t *testing.T) {
 	_, err = client.Analyze(context.Background(), analysis.Request{})
 	if !errors.Is(err, analysis.ErrNotSent) {
 		t.Fatalf("sent %v", err)
+	}
+}
+
+func TestReviewCredentialsRejectsABrokenFile(t *testing.T) {
+	t.Setenv(envAPIKey, "")
+	t.Setenv(envModel, "")
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "openrouter.json"), []byte("{"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err := reviewCredentials(context.Background(), dir, false)
+	var cliErr *cli.Error
+	if !errors.As(err, &cliErr) || cliErr.Code != "OPENROUTER" || cliErr.Exit != cli.ExitFailed {
+		t.Fatalf("err %v", err)
 	}
 }

@@ -227,7 +227,7 @@ func runAuthorReview(ctx context.Context, repo, dir, sessionID, base, head, apiK
 func reviewCredentials(ctx context.Context, dir string, prompt bool) (string, string, error) {
 	file, err := openrouter.Load(dir)
 	if err != nil {
-		return "", "", err
+		return "", "", openrouterFileError(err)
 	}
 	key, model, keyFromEnv, _ := openrouter.Resolve(os.Getenv(envAPIKey), os.Getenv(envModel), file)
 	if !prompt || (key != "" && model != "") {
@@ -281,10 +281,19 @@ func promptOpenRouter(ctx context.Context, dir, key, model string, keyFromEnv bo
 	return done.Key(), done.ChosenModel(), nil
 }
 
+func openrouterFileError(err error) error {
+	return &cli.Error{
+		Exit:            cli.ExitFailed,
+		Code:            "OPENROUTER",
+		Description:     "openrouter.json is unreadable: " + err.Error(),
+		SuggestedAction: "fix or remove openrouter.json in the state directory",
+	}
+}
+
 func saveOpenRouterField(dir, key, model string) error {
 	file, err := openrouter.Load(dir)
 	if err != nil {
-		return err
+		return openrouterFileError(err)
 	}
 	if key != "" {
 		file.APIKey = key

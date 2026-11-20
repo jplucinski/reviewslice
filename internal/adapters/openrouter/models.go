@@ -17,11 +17,11 @@ func ModelsURL(chatEndpoint string) (string, error) {
 		chatEndpoint = defaultEndpoint
 	}
 	if err := allowEndpoint(chatEndpoint); err != nil {
-		return "", err
+		return "", fmt.Errorf("models: %w", err)
 	}
 	u, err := url.Parse(chatEndpoint)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("models: %w", err)
 	}
 	u.Path = "/api/v1/models"
 	u.RawQuery = ""
@@ -43,17 +43,17 @@ func ListModels(ctx context.Context, chatEndpoint, apiKey string, client *http.C
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("models: %w", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+apiKey)
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("models: %w", err)
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("models: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("models: %d", resp.StatusCode)

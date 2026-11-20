@@ -21,8 +21,9 @@ func TestModelsURLUsesTheChatHost(t *testing.T) {
 	if err != nil || got != "http://127.0.0.1:9/api/v1/models" {
 		t.Fatalf("loopback %q %v", got, err)
 	}
-	if _, err := ModelsURL("https://evil.example/api/v1/chat/completions"); err == nil {
-		t.Fatal("foreign host was accepted")
+	_, err = ModelsURL("https://evil.example/api/v1/chat/completions")
+	if err == nil || !strings.HasPrefix(err.Error(), "models:") {
+		t.Fatalf("foreign host %v", err)
 	}
 }
 
@@ -72,6 +73,15 @@ func TestListModelsRejectsFailures(t *testing.T) {
 				t.Fatalf("error contains the token: %v", err)
 			}
 		})
+	}
+}
+
+func TestListModelsPrefixesTransportErrors(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	srv.Close()
+	_, err := ListModels(context.Background(), srv.URL+"/api/v1/chat/completions", "sk", srv.Client())
+	if err == nil || !strings.HasPrefix(err.Error(), "models:") || strings.Contains(err.Error(), "sk") {
+		t.Fatalf("err %v", err)
 	}
 }
 

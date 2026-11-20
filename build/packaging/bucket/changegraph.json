@@ -1,0 +1,11 @@
+{
+    "version": "0.0.0-dev",
+    "architecture": {
+        "64bit": {
+            "url": "file:///C:/Users/jedrz/AppData/Local/Temp/reviewslice-T51/windows_amd64/changegraph.exe",
+            "hash": "36458ae592a632b191452c37cac4abba741dd28d7e0d7ba7e9ce79783cc38cd8"
+        }
+    },
+    "bin": "changegraph.exe",
+    "depends": "git"
+}

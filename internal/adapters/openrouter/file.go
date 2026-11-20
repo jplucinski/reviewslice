@@ -30,8 +30,12 @@ func Load(dir string) (File, error) {
 	return file, nil
 }
 
-// Save writes both fields atomically and does not invent values the caller left empty.
-// On Windows, rename cannot replace an existing file, so a failed rename removes the destination and retries once.
+// replaceFile moves the temp file onto the destination.
+// A failure leaves the destination in place. Tests replace this.
+var replaceFile = replaceOS
+
+// Save writes both fields and does not invent values the caller left empty.
+// The destination is replaced in one step. A failed replace deletes only the temp file.
 func Save(dir string, file File) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
@@ -60,14 +64,7 @@ func Save(dir string, file File) error {
 		return err
 	}
 	final := filepath.Join(dir, "openrouter.json")
-	if err := os.Rename(tmpName, final); err != nil {
-		os.Remove(final)
-		if err2 := os.Rename(tmpName, final); err2 != nil {
-			os.Remove(tmpName)
-			return err2
-		}
-	}
-	return nil
+	return replaceFile(tmpName, final)
 }
 
 // Resolve picks each value from env when that env string is non-empty, otherwise from the file.

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/jedrz/changegraph/build/release-manifest.schema.json",
+  "title": "changegraph release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["revision", "platforms"],
+  "properties": {
+    "revision": {
+      "type": "string",
+      "minLength": 7
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["goos", "goarch", "status"],
+        "properties": {
+          "goos": {
+            "enum": ["windows", "linux", "darwin"]
+          },
+          "goarch": {
+            "enum": ["amd64", "arm64"]
+          },
+          "status": {
+            "enum": ["present", "pending"]
+          },
+          "uri": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "toolchain": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": { "const": "present" }
+              },
+              "required": ["status"]
+            },
+            "then": {
+              "required": ["uri", "sha256", "size", "version", "toolchain"]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

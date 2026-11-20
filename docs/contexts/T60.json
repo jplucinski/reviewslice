@@ -10,7 +10,8 @@
   "allowedPaths": [
     "build/packaging/channels.md",
     "build/packaging/Formula/changegraph.rb",
-    "build/packaging/bucket/changegraph.json"
+    "build/packaging/bucket/changegraph.json",
+    "build/packaging/manifests/winget/"
   ],
   "entryPacket": "contexts/T60/01-main.md",
   "phases": [
@@ -18,7 +19,7 @@
       "id": "T60.1",
       "title": "Realizacja karty",
       "packet": "contexts/T60/01-main.md",
-      "packetSha256": "c3ad2afc4042f6043cb691117079f2f75aede0a9ff64418f68f0ff1b5916c6b8",
+      "packetSha256": "cb3ceeab196ff066d9da2b6c76f69dce5131f77903cd2f75e6c1c8b52b85cb79",
       "packetEstimatedTokens": 1477,
       "checkpointFrom": null,
       "stageOutput": "wynik i checks karty",
