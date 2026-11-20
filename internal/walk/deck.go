@@ -67,7 +67,7 @@ func Deck(g review.Graph, blobs map[string]Blob, width, height int) []Card {
 	summaryBody := strings.Join([]string{
 		ch.Title,
 		ch.Summary,
-		fmt.Sprintf("%d plików", fileCount),
+		fmt.Sprintf("%d files", fileCount),
 		g.Snapshot.BaseSHA,
 		g.Snapshot.HeadSHA,
 		string(ch.Provenance.Status),
@@ -103,7 +103,7 @@ func Deck(g review.Graph, blobs map[string]Blob, width, height int) []Card {
 		path := n.Title
 		blob, ok := blobs[id]
 		if !ok {
-			cards = append(cards, splitTextCards(CardError, id, path, "brak blobu", path, 0, bodyRows, width)...)
+			cards = append(cards, splitTextCards(CardError, id, path, "missing blob", path, 0, bodyRows, width)...)
 			continue
 		}
 		if blob.Err != "" {
@@ -113,7 +113,7 @@ func Deck(g review.Graph, blobs map[string]Blob, width, height int) []Card {
 		diff := Unified(blob.Before, blob.After)
 		if diff == "" {
 			hunkNo++
-			cards = append(cards, hunkCards(id, path, n.Summary, path, hunkNo, "brak diffa", bodyRows, width, false)...)
+			cards = append(cards, hunkCards(id, path, n.Summary, path, hunkNo, "no diff", bodyRows, width, false)...)
 			continue
 		}
 		for _, hunk := range splitUnifiedHunks(diff) {
@@ -123,7 +123,7 @@ func Deck(g review.Graph, blobs map[string]Blob, width, height int) []Card {
 	}
 
 	cards = append(cards, Card{
-		Kind: CardDecision, NodeID: "ch", Title: "Decyzja",
+		Kind: CardDecision, NodeID: "ch", Title: ch.Title,
 	})
 	return cards
 }
@@ -186,7 +186,7 @@ func hunkCards(nodeID, path, summary, titlePath string, hunkNo int, diff string,
 		if end == off && cont {
 			break
 		}
-		if end == off && !cont && diff == "brak diffa" {
+		if end == off && !cont && diff == "no diff" {
 			slice = diff
 		}
 		srcLine := cardSourceLine(chunk, oldStart)
@@ -225,7 +225,7 @@ func diffVisualRows(diff string, width int) []diffRow {
 	if diff == "" {
 		return nil
 	}
-	if diff == "brak diffa" {
+	if diff == "no diff" {
 		var out []diffRow
 		for _, t := range wrapText(diff, width) {
 			out = append(out, diffRow{text: t, src: 1})

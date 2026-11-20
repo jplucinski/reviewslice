@@ -82,7 +82,7 @@ func TestDeck(t *testing.T) {
 		if c.Kind == "hunk" && c.Path == "A.java" {
 			t.Fatal("hunk for missing blob")
 		}
-		if c.Kind == "error" && strings.Contains(c.Body, "brak blobu") && c.Path == "A.java" {
+		if c.Kind == "error" && strings.Contains(c.Body, "missing blob") && c.Path == "A.java" {
 			sawMissing = true
 		}
 	}
