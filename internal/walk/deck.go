@@ -35,6 +35,7 @@ type Card struct {
 type Anchor struct {
 	Kind, NodeID, Path string
 	Hunk, Line         int
+	LineSide           string // "old" or "new" for hunk viewport rows
 }
 
 func Deck(g review.Graph, blobs map[string]Blob, width, height int) []Card {
@@ -161,7 +162,7 @@ func hunkCards(nodeID, path, summary, titlePath string, hunkNo int, diff string,
 	}
 	_ = bodyRows
 	_ = width
-	header := hunkHeader(path, headN, summaryLine, false)
+	header := []string{path, strconv.Itoa(headN), summaryLine}
 	body := strings.Join(append(header, diff), "\n")
 	srcLine := firstSourceLine(diff)
 	var base, head string
@@ -175,95 +176,6 @@ func hunkCards(nodeID, path, summary, titlePath string, hunkNo int, diff string,
 	}}
 }
 
-type diffRow struct {
-	text string
-	src  int
-}
-
-func diffVisualRows(diff string, width int) []diffRow {
-	if diff == "" {
-		return nil
-	}
-	if diff == "no diff" {
-		var out []diffRow
-		for _, t := range wrapText(diff, width) {
-			out = append(out, diffRow{text: t, src: 1})
-		}
-		return out
-	}
-	lines := strings.Split(diff, "\n")
-	var out []diffRow
-	oldStart, newStart := 1, 1
-	i := 0
-	if len(lines) > 0 && strings.HasPrefix(lines[0], "@@") {
-		oldStart, newStart = parseHunkHeader(lines[0])
-		for _, t := range wrapText(lines[0], width) {
-			out = append(out, diffRow{text: t, src: 0})
-		}
-		i = 1
-	}
-	oldLine, newLine := oldStart, newStart
-	for ; i < len(lines); i++ {
-		line := lines[i]
-		src := oldLine
-		if line != "" {
-			switch line[0] {
-			case '+':
-				src = newLine
-			case '-', ' ':
-				src = oldLine
-			}
-		}
-		for _, t := range wrapText(line, width) {
-			out = append(out, diffRow{text: t, src: src})
-		}
-		if line == "" {
-			continue
-		}
-		switch line[0] {
-		case ' ':
-			oldLine++
-			newLine++
-		case '-':
-			oldLine++
-		case '+':
-			newLine++
-		}
-	}
-	return out
-}
-
-func diffRowTexts(rows []diffRow) []string {
-	out := make([]string, len(rows))
-	for i, r := range rows {
-		out[i] = r.text
-	}
-	return out
-}
-
-func cardSourceLine(rows []diffRow, fallback int) int {
-	for _, r := range rows {
-		if r.src > 0 {
-			return r.src
-		}
-	}
-	if fallback > 0 {
-		return fallback
-	}
-	return 1
-}
-
-func hunkHeader(path string, hunkNo int, summaryLine string, cont bool) []string {
-	hdr := []string{path, strconv.Itoa(hunkNo), summaryLine}
-	if cont {
-		hdr = append(hdr, "ciąg dalszy")
-	}
-	if len(hdr) > 4 {
-		hdr = hdr[:4]
-	}
-	return hdr
-}
-
 func splitTextCards(kind CardKind, nodeID, title, body, path string, hunkNo, bodyRows, width int) []Card {
 	_ = bodyRows
 	_ = width
@@ -274,21 +186,6 @@ func splitTextCards(kind CardKind, nodeID, title, body, path string, hunkNo, bod
 		Kind: kind, NodeID: nodeID, Title: title, Body: body, Path: path,
 		Hunk: hunkNo, Cont: false,
 	}}
-}
-
-func wrapText(text string, width int) []string {
-	if text == "" {
-		return nil
-	}
-	var out []string
-	for _, line := range strings.Split(text, "\n") {
-		for len(line) > width {
-			out = append(out, line[:width])
-			line = line[width:]
-		}
-		out = append(out, line)
-	}
-	return out
 }
 
 func diffSides(diff string) (base, head string) {

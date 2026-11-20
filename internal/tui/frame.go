@@ -11,6 +11,7 @@ import (
 type hunkRow struct {
 	Num, Sign, Text string
 	Src             int
+	Side            string
 	Added, Removed  bool
 }
 
@@ -39,30 +40,28 @@ func hunkRows(diff, mode string) []hunkRow {
 		case "DIFF":
 			switch line[0] {
 			case ' ':
-				row = hunkRow{Num: strconv.Itoa(newLine), Sign: " ", Text: strings.TrimPrefix(line, " "), Src: newLine}
+				row = hunkRow{Num: strconv.Itoa(newLine), Sign: " ", Text: strings.TrimPrefix(line, " "), Src: newLine, Side: "new"}
 				oldLine++
 				newLine++
 			case '-':
-				row = hunkRow{Sign: "-", Text: strings.TrimPrefix(line, "-"), Removed: true, Src: oldLine}
+				row = hunkRow{Sign: "-", Text: strings.TrimPrefix(line, "-"), Removed: true, Src: oldLine, Side: "old"}
 				oldLine++
 			case '+':
-				row = hunkRow{Num: strconv.Itoa(newLine), Sign: "+", Text: strings.TrimPrefix(line, "+"), Added: true, Src: newLine}
+				row = hunkRow{Num: strconv.Itoa(newLine), Sign: "+", Text: strings.TrimPrefix(line, "+"), Added: true, Src: newLine, Side: "new"}
 				newLine++
 			default:
-				row = hunkRow{Text: line, Src: oldLine}
+				row = hunkRow{Text: line, Src: oldLine, Side: "old"}
 			}
-			if row.Text != "" {
-				out = append(out, row)
-			}
+			out = append(out, row)
 		case "BASE":
 			switch line[0] {
 			case ' ':
-				row = hunkRow{Num: strconv.Itoa(oldLine), Text: strings.TrimPrefix(line, " "), Src: oldLine}
+				row = hunkRow{Num: strconv.Itoa(oldLine), Text: strings.TrimPrefix(line, " "), Src: oldLine, Side: "old"}
 				oldLine++
 				newLine++
 				out = append(out, row)
 			case '-':
-				row = hunkRow{Num: strconv.Itoa(oldLine), Text: strings.TrimPrefix(line, "-"), Src: oldLine}
+				row = hunkRow{Num: strconv.Itoa(oldLine), Text: strings.TrimPrefix(line, "-"), Src: oldLine, Side: "old"}
 				oldLine++
 				out = append(out, row)
 			case '+':
@@ -71,12 +70,12 @@ func hunkRows(diff, mode string) []hunkRow {
 		case "HEAD":
 			switch line[0] {
 			case ' ':
-				row = hunkRow{Num: strconv.Itoa(newLine), Text: strings.TrimPrefix(line, " "), Src: newLine}
+				row = hunkRow{Num: strconv.Itoa(newLine), Text: strings.TrimPrefix(line, " "), Src: newLine, Side: "new"}
 				oldLine++
 				newLine++
 				out = append(out, row)
 			case '+':
-				row = hunkRow{Num: strconv.Itoa(newLine), Text: strings.TrimPrefix(line, "+"), Src: newLine}
+				row = hunkRow{Num: strconv.Itoa(newLine), Text: strings.TrimPrefix(line, "+"), Src: newLine, Side: "new"}
 				newLine++
 				out = append(out, row)
 			case '-':
@@ -88,20 +87,25 @@ func hunkRows(diff, mode string) []hunkRow {
 }
 
 func pageFrame(kind, title, paragraph string, facts [][2]string, extra, footer string, index, n, width, height int) string {
-	var scroll []string
-	if paragraph != "" && paragraph != title {
-		scroll = append(scroll, clipLines(paragraph, -1, width)...)
-	}
-	for _, f := range facts {
-		scroll = append(scroll, clipLine(f[0]+"  "+f[1], width))
-	}
-	if extra != "" {
-		scroll = append(scroll, clipLines(extra, -1, width)...)
-	}
-	return pageFrameScroll(kind, title, scroll, 0, footer, index, n, width, height)
+	scroll := pageScrollContent(paragraph, title, facts, extra, width)
+	return paintPageFrame(kind, title, scroll, 0, footer, index, n, width, height)
 }
 
-func pageFrameScroll(kind, title string, scroll []string, offset int, footer string, index, n, width, height int) string {
+func pageScrollContent(paragraph, title string, facts [][2]string, extra string, width int) []string {
+	var scroll []string
+	if paragraph != "" && paragraph != title {
+		scroll = append(scroll, flattenWrap(strings.Split(paragraph, "\n"), width)...)
+	}
+	for _, f := range facts {
+		scroll = append(scroll, flattenWrap([]string{f[0] + "  " + f[1]}, width)...)
+	}
+	if extra != "" {
+		scroll = append(scroll, flattenWrap(strings.Split(extra, "\n"), width)...)
+	}
+	return scroll
+}
+
+func paintPageFrame(kind, title string, scroll []string, offset int, footer string, index, n, width, height int) string {
 	if width < 1 {
 		width = 1
 	}
@@ -114,7 +118,7 @@ func pageFrameScroll(kind, title string, scroll []string, offset int, footer str
 	}
 	var body []string
 	body = append(body, "")
-	body = append(body, clipLines(title, 2, width)...)
+	body = append(body, titleDisplayLines(title, width)...)
 	if offset < 0 {
 		offset = 0
 	}
@@ -128,19 +132,18 @@ func pageFrameScroll(kind, title string, scroll []string, offset int, footer str
 	for len(body) < bodySlots {
 		body = append(body, "")
 	}
-	top := topLine(kind, index, n, width)
 	lines := make([]string, height)
-	lines[0] = top
+	lines[0] = topLine(kind, index, n, width)
 	for i := 0; i < bodySlots; i++ {
 		lines[i+1] = body[i]
 	}
 	if height > 1 {
-		lines[height-1] = clipLine(footer, width)
+		lines[height-1] = wrapFooter(footer, width)
 	}
 	return strings.Join(lines, "\n")
 }
 
-func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, rows []hunkRow, offset, width, height int) string {
+func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, display []string, noDiff bool, offset, width, height int) string {
 	if width < 1 {
 		width = 1
 	}
@@ -151,29 +154,27 @@ func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, rows
 	if codeRows < 1 {
 		codeRows = 1
 	}
-	addStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
-	delStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
 	lines := make([]string, height)
 	lines[0] = topLine(path, index, n, width)
-	lines[1] = clipLine(fmt.Sprintf("hunk %d · %s", hunk, agent), width)
+	lines[1] = wrapFooter(fmt.Sprintf("hunk %d · %s", hunk, agent), width)
 	start := offset
 	if start < 0 {
 		start = 0
 	}
-	if start > len(rows) {
-		start = len(rows)
+	if start > len(display) {
+		start = len(display)
 	}
 	end := start + codeRows
-	if end > len(rows) {
-		end = len(rows)
+	if end > len(display) {
+		end = len(display)
 	}
 	slot := 2
-	if rows == nil {
-		lines[slot] = clipLine("no diff", width)
+	if noDiff {
+		nd := wrapPlain("no diff", width)
+		lines[slot] = nd[0]
 		slot++
 	} else {
-		for _, row := range rows[start:end] {
-			line := renderHunkRow(row, mode, width, addStyle, delStyle)
+		for _, line := range display[start:end] {
 			lines[slot] = line
 			slot++
 		}
@@ -183,30 +184,67 @@ func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, rows
 		slot++
 	}
 	if height > 1 {
-		lines[height-1] = clipLine(mode+" · "+footer, width)
+		lines[height-1] = wrapFooter(mode+" · "+footer, width)
 	}
 	return strings.Join(lines, "\n")
 }
 
-func renderHunkRow(row hunkRow, mode string, width int, addStyle, delStyle lipgloss.Style) string {
-	if mode != "DIFF" {
-		line := row.Num
-		if line != "" {
-			line += " "
+func hunkDisplayLines(rows []hunkRow, mode string, width int) (display []string, rowAt []int) {
+	addStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
+	delStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
+	for i, row := range rows {
+		for _, line := range renderHunkRowWrapped(row, mode, width, addStyle, delStyle) {
+			display = append(display, line)
+			rowAt = append(rowAt, i)
 		}
-		line += row.Text
-		return clipLine(line, width)
+	}
+	return display, rowAt
+}
+
+func renderHunkRowWrapped(row hunkRow, mode string, width int, addStyle, delStyle lipgloss.Style) []string {
+	if mode != "DIFF" {
+		prefix := row.Num
+		if prefix != "" {
+			prefix += " "
+		}
+		return wrapPlain(prefix+row.Text, width)
 	}
 	gutter := fmt.Sprintf("%-3s %s ", row.Num, row.Sign)
-	text := row.Text
-	plain := clipLine(gutter+text, width)
-	if row.Added {
-		return clipStyled(addStyle.Render(plain), width)
+	gutterW := runeLen(gutter)
+	if width <= gutterW {
+		line := gutter
+		if row.Added {
+			line = addStyle.Render(line)
+		} else if row.Removed {
+			line = delStyle.Render(line)
+		}
+		return []string{line}
 	}
-	if row.Removed {
-		return clipStyled(delStyle.Render(plain), width)
+	textW := width - gutterW
+	parts := wrapPlain(row.Text, textW)
+	out := make([]string, 0, len(parts))
+	for i, part := range parts {
+		line := gutter + part
+		if i > 0 {
+			line = strings.Repeat(" ", gutterW) + part
+		}
+		if row.Added {
+			line = addStyle.Render(line)
+		} else if row.Removed {
+			line = delStyle.Render(line)
+		}
+		out = append(out, line)
 	}
-	return plain
+	if len(out) == 0 {
+		line := gutter
+		if row.Added {
+			line = addStyle.Render(line)
+		} else if row.Removed {
+			line = delStyle.Render(line)
+		}
+		out = append(out, line)
+	}
+	return out
 }
 
 func topLine(left string, index, n, width int) string {
@@ -215,43 +253,67 @@ func topLine(left string, index, n, width int) string {
 		right = fmt.Sprintf("%d/%d", index, n)
 	}
 	if right == "" {
-		return clipLine(left, width)
+		return wrapFooter(left, width)
 	}
 	gap := width - runeLen(left) - runeLen(right)
 	if gap < 1 {
 		gap = 1
 	}
-	return clipLine(left+strings.Repeat(" ", gap)+right, width)
+	return wrapFooter(left+strings.Repeat(" ", gap)+right, width)
 }
 
-func clipLine(s string, width int) string {
-	r := []rune(s)
-	if len(r) <= width {
-		return s
+func titleDisplayLines(title string, width int) []string {
+	parts := strings.Split(title, "\n")
+	if len(parts) > 2 {
+		parts = parts[:2]
 	}
-	return string(r[:width])
-}
-
-func clipLines(s string, maxLines, width int) []string {
 	var out []string
-	for _, line := range strings.Split(s, "\n") {
-		out = append(out, clipLine(line, width))
-		if maxLines > 0 && len(out) >= maxLines {
-			break
-		}
+	for _, p := range parts {
+		out = append(out, wrapPlain(p, width)...)
+	}
+	if len(out) == 0 {
+		out = append(out, "")
 	}
 	return out
 }
 
-func clipStyled(s string, width int) string {
-	r := []rune(s)
-	if len(r) <= width {
-		return s
+func flattenWrap(lines []string, width int) []string {
+	var out []string
+	for _, line := range lines {
+		out = append(out, wrapPlain(line, width)...)
 	}
-	return string(r[:width])
+	return out
 }
 
-func runeLen(s string) int { return len([]rune(s)) }
+func wrapPlain(s string, width int) []string {
+	if width < 1 {
+		width = 1
+	}
+	r := []rune(s)
+	if len(r) == 0 {
+		return []string{""}
+	}
+	var out []string
+	for len(r) > 0 {
+		n := width
+		if n > len(r) {
+			n = len(r)
+		}
+		out = append(out, string(r[:n]))
+		r = r[n:]
+	}
+	return out
+}
+
+func wrapFooter(s string, width int) string {
+	parts := wrapPlain(s, width)
+	if len(parts) == 0 {
+		return ""
+	}
+	return parts[0]
+}
+
+func runeLen(s string) int { return len([]rune(stripANSI(s))) }
 
 func parseHunkHeader(hdr string) (oldStart, newStart int) {
 	oldStart, newStart = 1, 1

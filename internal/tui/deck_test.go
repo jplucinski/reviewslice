@@ -118,8 +118,11 @@ func TestDeckEscReleasesKeys(t *testing.T) {
 		t.Fatalf("down left the form: %s", deckText(held))
 	}
 	closed := deckPress(t, held, tea.KeyPressMsg{Code: tea.KeyEsc})
-	if strings.Contains(deckText(closed), "Save") {
-		t.Fatalf("esc kept the form: %s", deckText(closed))
+	if closed.form != nil {
+		t.Fatal("esc kept the form open")
+	}
+	if !strings.Contains(deckText(closed), "Rationale") || !strings.Contains(deckText(closed), "Save") {
+		t.Fatalf("esc changed decision page: %s", deckText(closed))
 	}
 	moved := deckKey(t, closed, tea.KeyUp)
 	if deckText(moved) == deckText(closed) {
@@ -281,8 +284,108 @@ func TestDeckScrollsATallHunk(t *testing.T) {
 	if !strings.Contains(deckText(m), "b30") {
 		t.Fatal("last change line never appeared")
 	}
+	for i := 0; i < 120; i++ {
+		body := deckText(m)
+		if strings.Contains(body, "decision") && strings.Contains(body, "3/3") {
+			break
+		}
+		m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	}
+	seen := func(body string) bool {
+		return strings.Contains(body, "Rationale") && strings.Contains(body, "Save")
+	}
+	body := deckText(m)
+	for i := 0; i < 15 && !seen(body); i++ {
+		m = deckKey(t, m, tea.KeyDown)
+		body = deckText(m)
+	}
+	if !seen(body) {
+		t.Fatalf("decision page %s", body)
+	}
+	if m.form != nil {
+		t.Fatal("decision page opened the form")
+	}
+}
+
+func TestDecisionPageBeforeFormAndAfterEsc(t *testing.T) {
+	m := openDeck(t)
+	for i := 0; i < 8; i++ {
+		m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	}
+	body := deckText(m)
+	if !strings.Contains(body, "decision") || !strings.Contains(body, "Rationale") || !strings.Contains(body, "target") {
+		t.Fatalf("decision browse %s", body)
+	}
+	m = deckKey(t, m, 'r')
+	if m.form == nil || !strings.Contains(deckText(m), "Rationale") {
+		t.Fatalf("r open %s", deckText(m))
+	}
+	m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeyEsc})
+	if m.form != nil {
+		t.Fatal("esc kept form")
+	}
+	if !strings.Contains(deckText(m), "Rationale") || !strings.Contains(deckText(m), "Save") {
+		t.Fatalf("after esc %s", deckText(m))
+	}
+}
+
+func TestCrossUpLandsAtOffsetZero(t *testing.T) {
+	m := openDeck(t)
 	m = deckKey(t, m, tea.KeyDown)
-	if !strings.Contains(deckText(m), "Rationale") {
-		t.Fatalf("decision %s", deckText(m))
+	for i := 0; i < 20; i++ {
+		m = deckKey(t, m, tea.KeyDown)
+	}
+	m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	if !strings.Contains(deckText(m), "decision") {
+		t.Fatalf("expected decision got %s", deckText(m))
+	}
+	m = deckKey(t, m, tea.KeyUp)
+	if !strings.Contains(deckText(m), "A.java") {
+		t.Fatalf("back to hunk %s", deckText(m))
+	}
+	if m.offset != 0 {
+		t.Fatalf("offset %d", m.offset)
+	}
+}
+
+func TestSpaceAtBottomOpensNextCard(t *testing.T) {
+	m := openDeck(t)
+	for i := 0; i < 50; i++ {
+		if strings.Contains(deckText(m), "decision") {
+			break
+		}
+		m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
+	}
+	if !strings.Contains(deckText(m), "decision") {
+		t.Fatal("space never reached decision")
+	}
+}
+
+func TestVThenResizeKeepsTopSourceLine(t *testing.T) {
+	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
+	g := walk.BaseGraph(snap, []walk.Indexed{{
+		Path: "Mix.java", Before: &walk.SideText{Hash: "0", Text: "keep\nold\n"},
+		After:  &walk.SideText{Hash: "1", Text: "keep\nnew\n"},
+	}})
+	g.Nodes[1].Summary = "mix"
+	blobs := map[string]walk.Blob{"f1": {Before: "keep\nold\n", After: "keep\nnew\n"}}
+	m := NewDeck(DeckInput{
+		SessionID: "sess", Graph: g, Blobs: blobs,
+		Form: FormInput{Ctx: context.Background(), SessionID: "sess", ActorID: "human", Target: "ch", Snapshot: snap, Version: 2, Commands: deckCommands{}},
+	})
+	m = deckSize(t, m, 30, 12)
+	m = deckKey(t, m, tea.KeyDown)
+	m = deckKey(t, m, 'v')
+	if m.offset != 0 {
+		t.Fatalf("v offset %d", m.offset)
+	}
+	small := deckText(m)
+	m = deckSize(t, m, 50, 12)
+	large := deckText(m)
+	if !strings.Contains(large, "keep") || large == small {
+		t.Fatalf("resize lost top line %q vs %q", large, small)
+	}
+	if m.offset != 0 {
+		t.Fatalf("resize offset %d", m.offset)
 	}
 }

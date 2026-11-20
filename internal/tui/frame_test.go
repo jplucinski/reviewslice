@@ -32,8 +32,40 @@ func TestPageFrameNamesTheKind(t *testing.T) {
 }
 
 func TestNoDiffHasNoGutter(t *testing.T) {
-	got := hunkFrame("A.java", 2, 4, 1, "adds A", "DIFF", "up/down line · space next · v view · r decision · q quit", nil, 0, 40, 10)
+	got := hunkFrame("A.java", 2, 4, 1, "adds A", "DIFF", "up/down line · space next · v view · r decision · q quit", nil, true, 0, 40, 10)
 	if !strings.Contains(got, "no diff") || strings.Contains(got, "+") {
 		t.Fatalf("empty %s", got)
+	}
+}
+
+func TestHunkBlankDiffLine(t *testing.T) {
+	diff := "@@ -1,2 +1,3 @@\n \n-old\n+new\n"
+	rows := hunkRows(diff, "DIFF")
+	if len(rows) != 3 || rows[0].Sign != " " || rows[0].Text != "" {
+		t.Fatalf("blank row %+v", rows[0])
+	}
+}
+
+func TestHunkBasePureAdditionEmpty(t *testing.T) {
+	diff := "@@ -0,0 +1,2 @@\n+one\n+two\n"
+	base := hunkRows(diff, "BASE")
+	head := hunkRows(diff, "HEAD")
+	if len(base) != 0 {
+		t.Fatalf("base %+v", base)
+	}
+	if len(head) != 2 {
+		t.Fatalf("head %+v", head)
+	}
+	got := hunkFrame("A.java", 1, 1, 1, "add", "BASE", browseFooter, nil, false, 0, 40, 8)
+	if strings.Contains(got, "no diff") {
+		t.Fatalf("base %s", got)
+	}
+}
+
+func TestWrapLongLine(t *testing.T) {
+	long := strings.Repeat("x", 50)
+	parts := flattenWrap([]string{long}, 20)
+	if len(parts) != 3 || parts[0] != strings.Repeat("x", 20) || parts[2] != strings.Repeat("x", 10) {
+		t.Fatalf("wrap %+v", parts)
 	}
 }
