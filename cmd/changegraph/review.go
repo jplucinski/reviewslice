@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"os"
 	"path/filepath"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/jedrz/changegraph/internal/adapters/openrouter"
 	"github.com/jedrz/changegraph/internal/adapters/sqlite"
 	"github.com/jedrz/changegraph/internal/analysis"
 	"github.com/jedrz/changegraph/internal/cli"
@@ -59,7 +61,11 @@ func runTUI(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := runAuthorReview(ctx, repo, dir, sessionID, base, head); err != nil {
+	apiKey, modelName, err := reviewCredentials(ctx, dir, true)
+	if err != nil {
+		return err
+	}
+	if _, err := runAuthorReview(ctx, repo, dir, sessionID, base, head, apiKey, modelName); err != nil {
 		return err
 	}
 	store, err := sqlite.Open(ctx, filepath.Join(dir, sessionsDBName))
@@ -116,7 +122,11 @@ func runAgent(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	result, err := runAuthorReview(ctx, repo, dir, sessionID, base, head)
+	apiKey, modelName, err := reviewCredentials(ctx, dir, false)
+	if err != nil {
+		return err
+	}
+	result, err := runAuthorReview(ctx, repo, dir, sessionID, base, head, apiKey, modelName)
 	if err != nil {
 		return err
 	}
@@ -194,13 +204,13 @@ func storedSessionID(dir string) (string, error) {
 	return saved.SessionID, nil
 }
 
-func runAuthorReview(ctx context.Context, repo, dir, sessionID, base, head string) (authorResult, error) {
+func runAuthorReview(ctx context.Context, repo, dir, sessionID, base, head, apiKey, modelName string) (authorResult, error) {
 	store, err := sqlite.Open(ctx, filepath.Join(dir, sessionsDBName))
 	if err != nil {
 		return authorResult{}, workerError(err)
 	}
 	defer store.Close()
-	client, model, tokens, err := providerClient()
+	client, model, tokens, err := providerClientFrom(apiKey, modelName)
 	if err != nil {
 		return authorResult{}, workerError(err)
 	}
@@ -211,7 +221,78 @@ func runAuthorReview(ctx context.Context, repo, dir, sessionID, base, head strin
 		return authorResult{}, workerError(err)
 	}
 	gated := packetGate{inner: client, ledger: store, model: model, limit: limit, tokens: tokens}
-	return authorReview(ctx, repo, dir, sessionID, base, head, gated, tokens)
+	return authorReview(ctx, repo, dir, sessionID, base, head, model, gated, tokens)
+}
+
+func reviewCredentials(ctx context.Context, dir string, prompt bool) (string, string, error) {
+	file, err := openrouter.Load(dir)
+	if err != nil {
+		return "", "", err
+	}
+	key, model, keyFromEnv, _ := openrouter.Resolve(os.Getenv(envAPIKey), os.Getenv(envModel), file)
+	if !prompt || (key != "" && model != "") {
+		return key, model, nil
+	}
+	return promptOpenRouter(ctx, dir, key, model, keyFromEnv)
+}
+
+func promptOpenRouter(ctx context.Context, dir, key, model string, keyFromEnv bool) (string, string, error) {
+	timeout, err := envDuration(envTimeout, 30*time.Second)
+	if err != nil {
+		return "", "", err
+	}
+	endpoint := os.Getenv(envEndpoint)
+	program := tea.NewProgram(tui.NewSetup(tui.SetupInput{
+		Ctx:        ctx,
+		Key:        key,
+		Model:      model,
+		KeyFromEnv: keyFromEnv,
+		List: func(ctx context.Context, key string) ([]string, error) {
+			httpClient := &http.Client{
+				Timeout: timeout,
+				CheckRedirect: func(*http.Request, []*http.Request) error {
+					return errors.New("redirect refused")
+				},
+				Transport: &http.Transport{Proxy: nil},
+			}
+			return openrouter.ListModels(ctx, endpoint, key, httpClient)
+		},
+		SaveKey:   func(value string) error { return saveOpenRouterField(dir, value, "") },
+		SaveModel: func(value string) error { return saveOpenRouterField(dir, "", value) },
+	}))
+	final, err := program.Run()
+	if err != nil {
+		return "", "", &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "TUI",
+			Description:     err.Error(),
+			SuggestedAction: "run tui in a terminal",
+		}
+	}
+	done, ok := final.(tui.SetupModel)
+	if !ok {
+		return "", "", &cli.Error{
+			Exit:            cli.ExitFailed,
+			Code:            "TUI",
+			Description:     "setup screen returned the wrong model",
+			SuggestedAction: "run tui in a terminal",
+		}
+	}
+	return done.Key(), done.ChosenModel(), nil
+}
+
+func saveOpenRouterField(dir, key, model string) error {
+	file, err := openrouter.Load(dir)
+	if err != nil {
+		return err
+	}
+	if key != "" {
+		file.APIKey = key
+	}
+	if model != "" {
+		file.Model = model
+	}
+	return openrouter.Save(dir, file)
 }
 
 type packetGate struct {

@@ -9,7 +9,7 @@ import (
 	"github.com/jedrz/changegraph/internal/cli"
 )
 
-func authorReview(context.Context, string, string, string, string, string, analysis.ModelClient, int) (authorResult, error) {
+func authorReview(context.Context, string, string, string, string, string, string, analysis.ModelClient, int) (authorResult, error) {
 	return authorResult{}, &cli.Error{
 		Exit:            cli.ExitFailed,
 		Code:            "CGO_REQUIRED",

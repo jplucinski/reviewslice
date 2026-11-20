@@ -104,9 +104,13 @@ func modelClient(ledger analysis.BudgetLedger) (analysis.ModelClient, string, in
 	return gate, model, maxTokens, nil
 }
 
-// providerClient is the raw OpenRouter client, or offlineModel when the key or model is unset.
-// It is not wrapped in a budget gate.
 func providerClient() (analysis.ModelClient, string, int, error) {
+	return providerClientFrom(os.Getenv(envAPIKey), os.Getenv(envModel))
+}
+
+// providerClientFrom is the raw OpenRouter client, or offlineModel when the key or model is empty.
+// It does not write openrouter.json and it does not wrap a budget gate.
+func providerClientFrom(apiKey, model string) (analysis.ModelClient, string, int, error) {
 	timeout, err := envDuration(envTimeout, 30*time.Second)
 	if err != nil {
 		return nil, "", 0, err
@@ -118,9 +122,6 @@ func providerClient() (analysis.ModelClient, string, int, error) {
 	if maxTokens <= 0 {
 		return nil, "", 0, errors.New("model max tokens must be positive")
 	}
-
-	apiKey := os.Getenv(envAPIKey)
-	model := os.Getenv(envModel)
 	if apiKey != "" && model != "" {
 		httpClient := &http.Client{
 			Timeout: timeout,

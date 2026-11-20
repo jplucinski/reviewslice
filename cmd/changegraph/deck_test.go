@@ -59,7 +59,7 @@ func TestLoadDeck(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	_, err = authorReview(ctx, repo, state, string(sess.ID), "", "", offlineModel{}, walk.AnnotationTokens(256, false))
+	_, err = authorReview(ctx, repo, state, string(sess.ID), "", "", "unconfigured", offlineModel{}, walk.AnnotationTokens(256, false))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -169,7 +169,7 @@ func TestLoadDeckSkipsDirtyOutsideRange(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(state, cliSessionFile), raw, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	got, err := authorReview(ctx, repo, state, string(sess.ID), "", "", offlineModel{}, walk.AnnotationTokens(256, false))
+	got, err := authorReview(ctx, repo, state, string(sess.ID), "", "", "unconfigured", offlineModel{}, walk.AnnotationTokens(256, false))
 	if err != nil {
 		t.Fatal(err)
 	}

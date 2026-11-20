@@ -59,7 +59,7 @@ func TestAuthorReviewInstallsGraph(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got, err := authorReview(ctx, repo, state, string(sess.ID), "", "", offlineModel{}, walk.AnnotationTokens(256, false))
+	got, err := authorReview(ctx, repo, state, string(sess.ID), "", "", "unconfigured", offlineModel{}, walk.AnnotationTokens(256, false))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +131,7 @@ func TestAuthorReviewNoJava(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got, err := authorReview(ctx, repo, state, string(sess.ID), "", "", offlineModel{}, walk.AnnotationTokens(256, false))
+	got, err := authorReview(ctx, repo, state, string(sess.ID), "", "", "unconfigured", offlineModel{}, walk.AnnotationTokens(256, false))
 	if err != nil {
 		t.Fatal(err)
 	}

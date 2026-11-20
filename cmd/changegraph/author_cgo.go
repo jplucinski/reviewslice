@@ -34,7 +34,7 @@ type authorResult struct {
 	Version    int64  `json:"version"`
 }
 
-func authorReview(ctx context.Context, repo, stateDir, sessionID, base, head string, client analysis.ModelClient, maxTokens int) (authorResult, error) {
+func authorReview(ctx context.Context, repo, stateDir, sessionID, base, head, model string, client analysis.ModelClient, maxTokens int) (authorResult, error) {
 	if err := ctx.Err(); err != nil {
 		return authorResult{}, err
 	}
@@ -91,7 +91,6 @@ func authorReview(ctx context.Context, repo, stateDir, sessionID, base, head str
 		}
 	}
 
-	model := os.Getenv(envModel)
 	if model == "" {
 		model = "unconfigured"
 	}
