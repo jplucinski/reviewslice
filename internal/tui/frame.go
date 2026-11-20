@@ -273,12 +273,21 @@ func titleDisplayLines(title string, width int) []string {
 	}
 	var out []string
 	for _, p := range parts {
-		out = append(out, wrapPlain(p, width)...)
+		for _, w := range wrapPlain(p, width) {
+			out = append(out, w)
+			if len(out) >= 2 {
+				return out
+			}
+		}
 	}
 	if len(out) == 0 {
 		out = append(out, "")
 	}
 	return out
+}
+
+func wrapMultiline(text string, width int) []string {
+	return flattenWrap(strings.Split(text, "\n"), width)
 }
 
 func flattenWrap(lines []string, width int) []string {

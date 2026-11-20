@@ -83,6 +83,20 @@ func TestNoDiffInBaseMode(t *testing.T) {
 	}
 }
 
+func TestTitleAtMostTwoDisplayLines(t *testing.T) {
+	long := strings.Repeat("W", 80)
+	got := titleDisplayLines(long, 10)
+	if len(got) != 2 {
+		t.Fatalf("lines %d: %#v", len(got), got)
+	}
+	frame := paintPageFrame("summary", long, nil, 0, browseFooter, 1, 1, 10, 8)
+	for i, line := range strings.Split(frame, "\n") {
+		if i >= 1 && i <= 2 && len(line) > 10 {
+			t.Fatalf("row %d over width: %q", i, line)
+		}
+	}
+}
+
 func TestWrapLongLine(t *testing.T) {
 	long := strings.Repeat("x", 50)
 	parts := flattenWrap([]string{long}, 20)

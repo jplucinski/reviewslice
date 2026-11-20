@@ -89,6 +89,69 @@ func TestDeckScreen(t *testing.T) {
 	}
 }
 
+func TestDeckEngineErrorShortViewport(t *testing.T) {
+	m := openDeck(t)
+	m = deckSize(t, m, 40, 14)
+	m = deckKey(t, m, 'r')
+	m = deckFocus(t, m, "rationale")
+	for _, c := range "kept" {
+		m = deckPress(t, m, tea.KeyPressMsg{Code: c, Text: string(c)})
+	}
+	m = deckFocus(t, m, fieldSave)
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(DeckModel)
+	if cmd == nil {
+		t.Fatal("save did not submit")
+	}
+	next, _ = m.Update(EngineMsg{Err: errors.New("engine save failed")})
+	m = next.(DeckModel)
+	body := deckText(m)
+	if !strings.Contains(body, "engine save failed") || !strings.Contains(body, "kept") {
+		t.Fatalf("error not on screen %s", body)
+	}
+}
+
+func TestRationaleNewlineStaysInFrame(t *testing.T) {
+	const h = 16
+	m := openDeck(t)
+	m = deckSize(t, m, 40, h)
+	m = deckKey(t, m, 'r')
+	m = deckFocus(t, m, fieldRationale)
+	m = deckPress(t, m, tea.KeyPressMsg{Code: 'a', Text: "a"})
+	m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeyEnter, Text: "\n"})
+	m = deckPress(t, m, tea.KeyPressMsg{Code: 'b', Text: "b"})
+	body := deckText(m)
+	lines := strings.Split(body, "\n")
+	if len(lines) != h {
+		t.Fatalf("height %d lines %d", h, len(lines))
+	}
+	if !strings.Contains(lines[h-1], "tab field") {
+		t.Fatalf("footer %q", lines[h-1])
+	}
+}
+
+func TestEscClampsBrowseDecisionOffset(t *testing.T) {
+	m := openDeck(t)
+	m = deckSize(t, m, 40, 12)
+	m = deckKey(t, m, 'r')
+	for i := 0; i < 8; i++ {
+		m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeyTab})
+	}
+	if m.offset <= 0 {
+		t.Fatal("tab did not scroll form")
+	}
+	closed := deckPress(t, m, tea.KeyPressMsg{Code: tea.KeyEsc})
+	if closed.form != nil {
+		t.Fatal("form still open")
+	}
+	if closed.offset != 0 {
+		t.Fatalf("offset %d", closed.offset)
+	}
+	if !strings.Contains(deckText(closed), "target") {
+		t.Fatalf("browse %s", deckText(closed))
+	}
+}
+
 func TestDeckEngineError(t *testing.T) {
 	m := openDeck(t)
 	m = deckKey(t, m, 'r')

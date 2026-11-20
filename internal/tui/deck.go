@@ -76,6 +76,9 @@ func (m DeckModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 		m.form = &next
+		if next.Error() != "" {
+			m.ensureDecisionErrorVisible()
+		}
 		return m, cmd
 	case tea.MouseWheelMsg:
 		if m.form != nil {
@@ -107,6 +110,7 @@ func (m DeckModel) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		next, cmd := m.form.Update(k)
 		if next.Closed() {
 			m.form = nil
+			m.offset = 0
 			return m, cmd
 		}
 		m.form = &next
@@ -456,13 +460,14 @@ func decisionFormDisplay(f Form, width int) []string {
 	focus := f.FocusID()
 	var out []string
 	add := func(line, id string) {
+		parts := wrapMultiline(line, width)
 		if id != "" && id == focus {
-			for _, part := range wrapPlain(line, width) {
+			for _, part := range parts {
 				out = append(out, rev.Render(part))
 			}
 			return
 		}
-		out = append(out, flattenWrap([]string{line}, width)...)
+		out = append(out, parts...)
 	}
 	for _, c := range f.controls {
 		switch c.kind {
@@ -489,7 +494,7 @@ func decisionFormDisplay(f Form, width int) []string {
 		}
 	}
 	if err := f.Error(); err != "" {
-		out = append(out, flattenWrap([]string{err}, width)...)
+		out = append(out, wrapMultiline(err, width)...)
 	}
 	return out
 }
@@ -498,19 +503,42 @@ func (m *DeckModel) ensureDecisionFormFocusVisible() {
 	if m.form == nil {
 		return
 	}
-	focusLine := decisionFormFocusLine(*m.form, m.width)
-	if focusLine < 0 {
+	if line := decisionFormFocusLine(*m.form, m.width); line >= 0 {
+		m.scrollDecisionLine(line)
+	}
+}
+
+func (m *DeckModel) ensureDecisionErrorVisible() {
+	if m.form == nil {
 		return
 	}
+	if line := decisionFormErrorLine(*m.form, m.width); line >= 0 {
+		m.scrollDecisionLine(line)
+	}
+}
+
+func (m *DeckModel) scrollDecisionLine(line int) {
 	card := walk.Card{Kind: walk.CardDecision}
 	rows := m.viewRows(card)
 	scroll := len(m.decisionScroll(m.width))
-	if focusLine < m.offset {
-		m.offset = focusLine
-	} else if focusLine >= m.offset+rows {
-		m.offset = focusLine - rows + 1
+	if line < m.offset {
+		m.offset = line
+	} else if line >= m.offset+rows {
+		m.offset = line - rows + 1
 	}
 	m.offset = clampOffset(m.offset, scroll, rows)
+}
+
+func decisionFormErrorLine(f Form, width int) int {
+	if f.Error() == "" {
+		return -1
+	}
+	full := len(decisionFormDisplay(f, width))
+	err := len(wrapMultiline(f.Error(), width))
+	if err == 0 {
+		return -1
+	}
+	return full - err
 }
 
 func decisionFormFocusLine(f Form, width int) int {
@@ -534,11 +562,11 @@ func decisionFormFocusLine(f Form, width int) int {
 			}
 			advance(len(flattenWrap([]string{mark + " " + c.label}, width)))
 		case kindText:
-			advance(len(flattenWrap([]string{c.label}, width)))
+			advance(len(wrapMultiline(c.label, width)))
 			if c.id == focus {
 				return line
 			}
-			advance(len(flattenWrap([]string{f.Text(c.id)}, width)))
+			advance(len(wrapMultiline(f.Text(c.id), width)))
 		case kindButton:
 			if c.id == focus {
 				return line
