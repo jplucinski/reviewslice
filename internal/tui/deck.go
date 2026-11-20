@@ -110,6 +110,9 @@ func (m DeckModel) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 		m.form = &next
+		if k.Code == tea.KeyTab {
+			m.ensureDecisionFormFocusVisible()
+		}
 		return m, cmd
 	}
 	if cmd := BrowseQuit(k, nil); cmd != nil {
@@ -170,17 +173,20 @@ func (m DeckModel) View() tea.View {
 		switch card.Kind {
 		case walk.CardHunk:
 			agent := hunkAgent(card)
-			diff := card.Diff
-			switch m.mode {
-			case "BASE":
-				diff = card.Base
-			case "HEAD":
-				diff = card.Head
+			var rows []hunkRow
+			if card.Diff == "no diff" {
+				rows = nil
+			} else {
+				diff := card.Diff
+				switch m.mode {
+				case "BASE":
+					diff = card.Base
+				case "HEAD":
+					diff = card.Head
+				}
+				rows = hunkRows(diff, m.mode)
 			}
-			noDiff := diff == "no diff"
-			rows := hunkRows(diff, m.mode)
-			display, _ := hunkDisplayLines(rows, m.mode, width)
-			body = hunkFrame(card.Path, index+1, n, card.Hunk, agent, m.mode, footer, display, noDiff, m.offset, width, height)
+			body = hunkFrame(card.Path, index+1, n, card.Hunk, agent, m.mode, footer, rows, m.offset, width, height)
 		case walk.CardDecision:
 			scroll := m.decisionScroll(width)
 			body = paintPageFrame(string(card.Kind), card.Title, scroll, m.offset, footer, index+1, n, width, height)
@@ -312,14 +318,7 @@ func (m DeckModel) scrollLen(card walk.Card) int {
 	case walk.CardDecision:
 		return len(m.decisionScroll(m.width))
 	case walk.CardHunk:
-		diff := card.Diff
-		switch m.mode {
-		case "BASE":
-			diff = card.Base
-		case "HEAD":
-			diff = card.Head
-		}
-		if diff == "no diff" {
+		if card.Diff == "no diff" {
 			return 1
 		}
 		display, _, _ := m.hunkDisplay(card)
@@ -338,10 +337,10 @@ func (m DeckModel) scrollLen(card walk.Card) int {
 }
 
 func (m DeckModel) hunkLines(card walk.Card) []hunkRow {
-	diff := card.Diff
 	if card.Diff == "no diff" {
 		return nil
 	}
+	diff := card.Diff
 	switch m.mode {
 	case "BASE":
 		diff = card.Base
@@ -400,15 +399,16 @@ func pageParts(card walk.Card) (title, paragraph string, facts [][2]string, extr
 	switch card.Kind {
 	case walk.CardSummary:
 		lines := strings.Split(card.Body, "\n")
-		if len(lines) >= 2 {
-			paragraph = lines[1]
-		}
-		if len(lines) >= 6 {
+		if len(lines) >= 5 {
+			n := len(lines)
 			facts = [][2]string{
-				{"files", lines[2]},
-				{"base", lines[3]},
-				{"head", lines[4]},
-				{"author", lines[5]},
+				{"files", lines[n-4]},
+				{"base", lines[n-3]},
+				{"head", lines[n-2]},
+				{"author", lines[n-1]},
+			}
+			if n > 5 {
+				paragraph = strings.Join(lines[1:n-4], "\n")
 			}
 		}
 	case walk.CardRisk, walk.CardQuestion:
@@ -492,6 +492,61 @@ func decisionFormDisplay(f Form, width int) []string {
 		out = append(out, flattenWrap([]string{err}, width)...)
 	}
 	return out
+}
+
+func (m *DeckModel) ensureDecisionFormFocusVisible() {
+	if m.form == nil {
+		return
+	}
+	focusLine := decisionFormFocusLine(*m.form, m.width)
+	if focusLine < 0 {
+		return
+	}
+	card := walk.Card{Kind: walk.CardDecision}
+	rows := m.viewRows(card)
+	scroll := len(m.decisionScroll(m.width))
+	if focusLine < m.offset {
+		m.offset = focusLine
+	} else if focusLine >= m.offset+rows {
+		m.offset = focusLine - rows + 1
+	}
+	m.offset = clampOffset(m.offset, scroll, rows)
+}
+
+func decisionFormFocusLine(f Form, width int) int {
+	focus := f.FocusID()
+	line := 0
+	advance := func(parts int) {
+		line += parts
+	}
+	for _, c := range f.controls {
+		switch c.kind {
+		case kindReadOnly:
+			advance(len(flattenWrap([]string{c.label}, width)))
+			advance(len(flattenWrap([]string{c.text}, width)))
+		case kindRadio, kindCheck:
+			mark := "○"
+			if c.on {
+				mark = "●"
+			}
+			if c.id == focus {
+				return line
+			}
+			advance(len(flattenWrap([]string{mark + " " + c.label}, width)))
+		case kindText:
+			advance(len(flattenWrap([]string{c.label}, width)))
+			if c.id == focus {
+				return line
+			}
+			advance(len(flattenWrap([]string{f.Text(c.id)}, width)))
+		case kindButton:
+			if c.id == focus {
+				return line
+			}
+			advance(len(flattenWrap([]string{c.label}, width)))
+		}
+	}
+	return -1
 }
 
 func anchorOf(c walk.Card, mode string) walk.Anchor {

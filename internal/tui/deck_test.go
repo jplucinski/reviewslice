@@ -307,6 +307,45 @@ func TestDeckScrollsATallHunk(t *testing.T) {
 	}
 }
 
+func TestSummaryMultiLineBody(t *testing.T) {
+	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
+	g := walk.BaseGraph(snap, []walk.Indexed{{
+		Path: "X.java", Before: &walk.SideText{Hash: "0"}, After: &walk.SideText{Hash: "1"},
+	}})
+	g.Nodes[0].Title = "Title"
+	g.Nodes[0].Summary = "line two\nline three"
+	m := NewDeck(DeckInput{
+		SessionID: "sess", Graph: g, Blobs: map[string]walk.Blob{},
+		Form: FormInput{Ctx: context.Background(), SessionID: "sess", ActorID: "human", Target: "ch", Snapshot: snap, Version: 2, Commands: deckCommands{}},
+	})
+	m = deckSize(t, m, 50, 16)
+	body := deckText(m)
+	if !strings.Contains(body, "line two") || !strings.Contains(body, "line three") || !strings.Contains(body, "files  1 files") {
+		t.Fatalf("summary %s", body)
+	}
+	if strings.Contains(body, "files  line two") {
+		t.Fatal("summary lines mislabeled as files")
+	}
+}
+
+func TestFormTabScrollsSaveOntoScreen(t *testing.T) {
+	m := openDeck(t)
+	m = deckSize(t, m, 40, 12)
+	m = deckKey(t, m, 'r')
+	for i := 0; i < 12; i++ {
+		if m.form != nil && m.form.FocusID() == fieldSave {
+			break
+		}
+		m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeyTab})
+	}
+	if m.form == nil || m.form.FocusID() != fieldSave {
+		t.Fatalf("focus %q", m.form.FocusID())
+	}
+	if !strings.Contains(deckText(m), "Save") {
+		t.Fatalf("save off screen %s", deckText(m))
+	}
+}
+
 func TestDecisionPageBeforeFormAndAfterEsc(t *testing.T) {
 	m := openDeck(t)
 	for i := 0; i < 8; i++ {
@@ -365,7 +404,7 @@ func TestVThenResizeKeepsTopSourceLine(t *testing.T) {
 	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
 	g := walk.BaseGraph(snap, []walk.Indexed{{
 		Path: "Mix.java", Before: &walk.SideText{Hash: "0", Text: "keep\nold\n"},
-		After:  &walk.SideText{Hash: "1", Text: "keep\nnew\n"},
+		After: &walk.SideText{Hash: "1", Text: "keep\nnew\n"},
 	}})
 	g.Nodes[1].Summary = "mix"
 	blobs := map[string]walk.Blob{"f1": {Before: "keep\nold\n", After: "keep\nnew\n"}}

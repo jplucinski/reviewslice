@@ -32,7 +32,7 @@ func TestPageFrameNamesTheKind(t *testing.T) {
 }
 
 func TestNoDiffHasNoGutter(t *testing.T) {
-	got := hunkFrame("A.java", 2, 4, 1, "adds A", "DIFF", "up/down line · space next · v view · r decision · q quit", nil, true, 0, 40, 10)
+	got := hunkFrame("A.java", 2, 4, 1, "adds A", "DIFF", "up/down line · space next · v view · r decision · q quit", nil, 0, 40, 10)
 	if !strings.Contains(got, "no diff") || strings.Contains(got, "+") {
 		t.Fatalf("empty %s", got)
 	}
@@ -56,9 +56,30 @@ func TestHunkBasePureAdditionEmpty(t *testing.T) {
 	if len(head) != 2 {
 		t.Fatalf("head %+v", head)
 	}
-	got := hunkFrame("A.java", 1, 1, 1, "add", "BASE", browseFooter, nil, false, 0, 40, 8)
+	got := hunkFrame("A.java", 1, 1, 1, "add", "BASE", browseFooter, base, 0, 40, 8)
 	if strings.Contains(got, "no diff") {
 		t.Fatalf("base %s", got)
+	}
+}
+
+func TestPageSummaryFactsFromTail(t *testing.T) {
+	body := "Title\nline two\nline three\n1 files\naaa\nbbb\nFACT"
+	scroll := pageScrollContent(strings.Join(strings.Split(body, "\n")[1:len(strings.Split(body, "\n"))-4], "\n"), "Title", [][2]string{
+		{"files", "1 files"}, {"base", "aaa"}, {"head", "bbb"}, {"author", "FACT"},
+	}, "", 40)
+	got := paintPageFrame("summary", "Title", scroll, 0, browseFooter, 1, 1, 40, 14)
+	if !strings.Contains(got, "line two") || !strings.Contains(got, "line three") || !strings.Contains(got, "files  1 files") {
+		t.Fatalf("summary page %s", got)
+	}
+	if strings.Contains(got, "files  line two") {
+		t.Fatalf("mislabeled summary %s", got)
+	}
+}
+
+func TestNoDiffInBaseMode(t *testing.T) {
+	got := hunkFrame("E.java", 1, 1, 1, "none", "BASE", browseFooter, nil, 0, 40, 10)
+	if !strings.Contains(got, "no diff") {
+		t.Fatalf("base no diff %s", got)
 	}
 }
 

@@ -83,6 +83,9 @@ func hunkRows(diff, mode string) []hunkRow {
 			}
 		}
 	}
+	if out == nil {
+		return []hunkRow{}
+	}
 	return out
 }
 
@@ -143,7 +146,7 @@ func paintPageFrame(kind, title string, scroll []string, offset int, footer stri
 	return strings.Join(lines, "\n")
 }
 
-func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, display []string, noDiff bool, offset, width, height int) string {
+func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, rows []hunkRow, offset, width, height int) string {
 	if width < 1 {
 		width = 1
 	}
@@ -157,6 +160,7 @@ func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, disp
 	lines := make([]string, height)
 	lines[0] = topLine(path, index, n, width)
 	lines[1] = wrapFooter(fmt.Sprintf("hunk %d · %s", hunk, agent), width)
+	display, _ := hunkDisplayLines(rows, mode, width)
 	start := offset
 	if start < 0 {
 		start = 0
@@ -169,7 +173,7 @@ func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, disp
 		end = len(display)
 	}
 	slot := 2
-	if noDiff {
+	if rows == nil {
 		nd := wrapPlain("no diff", width)
 		lines[slot] = nd[0]
 		slot++
