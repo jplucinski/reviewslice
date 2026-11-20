@@ -76,6 +76,9 @@ func (m SetupModel) Init() tea.Cmd {
 func (m SetupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case setupListed:
+		if m.phase != phaseLoading {
+			return m, nil
+		}
 		if len(msg.ids) == 0 {
 			m.phase = phaseError
 			m.err = "models: empty"
@@ -87,6 +90,9 @@ func (m SetupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.phase = phaseModels
 		return m, nil
 	case setupFailed:
+		if m.phase != phaseLoading {
+			return m, nil
+		}
 		m.phase = phaseError
 		m.err = msg.text
 		return m, nil
@@ -98,12 +104,15 @@ func (m SetupModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m SetupModel) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if k.Code == 'c' && k.Mod.Contains(tea.ModCtrl) {
+		return m.finishDone()
+	}
 	switch m.phase {
 	case phaseToken:
 		return m.onToken(k)
 	case phaseLoading:
 		if k.Code == tea.KeyEsc {
-			m.phase = phaseDone
+			return m.finishDone()
 		}
 		return m, nil
 	case phaseModels:
@@ -119,8 +128,7 @@ func (m SetupModel) onToken(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch {
 	case k.Code == tea.KeyEnter:
 		if m.draft == "" {
-			m.phase = phaseDone
-			return m, nil
+			return m.finishDone()
 		}
 		if m.in.SaveKey == nil {
 			m.phase = phaseError
@@ -134,11 +142,13 @@ func (m SetupModel) onToken(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		}
 		m.key = m.draft
 		m.draft = ""
+		if m.model != "" {
+			return m.finishDone()
+		}
 		m.phase = phaseLoading
 		return m, m.fetch()
 	case k.Code == tea.KeyEsc:
-		m.phase = phaseDone
-		return m, nil
+		return m.finishDone()
 	case k.Code == tea.KeyBackspace:
 		m.draft = dropLastRune(m.draft)
 		return m, nil
@@ -175,9 +185,9 @@ func (m SetupModel) onModels(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.model = id
-		m.phase = phaseDone
+		return m.finishDone()
 	case k.Code == tea.KeyEsc:
-		m.phase = phaseDone
+		return m.finishDone()
 	case k.Code == tea.KeyBackspace:
 		m.draft = dropLastRune(m.draft)
 		m.cursor = 0
@@ -191,10 +201,15 @@ func (m SetupModel) onModels(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m SetupModel) finishDone() (tea.Model, tea.Cmd) {
+	m.phase = phaseDone
+	return m, tea.Quit
+}
+
 func (m SetupModel) onError(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	switch k.Code {
 	case tea.KeyEsc:
-		m.phase = phaseDone
+		return m.finishDone()
 	case tea.KeyEnter:
 		if m.keyFromEnv {
 			return m, nil

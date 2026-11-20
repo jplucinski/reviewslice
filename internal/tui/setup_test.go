@@ -41,8 +41,9 @@ func TestSetupEmptyEnterAndEscSaveNothing(t *testing.T) {
 	called := false
 	save := func(string) error { called = true; return nil }
 	m := NewSetup(SetupInput{SaveKey: save})
-	next, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	m = next.(SetupModel)
+	assertQuitCmd(t, cmd)
 	if !m.Done() || m.Key() != "" || called {
 		t.Fatalf("empty enter done %v key %q called %v", m.Done(), m.Key(), called)
 	}
@@ -52,8 +53,9 @@ func TestSetupEmptyEnterAndEscSaveNothing(t *testing.T) {
 	msg := m.Init()()
 	next, _ = m.Update(msg)
 	m = next.(SetupModel)
-	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	next, cmd = m.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	m = next.(SetupModel)
+	assertQuitCmd(t, cmd)
 	if !m.Done() || m.ChosenModel() != "" || m.Key() != "sk" || called {
 		t.Fatalf("esc done %v model %q key %q called %v", m.Done(), m.ChosenModel(), m.Key(), called)
 	}
@@ -84,8 +86,9 @@ func TestSetupEnterSavesTheFilteredModel(t *testing.T) {
 	if strings.Contains(m.View().Content, "alpha") || !strings.Contains(m.View().Content, "> beta") {
 		t.Fatalf("filter %q", m.View().Content)
 	}
-	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	m = next.(SetupModel)
+	assertQuitCmd(t, cmd)
 	if !m.Done() || m.ChosenModel() != "beta" || saved != "beta" {
 		t.Fatalf("chosen %q saved %q done %v", m.ChosenModel(), saved, m.Done())
 	}
@@ -98,7 +101,7 @@ func TestSetupListUnauthorizedReturnsToTheTokenCard(t *testing.T) {
 		List: func(context.Context, string) ([]string, error) {
 			return nil, errors.New("models: 401")
 		},
-		SaveKey: func(v string) error { keys = append(keys, v); return nil },
+		SaveKey:   func(v string) error { keys = append(keys, v); return nil },
 		SaveModel: func(string) error { t.Fatal("model was saved"); return nil },
 	})
 	next, _ := m.Update(m.Init()())
@@ -139,10 +142,80 @@ func TestSetupEnvKeyFailureDoesNotWrite(t *testing.T) {
 	if m.Done() || strings.Contains(m.View().Content, "Token") {
 		t.Fatalf("enter changed the env failure: done %v view %q", m.Done(), m.View().Content)
 	}
-	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	m = next.(SetupModel)
+	assertQuitCmd(t, cmd)
 	if !m.Done() || m.ChosenModel() != "" || m.Key() != "env-key" {
 		t.Fatalf("esc %+v", m.Key())
+	}
+}
+
+func TestSetupCtrlCDoesNotSaveAndQuits(t *testing.T) {
+	var keySaved, modelSaved bool
+	saveKey := func(string) error { keySaved = true; return nil }
+	saveModel := func(string) error { modelSaved = true; return nil }
+	m := NewSetup(SetupInput{SaveKey: saveKey, SaveModel: saveModel})
+	m = typeSetup(t, m, "sk-draft")
+	next, cmd := m.Update(tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
+	m = next.(SetupModel)
+	assertQuitCmd(t, cmd)
+	if !m.Done() || keySaved || modelSaved || m.Key() != "" {
+		t.Fatalf("ctrl+c done %v keySaved %v modelSaved %v key %q", m.Done(), keySaved, modelSaved, m.Key())
+	}
+}
+
+func TestSetupTokenEnterKeepsExistingModelWithoutList(t *testing.T) {
+	var listCalls int
+	m := NewSetup(SetupInput{
+		Model:     "env-model",
+		SaveKey:   func(string) error { return nil },
+		SaveModel: func(string) error { t.Fatal("model was saved"); return nil },
+		List: func(context.Context, string) ([]string, error) {
+			listCalls++
+			return nil, errors.New("list should not run")
+		},
+	})
+	m = typeSetup(t, m, "sk-new")
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(SetupModel)
+	assertQuitCmd(t, cmd)
+	if !m.Done() || m.ChosenModel() != "env-model" || listCalls != 0 {
+		t.Fatalf("done %v model %q list %d", m.Done(), m.ChosenModel(), listCalls)
+	}
+}
+
+func TestSetupLateListMsgDoesNotLeaveDone(t *testing.T) {
+	m := NewSetup(SetupInput{Key: "sk", List: func(context.Context, string) ([]string, error) {
+		return []string{"m"}, nil
+	}})
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	m = next.(SetupModel)
+	assertQuitCmd(t, cmd)
+	if !m.Done() {
+		t.Fatal("expected done after esc on loading")
+	}
+	next, _ = m.Update(setupListed{ids: []string{"late"}})
+	m = next.(SetupModel)
+	if !m.Done() {
+		t.Fatal("listed msg left done phase")
+	}
+	if m.ChosenModel() != "" {
+		t.Fatalf("model changed %q", m.ChosenModel())
+	}
+	next, _ = m.Update(setupFailed{text: "too late"})
+	m = next.(SetupModel)
+	if !m.Done() {
+		t.Fatal("failed msg left done phase")
+	}
+}
+
+func assertQuitCmd(t *testing.T, cmd tea.Cmd) {
+	t.Helper()
+	if cmd == nil {
+		t.Fatal("expected quit command")
+	}
+	if _, ok := cmd().(tea.QuitMsg); !ok {
+		t.Fatalf("cmd %#v", cmd())
 	}
 }
 

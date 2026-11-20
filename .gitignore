@@ -26,3 +26,4 @@ go.work.sum
 
 # Local secrets and env
 .env
+.changegraph/openrouter.json
