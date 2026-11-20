@@ -646,7 +646,7 @@ func formControls(action ActionID, in FormInput) []field {
 	save := func(label string) field {
 		return field{id: fieldSave, label: label, kind: kindButton, submit: true}
 	}
-	cancel := field{id: fieldCancel, label: "Anuluj", kind: kindButton, cancel: true}
+	cancel := field{id: fieldCancel, label: "Cancel", kind: kindButton, cancel: true}
 	switch action {
 	case ActionAnalysisOpen:
 		return []field{
@@ -665,7 +665,7 @@ func formControls(action ActionID, in FormInput) []field {
 		})...)
 		controls = append(controls,
 			field{id: fieldComment, label: "Komentarz", kind: kindText},
-			save("Zapisz"),
+			save("Save"),
 			cancel,
 		)
 		return controls
@@ -689,8 +689,8 @@ func formControls(action ActionID, in FormInput) []field {
 			})
 		}
 		controls = append(controls,
-			field{id: fieldRationale, label: "Uzasadnienie", kind: kindText},
-			save("Zapisz"),
+			field{id: fieldRationale, label: "Rationale", kind: kindText},
+			save("Save"),
 			cancel,
 		)
 		return controls

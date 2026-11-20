@@ -94,10 +94,10 @@ func TestT42Stage1(t *testing.T) {
 			focus  string
 			save   string
 		}{
-			{tui.ActionReviewOpen, "status.human_review", "Zapisz"},
-			{tui.ActionWaiverOpen, "status.waived", "Zapisz"},
+			{tui.ActionReviewOpen, "status.human_review", "Save"},
+			{tui.ActionWaiverOpen, "status.waived", "Save"},
 			{tui.ActionAnalysisOpen, "scope", "Uruchom"},
-			{tui.ActionFeedbackOpen, "verdict.correct", "Zapisz"},
+			{tui.ActionFeedbackOpen, "verdict.correct", "Save"},
 		}
 		for _, tc := range want {
 			form, err := tui.OpenForm(tc.action, in)
