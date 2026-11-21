@@ -111,7 +111,7 @@ func (m DeckModel) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if m.index >= len(cards) {
 		m.index = len(cards) - 1
 	}
-	if cards[m.index].Kind == walk.CardDecision && m.form != nil && k.Code != 'r' && k.Text != "r" {
+	if cards[m.index].Kind == walk.CardDecision && m.form != nil {
 		if k.Code == tea.KeyEsc {
 			m.form = nil
 			m.offset = 0

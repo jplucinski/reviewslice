@@ -181,6 +181,22 @@ func TestDecisionCtrlCShowsQuitConfirm(t *testing.T) {
 	}
 }
 
+func TestDecisionRationaleTypesR(t *testing.T) {
+	m := openDeck(t)
+	m = deckSize(t, m, 40, 14)
+	m = deckKey(t, m, 'r')
+	m = deckFocus(t, m, fieldRationale)
+	for _, ch := range "risk" {
+		m = deckPress(t, m, tea.KeyPressMsg{Code: ch, Text: string(ch)})
+	}
+	if m.form == nil {
+		t.Fatal("form closed")
+	}
+	if m.form.Text(fieldRationale) != "risk" {
+		t.Fatalf("rationale %q", m.form.Text(fieldRationale))
+	}
+}
+
 func TestEscClosesDirtyDecisionForm(t *testing.T) {
 	m := openDeck(t)
 	m = deckSize(t, m, 40, 14)
