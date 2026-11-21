@@ -115,9 +115,20 @@ func paintPageFrame(kind, title string, scroll []string, offset int, footer stri
 	if height < 1 {
 		height = 1
 	}
-	bodySlots := height - 2
-	if bodySlots < 1 {
-		bodySlots = 1
+	lines := make([]string, height)
+	put := func(i int, s string) {
+		if i >= 0 && i < height {
+			lines[i] = s
+		}
+	}
+	put(0, topLine(kind, index, n, width))
+	if height == 1 {
+		return strings.Join(lines, "\n")
+	}
+	put(height-1, wrapFooter(footer, width))
+	bodyRows := height - 2
+	if bodyRows < 1 {
+		return strings.Join(lines, "\n")
 	}
 	var body []string
 	body = append(body, "")
@@ -129,19 +140,14 @@ func paintPageFrame(kind, title string, scroll []string, offset int, footer stri
 		offset = len(scroll)
 	}
 	rest := scroll[offset:]
-	for i := 0; len(body) < bodySlots && i < len(rest); i++ {
+	for i := 0; len(body) < bodyRows && i < len(rest); i++ {
 		body = append(body, rest[i])
 	}
-	for len(body) < bodySlots {
+	for len(body) < bodyRows {
 		body = append(body, "")
 	}
-	lines := make([]string, height)
-	lines[0] = topLine(kind, index, n, width)
-	for i := 0; i < bodySlots; i++ {
-		lines[i+1] = body[i]
-	}
-	if height > 1 {
-		lines[height-1] = wrapFooter(footer, width)
+	for i := 0; i < bodyRows && i+1 < height-1; i++ {
+		put(i+1, body[i])
 	}
 	return strings.Join(lines, "\n")
 }
@@ -153,13 +159,26 @@ func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, rows
 	if height < 1 {
 		height = 1
 	}
-	codeRows := height - 3
-	if codeRows < 1 {
-		codeRows = 1
-	}
 	lines := make([]string, height)
-	lines[0] = topLine(path, index, n, width)
-	lines[1] = wrapFooter(fmt.Sprintf("hunk %d · %s", hunk, agent), width)
+	put := func(i int, s string) {
+		if i >= 0 && i < height {
+			lines[i] = s
+		}
+	}
+	put(0, topLine(path, index, n, width))
+	if height == 1 {
+		return strings.Join(lines, "\n")
+	}
+	footerRow := height - 1
+	put(footerRow, wrapFooter(mode+" · "+footer, width))
+	if height == 2 {
+		return strings.Join(lines, "\n")
+	}
+	put(1, wrapFooter(fmt.Sprintf("hunk %d · %s", hunk, agent), width))
+	codeEnd := footerRow - 1
+	if codeEnd < 2 {
+		return strings.Join(lines, "\n")
+	}
 	display, _ := hunkDisplayLines(rows, mode, width)
 	start := offset
 	if start < 0 {
@@ -168,27 +187,25 @@ func hunkFrame(path string, index, n, hunk int, agent, mode, footer string, rows
 	if start > len(display) {
 		start = len(display)
 	}
+	codeRows := codeEnd - 2 + 1
 	end := start + codeRows
 	if end > len(display) {
 		end = len(display)
 	}
 	slot := 2
 	if rows == nil {
-		nd := wrapPlain("no diff", width)
-		lines[slot] = nd[0]
-		slot++
+		if slot <= codeEnd {
+			nd := wrapPlain("no diff", width)
+			put(slot, nd[0])
+		}
 	} else {
 		for _, line := range display[start:end] {
-			lines[slot] = line
+			if slot > codeEnd {
+				break
+			}
+			put(slot, line)
 			slot++
 		}
-	}
-	for slot < height-1 {
-		lines[slot] = ""
-		slot++
-	}
-	if height > 1 {
-		lines[height-1] = wrapFooter(mode+" · "+footer, width)
 	}
 	return strings.Join(lines, "\n")
 }

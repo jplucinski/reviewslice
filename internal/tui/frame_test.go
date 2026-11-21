@@ -97,6 +97,35 @@ func TestTitleAtMostTwoDisplayLines(t *testing.T) {
 	}
 }
 
+func TestPaintPageFrameShortHeights(t *testing.T) {
+	got := paintPageFrame("summary", "t", nil, 0, browseFooter, 1, 1, 10, 1)
+	if strings.Count(got, "\n") != 0 || !strings.Contains(got, "summary") {
+		t.Fatalf("h1 %q", got)
+	}
+	got = paintPageFrame("summary", "t", nil, 0, browseFooter, 1, 1, 10, 2)
+	if strings.Count(got, "\n") != 1 || !strings.Contains(got, "up/down") {
+		t.Fatalf("h2 %q", got)
+	}
+}
+
+func TestHunkFrameShortHeights(t *testing.T) {
+	cases := []struct {
+		h    int
+		rows []hunkRow
+	}{
+		{1, nil},
+		{2, nil},
+		{1, []hunkRow{{Num: "1", Sign: " ", Text: "a", Src: 1, Side: "new"}}},
+		{2, []hunkRow{{Num: "1", Sign: " ", Text: "a", Src: 1, Side: "new"}}},
+	}
+	for _, tc := range cases {
+		got := hunkFrame("A.java", 1, 1, 1, "agent", "DIFF", browseFooter, tc.rows, 0, 10, tc.h)
+		if strings.Count(got, "\n") != tc.h-1 {
+			t.Fatalf("h%d rows=%v got %q", tc.h, tc.rows == nil, got)
+		}
+	}
+}
+
 func TestWrapLongLine(t *testing.T) {
 	long := strings.Repeat("x", 50)
 	parts := flattenWrap([]string{long}, 20)

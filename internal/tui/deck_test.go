@@ -130,6 +130,59 @@ func TestRationaleNewlineStaysInFrame(t *testing.T) {
 	}
 }
 
+func TestEscClosesDirtyDecisionForm(t *testing.T) {
+	m := openDeck(t)
+	m = deckSize(t, m, 40, 14)
+	m = deckKey(t, m, 'r')
+	m = deckFocus(t, m, fieldRationale)
+	m = deckPress(t, m, tea.KeyPressMsg{Code: 'x', Text: "x"})
+	m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeyEsc})
+	if m.form != nil {
+		t.Fatal("esc kept dirty form open")
+	}
+	if !strings.Contains(deckText(m), "target") {
+		t.Fatalf("browse %s", deckText(m))
+	}
+}
+
+func TestResizeKeepsHunkTopSourceLine(t *testing.T) {
+	snap := review.SnapshotRef{RepoID: "repo", BaseSHA: "aaa", HeadSHA: "bbb"}
+	var beforeB, afterB strings.Builder
+	for i := 0; i < 31; i++ {
+		fmt.Fprintf(&beforeB, "a%02d\n", i)
+		fmt.Fprintf(&afterB, "b%02d\n", i)
+	}
+	g := walk.BaseGraph(snap, []walk.Indexed{{
+		Path: "Tall.java", Before: &walk.SideText{Hash: "0", Text: beforeB.String()},
+		After: &walk.SideText{Hash: "1", Text: afterB.String()},
+	}})
+	g.Nodes[1].Summary = "tall"
+	blobs := map[string]walk.Blob{"f1": {Before: beforeB.String(), After: afterB.String()}}
+	m := NewDeck(DeckInput{
+		SessionID: "sess", Graph: g, Blobs: blobs,
+		Form: FormInput{Ctx: context.Background(), SessionID: "sess", ActorID: "human", Target: "ch", Snapshot: snap, Version: 2, Commands: deckCommands{}},
+	})
+	m = deckSize(t, m, 30, 10)
+	m = deckKey(t, m, tea.KeyDown)
+	for i := 0; i < 40; i++ {
+		if m.offset > 0 && m.anchor.Line > 1 {
+			break
+		}
+		m = deckKey(t, m, tea.KeyDown)
+	}
+	if m.offset == 0 || m.anchor.Line <= 1 {
+		t.Fatalf("did not scroll hunk offset=%d line=%d side=%q", m.offset, m.anchor.Line, m.anchor.LineSide)
+	}
+	savedLine, savedSide, savedOffset := m.anchor.Line, m.anchor.LineSide, m.offset
+	m = deckSize(t, m, 50, 12)
+	if m.anchor.Line != savedLine || m.anchor.LineSide != savedSide {
+		t.Fatalf("anchor after resize line=%d/%d side=%q/%q", m.anchor.Line, savedLine, m.anchor.LineSide, savedSide)
+	}
+	if m.offset == 0 && savedOffset > 0 {
+		t.Fatalf("resize snapped offset to 0, view:\n%s", deckText(m))
+	}
+}
+
 func TestEscClampsBrowseDecisionOffset(t *testing.T) {
 	m := openDeck(t)
 	m = deckSize(t, m, 40, 12)

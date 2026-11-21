@@ -55,14 +55,19 @@ func (m DeckModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		card := cards[m.index]
 		m.offset = clampOffset(m.offset, m.scrollLen(card), m.viewRows(card))
-		if card.Kind == walk.CardHunk && m.anchor.Line > 0 {
+		if card.Kind == walk.CardHunk {
 			_, rowAt, rows := m.hunkDisplay(card)
+			matched := false
 			for i, ri := range rowAt {
 				row := rows[ri]
 				if row.Src == m.anchor.Line && row.Side == m.anchor.LineSide {
 					m.offset = i
+					matched = true
 					break
 				}
+			}
+			if !matched {
+				m.syncAnchorFromHunkOffset(card, m.offset)
 			}
 		}
 		return m, nil
@@ -107,6 +112,11 @@ func (m DeckModel) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.index = len(cards) - 1
 	}
 	if cards[m.index].Kind == walk.CardDecision && m.form != nil && k.Code != 'r' && k.Text != "r" {
+		if k.Code == tea.KeyEsc {
+			m.form = nil
+			m.offset = 0
+			return m, nil
+		}
 		next, cmd := m.form.Update(k)
 		if next.Closed() {
 			m.form = nil
@@ -252,7 +262,11 @@ func (m DeckModel) move(delta int, page bool, cards []walk.Card) DeckModel {
 		if m.index > 0 {
 			m.index--
 			m.offset = 0
-			m.anchor = anchorOf(cards[m.index], m.mode)
+			prev := cards[m.index]
+			m.anchor = anchorOf(prev, m.mode)
+			if prev.Kind == walk.CardHunk {
+				m.syncAnchorFromHunkOffset(prev, m.offset)
+			}
 		}
 		return m
 	}
@@ -260,7 +274,11 @@ func (m DeckModel) move(delta int, page bool, cards []walk.Card) DeckModel {
 		if m.index < len(cards)-1 {
 			m.index++
 			m.offset = 0
-			m.anchor = anchorOf(cards[m.index], m.mode)
+			nextCard := cards[m.index]
+			m.anchor = anchorOf(nextCard, m.mode)
+			if nextCard.Kind == walk.CardHunk {
+				m.syncAnchorFromHunkOffset(nextCard, m.offset)
+			}
 		}
 		return m
 	}
@@ -585,7 +603,7 @@ func anchorOf(c walk.Card, mode string) walk.Anchor {
 	switch mode {
 	case "HEAD":
 		a.LineSide = "new"
-	default:
+	case "BASE":
 		a.LineSide = "old"
 	}
 	return a
