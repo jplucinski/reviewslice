@@ -3,6 +3,8 @@ package tui
 import (
 	"strings"
 	"testing"
+
+	"charm.land/lipgloss/v2"
 )
 
 func TestHunkRowsDiffBaseHead(t *testing.T) {
@@ -139,5 +141,43 @@ func TestWrapLongLine(t *testing.T) {
 	parts := flattenWrap([]string{long}, 20)
 	if len(parts) != 3 || parts[0] != strings.Repeat("x", 20) || parts[2] != strings.Repeat("x", 10) {
 		t.Fatalf("wrap %+v", parts)
+	}
+}
+
+func TestHunkFrameTabWrapsByCells(t *testing.T) {
+	const width = 9
+	footer := "END"
+	tabBody := "\tZ"
+	rows := []hunkRow{
+		{Num: "1", Sign: " ", Text: tabBody, Src: 1, Side: "new"},
+		{Num: "2", Sign: "+", Text: tabBody, Added: true, Src: 2, Side: "new"},
+	}
+	got := hunkFrame("p", 1, 1, 1, "ag", "DIFF", footer, rows, 0, width, 6)
+	split := strings.Split(got, "\n")
+	if len(split) != 6 || !strings.Contains(split[len(split)-1], "DIFF ·") {
+		t.Fatalf("footer not last: %q", got)
+	}
+	for i, line := range split {
+		if w := lipgloss.Width(line); w > width {
+			t.Fatalf("line %d width %d > %d: %q", i, w, width, line)
+		}
+	}
+	addStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
+	delStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
+	ctxLines := renderHunkRowWrapped(rows[0], "DIFF", width, addStyle, delStyle)
+	addLines := renderHunkRowWrapped(rows[1], "DIFF", width, addStyle, delStyle)
+	if len(ctxLines) != len(addLines) {
+		t.Fatalf("wrap lines ctx %d add %d", len(ctxLines), len(addLines))
+	}
+	expanded := strings.Repeat(" ", 4) + "Z"
+	if lipgloss.Width(expanded) != 5 {
+		t.Fatalf("expanded tab %d", lipgloss.Width(expanded))
+	}
+	for i := range ctxLines {
+		ctxW := lipgloss.Width(stripANSI(ctxLines[i]))
+		addW := lipgloss.Width(stripANSI(addLines[i]))
+		if ctxW != addW {
+			t.Fatalf("row %d ctx %d add %d", i, ctxW, addW)
+		}
 	}
 }

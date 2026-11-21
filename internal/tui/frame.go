@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"charm.land/lipgloss/v2"
 )
@@ -228,10 +229,10 @@ func renderHunkRowWrapped(row hunkRow, mode string, width int, addStyle, delStyl
 		if prefix != "" {
 			prefix += " "
 		}
-		return wrapPlain(prefix+row.Text, width)
+		return wrapCells(prefix+row.Text, width)
 	}
 	gutter := fmt.Sprintf("%-3s %s ", row.Num, row.Sign)
-	gutterW := runeLen(gutter)
+	gutterW := lipgloss.Width(gutter)
 	if width <= gutterW {
 		line := gutter
 		if row.Added {
@@ -242,7 +243,10 @@ func renderHunkRowWrapped(row hunkRow, mode string, width int, addStyle, delStyl
 		return []string{line}
 	}
 	textW := width - gutterW
-	parts := wrapPlain(row.Text, textW)
+	if textW < 1 {
+		textW = 1
+	}
+	parts := wrapCells(row.Text, textW)
 	out := make([]string, 0, len(parts))
 	for i, part := range parts {
 		line := gutter + part
@@ -326,6 +330,38 @@ func flattenWrap(lines []string, width int) []string {
 		out = append(out, wrapPlain(line, width)...)
 	}
 	return out
+}
+
+const hunkTabWidth = 4
+
+func normalizeHunkText(s string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	s = strings.ReplaceAll(s, "\r", "")
+	s = strings.ReplaceAll(s, "\t", strings.Repeat(" ", hunkTabWidth))
+	return strings.Map(func(r rune) rune {
+		if r == '\n' {
+			return -1
+		}
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, s)
+}
+
+func wrapCells(s string, width int) []string {
+	if width < 1 {
+		width = 1
+	}
+	s = normalizeHunkText(s)
+	if s == "" {
+		return []string{""}
+	}
+	wrapped := lipgloss.Wrap(s, width, "")
+	if wrapped == "" {
+		return []string{""}
+	}
+	return strings.Split(wrapped, "\n")
 }
 
 func wrapPlain(s string, width int) []string {
