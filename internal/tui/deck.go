@@ -124,7 +124,9 @@ func (m DeckModel) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			return m, cmd
 		}
 		m.form = &next
-		if k.Code == tea.KeyTab {
+		if next.ConfirmQuestion() != "" {
+			m.ensureDecisionConfirmVisible()
+		} else if k.Code == tea.KeyTab {
 			m.ensureDecisionFormFocusVisible()
 		}
 		return m, cmd
@@ -514,6 +516,16 @@ func decisionFormDisplay(f Form, width int) []string {
 	if err := f.Error(); err != "" {
 		out = append(out, wrapMultiline(err, width)...)
 	}
+	if f.confirm != nil {
+		out = append(out, wrapMultiline(f.confirm.question, width)...)
+		for i, opt := range f.confirm.options {
+			line := opt
+			if i == f.confirm.focus {
+				line = rev.Render(line)
+			}
+			out = append(out, flattenWrap([]string{line}, width)...)
+		}
+	}
 	return out
 }
 
@@ -535,8 +547,23 @@ func (m *DeckModel) ensureDecisionErrorVisible() {
 	}
 }
 
+func (m *DeckModel) ensureDecisionConfirmVisible() {
+	if m.form == nil {
+		return
+	}
+	if line := decisionFormConfirmLine(*m.form, m.width); line >= 0 {
+		m.scrollDecisionLine(line)
+	}
+}
+
 func (m *DeckModel) scrollDecisionLine(line int) {
-	card := walk.Card{Kind: walk.CardDecision}
+	var card walk.Card
+	cards := m.cards()
+	if m.index >= 0 && m.index < len(cards) {
+		card = cards[m.index]
+	} else {
+		card = walk.Card{Kind: walk.CardDecision}
+	}
 	rows := m.viewRows(card)
 	scroll := len(m.decisionScroll(m.width))
 	if line < m.offset {
@@ -548,15 +575,22 @@ func (m *DeckModel) scrollDecisionLine(line int) {
 }
 
 func decisionFormErrorLine(f Form, width int) int {
-	if f.Error() == "" {
+	display := decisionFormDisplay(f, width)
+	if f.Error() == "" || len(display) == 0 {
 		return -1
 	}
-	full := len(decisionFormDisplay(f, width))
-	err := len(wrapMultiline(f.Error(), width))
-	if err == 0 {
+	return len(display) - 1
+}
+
+func decisionFormConfirmLine(f Form, width int) int {
+	if f.ConfirmQuestion() == "" {
 		return -1
 	}
-	return full - err
+	display := decisionFormDisplay(f, width)
+	if len(display) == 0 {
+		return -1
+	}
+	return len(display) - 1
 }
 
 func decisionFormFocusLine(f Form, width int) int {

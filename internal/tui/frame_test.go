@@ -97,9 +97,17 @@ func TestTitleAtMostTwoDisplayLines(t *testing.T) {
 	}
 }
 
+func TestTopLineKeepsIndex(t *testing.T) {
+	path := strings.Repeat("LongFileName", 6) + ".java"
+	got := topLine(path, 1, 2, 20)
+	if !strings.Contains(got, "1/2") {
+		t.Fatalf("index lost %q", got)
+	}
+}
+
 func TestPaintPageFrameShortHeights(t *testing.T) {
 	got := paintPageFrame("summary", "t", nil, 0, browseFooter, 1, 1, 10, 1)
-	if strings.Count(got, "\n") != 0 || !strings.Contains(got, "summary") {
+	if strings.Count(got, "\n") != 0 || !strings.Contains(got, "1/1") {
 		t.Fatalf("h1 %q", got)
 	}
 	got = paintPageFrame("summary", "t", nil, 0, browseFooter, 1, 1, 10, 2)

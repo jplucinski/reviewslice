@@ -130,6 +130,57 @@ func TestRationaleNewlineStaysInFrame(t *testing.T) {
 	}
 }
 
+func TestDecisionTabSaveVisibleTwoLineTitle(t *testing.T) {
+	m := openDeck(t)
+	m.graph.Nodes[0].Title = strings.Repeat("WideTitle", 6)
+	m = deckSize(t, m, 24, 12)
+	m = deckKey(t, m, 'r')
+	for i := 0; i < 16; i++ {
+		if m.form != nil && m.form.FocusID() == fieldSave {
+			break
+		}
+		m = deckPress(t, m, tea.KeyPressMsg{Code: tea.KeyTab})
+	}
+	if m.form == nil || m.form.FocusID() != fieldSave {
+		t.Fatalf("focus %q", m.form.FocusID())
+	}
+	if !strings.Contains(deckText(m), "Save") {
+		t.Fatalf("save off screen %s", deckText(m))
+	}
+}
+
+func TestDecisionErrorEndVisibleShortViewport(t *testing.T) {
+	m := openDeck(t)
+	m = deckSize(t, m, 30, 12)
+	m = deckKey(t, m, 'r')
+	m = deckFocus(t, m, fieldRationale)
+	m = deckPress(t, m, tea.KeyPressMsg{Code: 'x', Text: "x"})
+	m = deckFocus(t, m, fieldSave)
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(DeckModel)
+	if cmd == nil {
+		t.Fatal("no submit")
+	}
+	errText := "engine save failed end-marker"
+	next, _ = m.Update(EngineMsg{Err: errors.New(errText)})
+	m = next.(DeckModel)
+	if !strings.Contains(deckText(m), "end-marker") {
+		t.Fatalf("error tail missing %s", deckText(m))
+	}
+}
+
+func TestDecisionCtrlCShowsQuitConfirm(t *testing.T) {
+	m := openDeck(t)
+	m = deckSize(t, m, 40, 14)
+	m = deckKey(t, m, 'r')
+	m = deckFocus(t, m, fieldRationale)
+	m = deckPress(t, m, tea.KeyPressMsg{Code: 'z', Text: "z"})
+	m = deckPress(t, m, tea.KeyPressMsg{Code: 'c', Mod: tea.ModCtrl})
+	if !strings.Contains(deckText(m), "Odrzucić zmiany i wyjść") {
+		t.Fatalf("confirm missing %s", deckText(m))
+	}
+}
+
 func TestEscClosesDirtyDecisionForm(t *testing.T) {
 	m := openDeck(t)
 	m = deckSize(t, m, 40, 14)

@@ -276,11 +276,24 @@ func topLine(left string, index, n, width int) string {
 	if right == "" {
 		return wrapFooter(left, width)
 	}
-	gap := width - runeLen(left) - runeLen(right)
+	rightW := runeLen(right)
+	if width <= rightW {
+		return wrapFooter(right, width)
+	}
+	maxLeft := width - rightW - 1
+	if maxLeft < 0 {
+		maxLeft = 0
+	}
+	lr := []rune(left)
+	if len(lr) > maxLeft {
+		lr = lr[:maxLeft]
+	}
+	left = string(lr)
+	gap := width - runeLen(left) - rightW
 	if gap < 1 {
 		gap = 1
 	}
-	return wrapFooter(left+strings.Repeat(" ", gap)+right, width)
+	return left + strings.Repeat(" ", gap) + right
 }
 
 func titleDisplayLines(title string, width int) []string {
