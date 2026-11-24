@@ -1,5 +1,11 @@
 package main
 
+import (
+	"bufio"
+	"io"
+	"strings"
+)
+
 type sessionState int
 
 const (
@@ -41,5 +47,30 @@ func reviewDecision(terminal bool, state sessionState, answer string, hasAnswer 
 		}
 	default:
 		return stepUsage
+	}
+}
+
+func promptReview(terminal bool, state sessionState, in io.Reader, errOut io.Writer) (reviewStep, error) {
+	hasAnswer := false
+	answer := ""
+	reader := bufio.NewReader(in)
+	for {
+		step := reviewDecision(terminal, state, answer, hasAnswer)
+		if step != stepAsk {
+			return step, nil
+		}
+		if _, err := io.WriteString(errOut, "Nowa analiza? [t/n] "); err != nil {
+			return 0, err
+		}
+		line, err := reader.ReadString('\n')
+		answer = strings.ToLower(strings.TrimSpace(line))
+		hasAnswer = true
+		if err != nil {
+			next := reviewDecision(terminal, state, answer, true)
+			if next != stepAsk {
+				return next, nil
+			}
+			return 0, err
+		}
 	}
 }
