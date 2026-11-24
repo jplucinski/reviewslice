@@ -404,6 +404,13 @@ func runCLI(t *testing.T, bin string, env []string, blockStdin bool, timeout tim
 		cmd.Stdin = pr
 		defer pr.Close()
 		defer pw.Close()
+	} else {
+		devNull, devNullErr := os.Open(os.DevNull)
+		if devNullErr != nil {
+			t.Fatal(devNullErr)
+		}
+		cmd.Stdin = devNull
+		defer devNull.Close()
 	}
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
