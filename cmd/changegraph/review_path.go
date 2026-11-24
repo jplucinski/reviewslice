@@ -11,6 +11,7 @@ import (
 	"github.com/jedrz/changegraph/internal/cli"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
+	"golang.org/x/term"
 )
 
 type sessionState int
@@ -85,11 +86,7 @@ func promptReview(terminal bool, state sessionState, in io.Reader, errOut io.Wri
 var stdinIsTerminal = stdinIsCharDevice
 
 func stdinIsCharDevice() bool {
-	info, err := os.Stdin.Stat()
-	if err != nil {
-		return false
-	}
-	return info.Mode()&os.ModeCharDevice != 0
+	return term.IsTerminal(int(os.Stdin.Fd()))
 }
 
 func classifySession(dir string) (sessionState, error) {
