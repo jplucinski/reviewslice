@@ -15,6 +15,24 @@ go test ./...
 
 CI (gofmt, vet, test): [.github/workflows/check.yml](.github/workflows/check.yml).
 
+## Review własnego repozytorium
+
+W terminalu jedna komenda zleca analizę i otwiera talię:
+
+```bash
+changegraph
+```
+
+Gdy nie ma zapisanej sesji, komenda zleca analizę bieżącego zakresu i otwiera talię. Gdy sesja jest, na stderr pyta `Nowa analiza? [t/n]`. `t`, `tak`, `y` albo `yes` zleca nową analizę. `n`, `nie`, `no` albo sam Enter otwiera zapisaną sesję. Poza terminalem ta komenda zwraca błąd użycia. `--base` i `--head` działają tak samo jak przy `tui`.
+
+Ręcznie:
+
+```bash
+changegraph init
+changegraph analyze
+changegraph tui
+```
+
 ## Dwa harnessy — nie mieszaj
 
 | Harness | Cel |

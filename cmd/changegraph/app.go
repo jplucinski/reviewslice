@@ -249,6 +249,9 @@ func newRootCommand() *cobra.Command {
 	root.AddCommand(versionCommand(), indexCommand(), tuiCommand(), agentCommand())
 	wireMCP(root)
 	wireDoctor(root)
+	root.Flags().String("base", "", "base revision; default is the parent of HEAD")
+	root.Flags().String("head", "", "head revision; default is HEAD")
+	root.RunE = runBareReview
 	return root
 }
 
