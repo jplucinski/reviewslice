@@ -246,7 +246,7 @@ func newRootCommand() *cobra.Command {
 		Connect: connectWorker,
 		Serve:   serveFromCLI,
 	})
-	root.AddCommand(versionCommand(), indexCommand(), tuiCommand(), agentCommand())
+	root.AddCommand(versionCommand(), indexCommand(), tuiCommand(), agentCommand(), demoCommand())
 	wireMCP(root)
 	wireDoctor(root)
 	root.Flags().String("base", "", "base revision; default is the parent of HEAD")
