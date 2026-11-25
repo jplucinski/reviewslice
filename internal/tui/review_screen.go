@@ -41,6 +41,7 @@ type ReviewScreen struct {
 	assess        map[string]string
 	category      string
 	row           int
+	noteRow       int
 	fileID        string
 	risksOpen     bool
 	focus         int
@@ -151,12 +152,23 @@ func (m ReviewScreen) View() tea.View {
 }
 
 func noteFile(g review.Graph, id review.NodeID) string {
+	behaviors := behaviorIDs(g)
 	for _, e := range g.Edges {
-		if e.FromID == id {
+		if e.FromID == id && behaviors[e.ToID] {
 			return string(e.ToID)
 		}
 	}
 	return ""
+}
+
+func behaviorIDs(g review.Graph) map[review.NodeID]bool {
+	out := make(map[review.NodeID]bool)
+	for _, n := range g.Nodes {
+		if n.Type == review.NodeTypeBehavior {
+			out[n.ID] = true
+		}
+	}
+	return out
 }
 
 func assessments(g review.Graph) map[string]string {
@@ -266,8 +278,8 @@ func (m ReviewScreen) fileNotes() []reviewNote {
 func (m ReviewScreen) selectedNote() (reviewNote, bool) {
 	if m.risksOpen && m.focus == focusRisks {
 		notes := m.fileNotes()
-		if m.row >= 0 && m.row < len(notes) {
-			return notes[m.row], true
+		if m.noteRow >= 0 && m.noteRow < len(notes) {
+			return notes[m.noteRow], true
 		}
 		return reviewNote{}, false
 	}
@@ -280,6 +292,27 @@ func (m ReviewScreen) selectedNote() (reviewNote, bool) {
 		return m.questions[n], true
 	}
 	return reviewNote{}, false
+}
+
+func (m ReviewScreen) applySelectedNoteFile() ReviewScreen {
+	m2 := m
+	if m2.category != "Ryzyka/Pytania" {
+		return m2
+	}
+	note, ok := m2.selectedNote()
+	if !ok || note.fileID == "" {
+		return m2
+	}
+	m2.fileID = note.fileID
+	if _, ok := m2.scroll[note.fileID]; !ok {
+		for _, f := range m2.files {
+			if f.id == note.fileID {
+				m2.scroll[note.fileID] = walk.FirstChange(walk.Align(f.before, f.after))
+				break
+			}
+		}
+	}
+	return m2
 }
 
 func (m ReviewScreen) Move(delta int) ReviewScreen {
@@ -300,13 +333,13 @@ func (m ReviewScreen) Move(delta int) ReviewScreen {
 		return m2
 	}
 	if m.focus == focusRisks {
-		m2.row += delta
+		m2.noteRow += delta
 		notes := m2.fileNotes()
-		if m2.row < 0 {
-			m2.row = 0
+		if m2.noteRow < 0 {
+			m2.noteRow = 0
 		}
-		if len(notes) > 0 && m2.row >= len(notes) {
-			m2.row = len(notes) - 1
+		if len(notes) > 0 && m2.noteRow >= len(notes) {
+			m2.noteRow = len(notes) - 1
 		}
 		return m2
 	}
@@ -336,17 +369,7 @@ func (m ReviewScreen) Move(delta int) ReviewScreen {
 		if total > 0 && m2.row >= total {
 			m2.row = total - 1
 		}
-		if note, ok := m2.selectedNote(); ok && note.fileID != "" {
-			m2.fileID = note.fileID
-			if _, ok := m2.scroll[note.fileID]; !ok {
-				for _, f := range m2.files {
-					if f.id == note.fileID {
-						m2.scroll[note.fileID] = walk.FirstChange(walk.Align(f.before, f.after))
-						break
-					}
-				}
-			}
-		}
+		m2 = m2.applySelectedNoteFile()
 	default:
 		rows := m.listRows()
 		if len(rows) > 0 && m2.row >= len(rows) {
@@ -390,7 +413,7 @@ func (m ReviewScreen) Tab(back bool) ReviewScreen {
 
 func (m ReviewScreen) availableFocuses() []int {
 	var out []int
-	if m.showList() {
+	if m.showList() || m.width < 80 {
 		out = append(out, focusList)
 	}
 	if m.risksOpen {
@@ -405,7 +428,7 @@ func (m ReviewScreen) OpenRisks() ReviewScreen {
 	if m.category == "Zachowanie" && m.row >= 0 && m.row < len(m.files) {
 		m2.risksOpen = true
 		m2.focus = focusRisks
-		m2.row = 0
+		m2.noteRow = 0
 	}
 	return m2
 }
@@ -425,12 +448,22 @@ func (m ReviewScreen) CloseRisks() ReviewScreen {
 
 func (m ReviewScreen) CycleCategory(delta int) ReviewScreen {
 	m2 := m
+	m2.risksOpen = false
 	n := len(reviewCategories)
 	idx := categoryIndex(m.category)
 	idx = (idx + delta%n + n) % n
 	m2.category = reviewCategories[idx]
-	m2.row = 0
-	return m2
+	if m2.category == "Zachowanie" {
+		for i, f := range m2.files {
+			if f.id == m2.fileID {
+				m2.row = i
+				break
+			}
+		}
+	} else {
+		m2.row = 0
+	}
+	return m2.applySelectedNoteFile()
 }
 
 func (m ReviewScreen) Resize(width, height int) ReviewScreen {
@@ -447,18 +480,42 @@ func (m ReviewScreen) ShowSide(after bool) ReviewScreen {
 }
 
 func (m ReviewScreen) Render() string {
+	sentence := m.wrappedSentence()
+	panelH := m.height - len(sentence)
+	if panelH < 1 {
+		panelH = 1
+	}
+	var body string
+	if m.width < 80 {
+		body = m.renderNarrow(panelH)
+	} else {
+		body = m.renderWide(panelH)
+	}
+	out := strings.Join(append(sentence, strings.Split(body, "\n")...), "\n")
+	return clipToHeight(out, m.height)
+}
+
+func clipToHeight(s string, height int) string {
+	if height < 1 {
+		height = 1
+	}
+	lines := strings.Split(strings.TrimRight(s, "\n"), "\n")
+	if len(lines) <= height {
+		return strings.Join(lines, "\n")
+	}
+	return strings.Join(lines[:height], "\n")
+}
+
+func (m ReviewScreen) wrappedSentence() []string {
 	line := m.sentence()
 	if m.risksOpen && m.width >= 80 && m.width < 120 {
 		line = m.fileTitle() + ", " + line
 	}
-	if m.width < 80 {
-		return strings.Join([]string{line, m.renderNarrow()}, "\n")
-	}
-	return strings.Join([]string{line, m.renderWide()}, "\n")
+	return wrapCells(line, m.width)
 }
 
-func (m ReviewScreen) renderWide() string {
-	h := m.panelHeight()
+func (m ReviewScreen) renderWide(panelH int) string {
+	h := panelH
 	listW := 24
 	notesW := 28
 	budget := m.width
@@ -479,7 +536,7 @@ func (m ReviewScreen) renderWide() string {
 	}
 	if m.risksOpen {
 		focused := m.focus == focusRisks
-		parts = append(parts, reviewRowsFrame("Ryzyka", m.noteRows(), m.row, focused, notesW, h))
+		parts = append(parts, reviewRowsFrame("Ryzyka", m.noteRows(), m.noteRow, focused, notesW, h))
 	}
 	before, after := m.codeSides(sideW-2, h-2)
 	codeFocus := m.focus == focusCode
@@ -490,41 +547,69 @@ func (m ReviewScreen) renderWide() string {
 	return lipgloss.JoinHorizontal(lipgloss.Top, parts...)
 }
 
-func (m ReviewScreen) renderNarrow() string {
-	h := m.panelHeight()
-	var parts []string
-	if m.risksOpen {
-		focused := m.focus == focusRisks
-		parts = append(parts, reviewRowsFrame("Ryzyka", m.noteRows(), m.row, focused, m.width, h/2))
+func (m ReviewScreen) renderNarrow(panelH int) string {
+	used := 0
+	var head []string
+	if !m.risksOpen {
+		if line := m.narrowListLine(); line != "" {
+			head = append(head, line)
+			used++
+		}
 	}
-	title := m.fileTitle()
-	side := m.singleSide(m.width-2, h-2)
+	rest := panelH - used
+	if rest < 3 {
+		rest = 3
+	}
+	var parts []string
+	parts = append(parts, head...)
+	if m.risksOpen {
+		riskH := rest / 2
+		if riskH < 3 {
+			riskH = 3
+		}
+		codeH := rest - riskH
+		if codeH < 3 {
+			codeH = 3
+		}
+		focused := m.focus == focusRisks
+		parts = append(parts, reviewRowsFrame("Ryzyka", m.noteRows(), m.noteRow, focused, m.width, riskH))
+		side := m.singleSide(m.width-2, codeH-2)
+		codeFocus := m.focus == focusCode
+		lab := "przed"
+		if m.showAfter {
+			lab = "po"
+		}
+		parts = append(parts, reviewFrame(lab, side, codeFocus, m.width))
+		return strings.Join(parts, "\n")
+	}
+	side := m.singleSide(m.width-2, rest-2)
 	codeFocus := m.focus == focusCode
 	lab := "przed"
 	if m.showAfter {
 		lab = "po"
 	}
-	code := reviewFrame(lab, side, codeFocus, m.width)
-	if title != "" {
-		code = title + "\n" + code
+	parts = append(parts, reviewFrame(lab, side, codeFocus, m.width))
+	return strings.Join(parts, "\n")
+}
+
+func (m ReviewScreen) narrowListLine() string {
+	rows := m.listRows()
+	if len(rows) == 0 || m.row < 0 || m.row >= len(rows) {
+		return ""
 	}
-	if len(parts) == 0 {
-		return code
+	mark := "  "
+	if m.focus == focusList {
+		mark = "> "
 	}
-	parts = append(parts, code)
-	return lipgloss.JoinVertical(lipgloss.Left, parts...)
+	text := rows[m.row]
+	if m.category != "Zachowanie" {
+		text = m.category + ": " + text
+	}
+	return clipCells(mark+text, m.width)
 }
 
 func (m ReviewScreen) showList() bool {
 	return m.width >= 120 || (m.width >= 80 && !m.risksOpen)
-}
-
-func (m ReviewScreen) panelHeight() int {
-	h := m.height - 1
-	if h < 4 {
-		h = 4
-	}
-	return h
 }
 
 func (m ReviewScreen) listRows() []string {
@@ -635,16 +720,34 @@ func (m ReviewScreen) alignedSides(f reviewFile, colW int) (left, right []string
 }
 
 func (m ReviewScreen) alignLines(f reviewFile, colW int) []string {
+	lines := walk.Align(f.before, f.after)
+	start := m.scroll[m.fileID]
+	if start < 0 {
+		start = 0
+	}
+	if len(lines) > 0 && start >= len(lines) {
+		start = len(lines) - 1
+	}
 	var out []string
-	for _, line := range walk.Align(f.before, f.after) {
+	for i := start; i < len(lines); i++ {
+		line := lines[i]
 		out = append(out, clipCells(markSide(line.After, line.Kind), colW))
 	}
 	return out
 }
 
 func (m ReviewScreen) alignLinesBefore(f reviewFile, colW int) []string {
+	lines := walk.Align(f.before, f.after)
+	start := m.scroll[m.fileID]
+	if start < 0 {
+		start = 0
+	}
+	if len(lines) > 0 && start >= len(lines) {
+		start = len(lines) - 1
+	}
 	var out []string
-	for _, line := range walk.Align(f.before, f.after) {
+	for i := start; i < len(lines); i++ {
+		line := lines[i]
 		out = append(out, clipCells(markSide(line.Before, line.Kind), colW))
 	}
 	return out
@@ -661,7 +764,7 @@ func (m ReviewScreen) beforeOnly(f reviewFile, colW int) []string {
 func markSide(text string, kind walk.LineKind) string {
 	mark := "  "
 	if kind != walk.LineSame {
-		mark = "!"
+		mark = "! "
 	}
 	return mark + text
 }

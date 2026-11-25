@@ -108,8 +108,12 @@ func TestReviewScreenRisksColumnReplacesListAtMidWidth(t *testing.T) {
 	if strings.Contains(body, "Zachowanie") {
 		t.Fatalf("list category leaked %s", body)
 	}
-	if !strings.Contains(body, "int total") && !strings.Contains(body, "!") {
+	if !strings.Contains(body, "int total") || !strings.Contains(body, "!") {
 		t.Fatalf("code sides missing %s", body)
+	}
+	lines := strings.Split(strings.TrimRight(body, "\n"), "\n")
+	if len(lines) == 0 || !strings.HasPrefix(lines[0], "Order.java, ") {
+		t.Fatalf("mid-width sentence %q", lines[0])
 	}
 	hasNote := strings.Contains(body, "Jednostka total") || strings.Contains(body, "Waluta domyślna")
 	if !hasNote && !strings.Contains(body, "brak") {
@@ -131,16 +135,26 @@ func TestReviewScreenKeysKeepTheCode(t *testing.T) {
 	if m.risksOpen {
 		t.Fatal("left left the risks column open")
 	}
-	next, _ = m.Update(keyString("["))
-	m = next.(ReviewScreen)
-	if m.category != "Cel" {
-		t.Fatalf("category %s", m.category)
-	}
 	narrow := m.Resize(70, 24)
 	if strings.Count(narrow.Render(), "int total") == 0 {
 		t.Fatal("narrow view dropped the code")
 	}
-	side, _ := narrow.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	code, _ := narrow.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	code, _ = code.(ReviewScreen).Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	list := code.(ReviewScreen)
+	if list.focus != focusList {
+		t.Fatalf("tab cycle focus %d", list.focus)
+	}
+	nextFile := list.Move(1)
+	if nextFile.fileTitle() != "OrderService.java" || nextFile.fileID != "f02" {
+		t.Fatalf("narrow list move %s", nextFile.fileTitle())
+	}
+	next, _ = nextFile.Update(keyString("["))
+	m = next.(ReviewScreen)
+	if m.category != "Cel" {
+		t.Fatalf("category %s", m.category)
+	}
+	side, _ := m.Resize(70, 24).Update(tea.KeyPressMsg{Code: tea.KeyTab})
 	side, _ = side.(ReviewScreen).Update(tea.KeyPressMsg{Code: tea.KeyLeft})
 	shown := side.(ReviewScreen)
 	if shown.showAfter {
@@ -148,8 +162,102 @@ func TestReviewScreenKeysKeepTheCode(t *testing.T) {
 	}
 }
 
+func TestReviewScreenRisksNoteRowSeparateFromList(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	m := NewReview(g, blobs).Resize(120, 36)
+	listRow := m.row
+	open := m.OpenRisks()
+	if open.row != listRow || open.noteRow != 0 {
+		t.Fatalf("list row %d note %d", open.row, open.noteRow)
+	}
+	noted := open.Move(1)
+	if noted.row != listRow || noted.noteRow != 1 {
+		t.Fatalf("note move list %d note %d", noted.row, noted.noteRow)
+	}
+	code := noted.Tab(false)
+	list := code.Tab(false)
+	if list.row != listRow {
+		t.Fatalf("tab back list row %d", list.row)
+	}
+	down := list.Move(1)
+	if down.row != listRow+1 || down.fileTitle() != "OrderService.java" {
+		t.Fatalf("list down %d %s", down.row, down.fileTitle())
+	}
+	back := down.CycleCategory(-1).CycleCategory(1)
+	if back.risksOpen {
+		t.Fatal("category cycle left risks open")
+	}
+	for i, f := range back.files {
+		if f.id == back.fileID && back.row != i {
+			t.Fatalf("zachowanie row %d want %d", back.row, i)
+		}
+	}
+}
+
+func TestReviewScreenNewFileScrollMovesWithCodeFocus(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	m := NewReview(g, blobs)
+	for m.fileTitle() != "OrderService.java" {
+		m = m.Move(1)
+	}
+	before := visibleCodeLine(m)
+	m = m.Tab(false)
+	if m.focus != focusCode {
+		m = m.Tab(false)
+	}
+	scroll0 := m.scroll[m.fileID]
+	scrolled := m.Move(1)
+	if scrolled.scroll[m.fileID] == scroll0 {
+		t.Fatalf("scroll stuck at %d", scroll0)
+	}
+	after := visibleCodeLine(scrolled)
+	if after == before && before != "" {
+		t.Fatalf("visible line unchanged %q", after)
+	}
+}
+
+func TestReviewScreenRenderFitsHeight(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	for _, spec := range []struct {
+		w, h int
+	}{
+		{70, 24},
+		{100, 30},
+		{120, 36},
+	} {
+		m := NewReview(g, blobs).Resize(spec.w, spec.h)
+		lines := strings.Split(strings.TrimRight(m.Render(), "\n"), "\n")
+		if len(lines) > spec.h {
+			t.Fatalf("width %d height %d got %d lines", spec.w, spec.h, len(lines))
+		}
+	}
+}
+
+func TestReviewScreenRyzykaCategoryAppliesNoteImmediately(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	m := NewReview(g, blobs)
+	for m.category != "Ryzyka/Pytania" {
+		m = m.CycleCategory(1)
+	}
+	if m.fileTitle() != "OrderService.java" || m.fileID != "f02" {
+		t.Fatalf("file %s id %s", m.fileTitle(), m.fileID)
+	}
+	if !strings.Contains(m.sentence(), "OrderService.load") {
+		t.Fatalf("sentence %q", m.sentence())
+	}
+}
+
 func keyString(s string) tea.KeyPressMsg {
 	return tea.KeyPressMsg{Code: rune(s[0]), Text: s}
+}
+
+func visibleCodeLine(m ReviewScreen) string {
+	lines := m.aligned()
+	i := m.scroll[m.fileID]
+	if i < 0 || i >= len(lines) {
+		return ""
+	}
+	return lines[i].After + lines[i].Before
 }
 
 func rowHasTotal(m ReviewScreen) bool {
