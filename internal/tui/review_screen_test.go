@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	tea "charm.land/bubbletea/v2"
+
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/walk"
 )
@@ -113,6 +115,41 @@ func TestReviewScreenRisksColumnReplacesListAtMidWidth(t *testing.T) {
 	if !hasNote && !strings.Contains(body, "brak") {
 		t.Fatalf("expected f01 note title or brak %s", body)
 	}
+}
+
+func TestReviewScreenKeysKeepTheCode(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	m := NewReview(g, blobs)
+	next, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyRight})
+	m = next.(ReviewScreen)
+	body := m.Render()
+	if !m.risksOpen || !strings.Contains(body, "Order.java") || !strings.Contains(body, "int total") {
+		t.Fatalf("right hid the code %s", body)
+	}
+	next, _ = m.Update(tea.KeyPressMsg{Code: tea.KeyLeft})
+	m = next.(ReviewScreen)
+	if m.risksOpen {
+		t.Fatal("left left the risks column open")
+	}
+	next, _ = m.Update(keyString("["))
+	m = next.(ReviewScreen)
+	if m.category != "Cel" {
+		t.Fatalf("category %s", m.category)
+	}
+	narrow := m.Resize(70, 24)
+	if strings.Count(narrow.Render(), "int total") == 0 {
+		t.Fatal("narrow view dropped the code")
+	}
+	side, _ := narrow.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	side, _ = side.(ReviewScreen).Update(tea.KeyPressMsg{Code: tea.KeyLeft})
+	shown := side.(ReviewScreen)
+	if shown.showAfter {
+		t.Fatal("left on the code did not show the before side")
+	}
+}
+
+func keyString(s string) tea.KeyPressMsg {
+	return tea.KeyPressMsg{Code: rune(s[0]), Text: s}
 }
 
 func rowHasTotal(m ReviewScreen) bool {

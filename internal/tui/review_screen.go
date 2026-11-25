@@ -3,6 +3,7 @@ package tui
 import (
 	"strings"
 
+	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
 	"github.com/jedrz/changegraph/internal/review"
@@ -85,6 +86,68 @@ func NewReview(g review.Graph, blobs map[string]walk.Blob) ReviewScreen {
 		m.scroll[m.fileID] = walk.FirstChange(m.aligned())
 	}
 	return m
+}
+
+func (m ReviewScreen) Init() tea.Cmd { return nil }
+
+func (m ReviewScreen) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		w, h := m.width, m.height
+		if msg.Width > 0 {
+			w = msg.Width
+		}
+		if msg.Height > 0 {
+			h = msg.Height
+		}
+		return m.Resize(w, h), nil
+	case tea.KeyPressMsg:
+		return m.onKey(msg)
+	default:
+		return m, nil
+	}
+}
+
+func (m ReviewScreen) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	switch k.String() {
+	case "q", "ctrl+c":
+		return m, tea.Quit
+	case "tab":
+		return m.Tab(false), nil
+	case "shift+tab":
+		return m.Tab(true), nil
+	case "up", "k":
+		return m.Move(-1), nil
+	case "down", "j":
+		return m.Move(1), nil
+	case "right", "l":
+		if m.focus == focusCode && m.width < 80 {
+			return m.ShowSide(true), nil
+		}
+		if m.focus == focusList && m.category == "Zachowanie" {
+			return m.OpenRisks(), nil
+		}
+		return m, nil
+	case "left", "h":
+		if m.risksOpen {
+			return m.CloseRisks(), nil
+		}
+		if m.focus == focusCode && m.width < 80 {
+			return m.ShowSide(false), nil
+		}
+		return m, nil
+	case "[":
+		return m.CycleCategory(-1), nil
+	case "]":
+		return m.CycleCategory(1), nil
+	}
+	return m, nil
+}
+
+func (m ReviewScreen) View() tea.View {
+	view := tea.NewView(m.Render())
+	view.AltScreen = true
+	return view
 }
 
 func noteFile(g review.Graph, id review.NodeID) string {
@@ -220,34 +283,121 @@ func (m ReviewScreen) selectedNote() (reviewNote, bool) {
 }
 
 func (m ReviewScreen) Move(delta int) ReviewScreen {
-	if m.focus == focusCode {
-		return m
-	}
 	m2 := m
+	if m.focus == focusCode {
+		lines := m.aligned()
+		if len(lines) == 0 {
+			return m2
+		}
+		cur := m2.scroll[m2.fileID] + delta
+		if cur < 0 {
+			cur = 0
+		}
+		if cur >= len(lines) {
+			cur = len(lines) - 1
+		}
+		m2.scroll[m2.fileID] = cur
+		return m2
+	}
+	if m.focus == focusRisks {
+		m2.row += delta
+		notes := m2.fileNotes()
+		if m2.row < 0 {
+			m2.row = 0
+		}
+		if len(notes) > 0 && m2.row >= len(notes) {
+			m2.row = len(notes) - 1
+		}
+		return m2
+	}
 	m2.row += delta
 	if m2.row < 0 {
 		m2.row = 0
 	}
-	if m.category == "Zachowanie" && m.focus == focusList && len(m2.files) > 0 {
-		if m2.row >= len(m2.files) {
-			m2.row = len(m2.files) - 1
-		}
-		fid := m2.files[m2.row].id
-		m2.fileID = fid
-		if _, ok := m2.scroll[fid]; !ok {
-			for _, f := range m2.files {
-				if f.id == fid {
-					m2.scroll[fid] = walk.FirstChange(walk.Align(f.before, f.after))
-					break
+	switch m.category {
+	case "Zachowanie":
+		if len(m2.files) > 0 {
+			if m2.row >= len(m2.files) {
+				m2.row = len(m2.files) - 1
+			}
+			fid := m2.files[m2.row].id
+			m2.fileID = fid
+			if _, ok := m2.scroll[fid]; !ok {
+				for _, f := range m2.files {
+					if f.id == fid {
+						m2.scroll[fid] = walk.FirstChange(walk.Align(f.before, f.after))
+						break
+					}
 				}
 			}
+		}
+	case "Ryzyka/Pytania":
+		total := len(m2.risks) + len(m2.questions)
+		if total > 0 && m2.row >= total {
+			m2.row = total - 1
+		}
+		if note, ok := m2.selectedNote(); ok && note.fileID != "" {
+			m2.fileID = note.fileID
+			if _, ok := m2.scroll[note.fileID]; !ok {
+				for _, f := range m2.files {
+					if f.id == note.fileID {
+						m2.scroll[note.fileID] = walk.FirstChange(walk.Align(f.before, f.after))
+						break
+					}
+				}
+			}
+		}
+	default:
+		rows := m.listRows()
+		if len(rows) > 0 && m2.row >= len(rows) {
+			m2.row = len(rows) - 1
 		}
 	}
 	return m2
 }
 
 func (m ReviewScreen) Tab(back bool) ReviewScreen {
-	return m
+	foci := m.availableFocuses()
+	if len(foci) == 0 {
+		return m
+	}
+	idx := 0
+	found := false
+	for i, f := range foci {
+		if f == m.focus {
+			idx = i
+			found = true
+			break
+		}
+	}
+	if !found {
+		m2 := m
+		m2.focus = foci[0]
+		return m2
+	}
+	if len(foci) == 1 {
+		return m
+	}
+	if back {
+		idx = (idx - 1 + len(foci)) % len(foci)
+	} else {
+		idx = (idx + 1) % len(foci)
+	}
+	m2 := m
+	m2.focus = foci[idx]
+	return m2
+}
+
+func (m ReviewScreen) availableFocuses() []int {
+	var out []int
+	if m.showList() {
+		out = append(out, focusList)
+	}
+	if m.risksOpen {
+		out = append(out, focusRisks)
+	}
+	out = append(out, focusCode)
+	return out
 }
 
 func (m ReviewScreen) OpenRisks() ReviewScreen {

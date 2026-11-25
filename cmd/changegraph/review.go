@@ -81,21 +81,7 @@ func runTUI(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return workerError(err)
 	}
-	svc := engine.NewSessionService(store, nil)
-	model := tui.NewDeck(tui.DeckInput{
-		SessionID: engine.SessionID(sessionID),
-		Graph:     agg.Graph,
-		Blobs:     blobs,
-		Form: tui.FormInput{
-			Ctx:       ctx,
-			Commands:  deckCommands{svc: svc, store: store},
-			SessionID: engine.SessionID(sessionID),
-			ActorID:   "human",
-			Target:    "ch",
-			Snapshot:  agg.Snapshot,
-			Version:   agg.Version,
-		},
-	})
+	model := tui.NewReview(agg.Graph, blobs)
 	program := tea.NewProgram(model)
 	if _, err := program.Run(); err != nil {
 		return &cli.Error{
