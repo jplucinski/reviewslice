@@ -1,6 +1,10 @@
 package tui
 
 import (
+	"strings"
+
+	"charm.land/lipgloss/v2"
+
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/walk"
 )
@@ -26,6 +30,7 @@ type reviewNote struct {
 }
 
 type ReviewScreen struct {
+	changeTitle   string
 	changeSummary string
 	intentTitle   string
 	intentSummary string
@@ -56,7 +61,7 @@ func NewReview(g review.Graph, blobs map[string]walk.Blob) ReviewScreen {
 	for _, n := range g.Nodes {
 		switch n.Type {
 		case review.NodeTypeChange:
-			m.changeSummary = n.Summary
+			m.changeTitle, m.changeSummary = n.Title, n.Summary
 		case review.NodeTypeIntent:
 			m.intentTitle, m.intentSummary = n.Title, n.Summary
 		case review.NodeTypeBehavior:
@@ -289,4 +294,274 @@ func (m ReviewScreen) ShowSide(after bool) ReviewScreen {
 	m2 := m
 	m2.showAfter = after
 	return m2
+}
+
+func (m ReviewScreen) Render() string {
+	line := m.sentence()
+	if m.risksOpen && m.width >= 80 && m.width < 120 {
+		line = m.fileTitle() + ", " + line
+	}
+	if m.width < 80 {
+		return strings.Join([]string{line, m.renderNarrow()}, "\n")
+	}
+	return strings.Join([]string{line, m.renderWide()}, "\n")
+}
+
+func (m ReviewScreen) renderWide() string {
+	h := m.panelHeight()
+	listW := 24
+	notesW := 28
+	budget := m.width
+	if m.showList() {
+		budget -= listW + 1
+	}
+	if m.risksOpen && m.width >= 120 {
+		budget -= notesW + 1
+	}
+	sideW := budget / 2
+	if sideW < 12 {
+		sideW = 12
+	}
+	var parts []string
+	if m.showList() {
+		focused := m.focus == focusList
+		parts = append(parts, reviewRowsFrame(m.category, m.listRows(), m.row, focused, listW, h))
+	}
+	if m.risksOpen && m.width >= 120 {
+		focused := m.focus == focusRisks
+		parts = append(parts, reviewRowsFrame("Ryzyka", m.noteRows(), m.row, focused, notesW, h))
+	}
+	before, after := m.codeSides(sideW-2, h-2)
+	codeFocus := m.focus == focusCode
+	parts = append(parts,
+		reviewFrame("przed", before, codeFocus, sideW),
+		reviewFrame("po", after, codeFocus, sideW),
+	)
+	return lipgloss.JoinHorizontal(lipgloss.Top, parts...)
+}
+
+func (m ReviewScreen) renderNarrow() string {
+	h := m.panelHeight()
+	var parts []string
+	if m.risksOpen {
+		focused := m.focus == focusRisks
+		parts = append(parts, reviewRowsFrame("Ryzyka", m.noteRows(), m.row, focused, m.width, h/2))
+	}
+	title := m.fileTitle()
+	side := m.singleSide(m.width-2, h-2)
+	codeFocus := m.focus == focusCode
+	lab := "przed"
+	if m.showAfter {
+		lab = "po"
+	}
+	code := reviewFrame(lab, side, codeFocus, m.width)
+	if title != "" {
+		code = title + "\n" + code
+	}
+	if len(parts) == 0 {
+		return code
+	}
+	parts = append(parts, code)
+	return lipgloss.JoinVertical(lipgloss.Left, parts...)
+}
+
+func (m ReviewScreen) showList() bool {
+	return m.width >= 120 || (m.width >= 80 && !m.risksOpen)
+}
+
+func (m ReviewScreen) panelHeight() int {
+	h := m.height - 1
+	if h < 4 {
+		h = 4
+	}
+	return h
+}
+
+func (m ReviewScreen) listRows() []string {
+	switch m.category {
+	case "Cel":
+		return []string{m.changeTitle, m.intentTitle}
+	case "Zachowanie":
+		rows := make([]string, len(m.files))
+		for i, f := range m.files {
+			rows[i] = f.title
+		}
+		return rows
+	case "Ryzyka/Pytania":
+		rows := make([]string, 0, len(m.risks)+len(m.questions))
+		for _, n := range m.risks {
+			rows = append(rows, n.title)
+		}
+		for _, n := range m.questions {
+			rows = append(rows, n.title)
+		}
+		return rows
+	default:
+		if line, ok := m.assess[m.category]; ok {
+			return []string{line}
+		}
+		return []string{"brak elementów"}
+	}
+}
+
+func (m ReviewScreen) noteRows() []string {
+	notes := m.fileNotes()
+	if len(notes) == 0 {
+		return []string{"brak"}
+	}
+	rows := make([]string, len(notes))
+	for i, n := range notes {
+		rows[i] = n.title
+	}
+	return rows
+}
+
+func (m ReviewScreen) currentFile() (reviewFile, bool) {
+	for _, f := range m.files {
+		if f.id == m.fileID {
+			return f, true
+		}
+	}
+	return reviewFile{}, false
+}
+
+func (m ReviewScreen) codeSides(colW, rows int) (string, string) {
+	f, ok := m.currentFile()
+	if !ok {
+		blank := joinLines(padLines(nil, rows))
+		return blank, blank
+	}
+	if f.before == "" && f.after != "" {
+		left := []string{clipCells("Tego pliku wcześniej nie było", colW)}
+		right := m.alignLines(f, colW)
+		return joinLines(padFrom(left, rows)), joinLines(padFrom(right, rows))
+	}
+	if f.after == "" && f.before != "" {
+		left := m.alignLinesBefore(f, colW)
+		right := []string{clipCells("Plik został usunięty", colW)}
+		return joinLines(padFrom(left, rows)), joinLines(padFrom(right, rows))
+	}
+	left, right := m.alignedSides(f, colW)
+	return joinLines(padFrom(left, rows)), joinLines(padFrom(right, rows))
+}
+
+func (m ReviewScreen) singleSide(colW, rows int) string {
+	f, ok := m.currentFile()
+	if !ok {
+		return joinLines(padLines(nil, rows))
+	}
+	if m.showAfter {
+		if f.before == "" && f.after != "" {
+			return joinLines(padFrom(m.afterOnly(f, colW), rows))
+		}
+		_, right := m.alignedSides(f, colW)
+		return joinLines(padFrom(right, rows))
+	}
+	if f.after == "" && f.before != "" {
+		return joinLines(padFrom(m.beforeOnly(f, colW), rows))
+	}
+	left, _ := m.alignedSides(f, colW)
+	return joinLines(padFrom(left, rows))
+}
+
+func (m ReviewScreen) alignedSides(f reviewFile, colW int) (left, right []string) {
+	lines := walk.Align(f.before, f.after)
+	start := m.scroll[m.fileID]
+	if start < 0 {
+		start = 0
+	}
+	if start >= len(lines) {
+		start = len(lines) - 1
+	}
+	if start < 0 {
+		start = 0
+	}
+	for i := start; i < len(lines); i++ {
+		line := lines[i]
+		left = append(left, clipCells(markSide(line.Before, line.Kind), colW))
+		right = append(right, clipCells(markSide(line.After, line.Kind), colW))
+	}
+	return left, right
+}
+
+func (m ReviewScreen) alignLines(f reviewFile, colW int) []string {
+	var out []string
+	for _, line := range walk.Align(f.before, f.after) {
+		out = append(out, clipCells(markSide(line.After, line.Kind), colW))
+	}
+	return out
+}
+
+func (m ReviewScreen) alignLinesBefore(f reviewFile, colW int) []string {
+	var out []string
+	for _, line := range walk.Align(f.before, f.after) {
+		out = append(out, clipCells(markSide(line.Before, line.Kind), colW))
+	}
+	return out
+}
+
+func (m ReviewScreen) afterOnly(f reviewFile, colW int) []string {
+	return m.alignLines(f, colW)
+}
+
+func (m ReviewScreen) beforeOnly(f reviewFile, colW int) []string {
+	return m.alignLinesBefore(f, colW)
+}
+
+func markSide(text string, kind walk.LineKind) string {
+	mark := "  "
+	if kind != walk.LineSame {
+		mark = "!"
+	}
+	return mark + text
+}
+
+func reviewFrame(title, body string, focused bool, width int) string {
+	border := lipgloss.NormalBorder()
+	if focused {
+		border = lipgloss.DoubleBorder()
+	}
+	if width < 1 {
+		width = 1
+	}
+	return lipgloss.NewStyle().Border(border).Width(width).Render(clipCells(title, width-2) + "\n" + body)
+}
+
+func reviewRowsFrame(title string, rows []string, selected int, focused bool, width, height int) string {
+	inner := height - 2
+	if inner < 1 {
+		inner = 1
+	}
+	start := 0
+	if selected >= inner {
+		start = selected - inner + 1
+	}
+	var body []string
+	for i := start; i < len(rows) && len(body) < inner; i++ {
+		mark := "  "
+		if i == selected {
+			mark = "> "
+		}
+		body = append(body, clipCells(mark+rows[i], width-2))
+	}
+	return reviewFrame(title, joinLines(padLines(body, inner)), focused, width)
+}
+
+func joinLines(lines []string) string {
+	return strings.Join(lines, "\n")
+}
+
+func padLines(lines []string, n int) []string {
+	out := append([]string(nil), lines...)
+	for len(out) < n {
+		out = append(out, "")
+	}
+	if len(out) > n {
+		out = out[:n]
+	}
+	return out
+}
+
+func padFrom(lines []string, n int) []string {
+	return padLines(lines, n)
 }

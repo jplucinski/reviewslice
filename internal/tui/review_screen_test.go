@@ -48,6 +48,29 @@ func TestReviewScreenStartsOnTheChangedLine(t *testing.T) {
 	_ = review.NodeTypeBehavior
 }
 
+func TestReviewScreenShowsTheFileBesideBothSides(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	body := NewReview(g, blobs).Render()
+	if !strings.Contains(body, "Checkout zapisuje kwotę") || !strings.Contains(body, "Order.java") {
+		t.Fatalf("frame %s", body)
+	}
+	if !strings.Contains(body, "!") || !strings.Contains(body, "int total") {
+		t.Fatalf("change %s", body)
+	}
+	empty := NewReview(g, blobs).CycleCategory(1).Render()
+	if !strings.Contains(empty, "Architektura") || !strings.Contains(empty, "dotyczy") {
+		t.Fatalf("empty %s", empty)
+	}
+	fresh := NewReview(g, blobs)
+	for fresh.fileTitle() != "OrderService.java" {
+		fresh = fresh.Move(1)
+	}
+	newFile := fresh.Render()
+	if !strings.Contains(newFile, "Tego pliku wcześniej nie było") {
+		t.Fatalf("new file %s", newFile)
+	}
+}
+
 func TestReviewScreenMoveKeepsFileWithRisks(t *testing.T) {
 	g, blobs := walk.DemoReview()
 	m := NewReview(g, blobs)
