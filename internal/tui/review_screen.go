@@ -180,7 +180,29 @@ func (m ReviewScreen) sentence() string {
 	return m.changeSummary
 }
 
+func (m ReviewScreen) fileNotes() []reviewNote {
+	out := make([]reviewNote, 0, len(m.risks)+len(m.questions))
+	for _, n := range m.risks {
+		if n.fileID == m.fileID {
+			out = append(out, n)
+		}
+	}
+	for _, n := range m.questions {
+		if n.fileID == m.fileID {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
 func (m ReviewScreen) selectedNote() (reviewNote, bool) {
+	if m.risksOpen && m.focus == focusRisks {
+		notes := m.fileNotes()
+		if m.row >= 0 && m.row < len(notes) {
+			return notes[m.row], true
+		}
+		return reviewNote{}, false
+	}
 	n := m.row
 	if n < len(m.risks) {
 		return m.risks[n], true
@@ -201,6 +223,21 @@ func (m ReviewScreen) Move(delta int) ReviewScreen {
 	if m2.row < 0 {
 		m2.row = 0
 	}
+	if m.category == "Zachowanie" && m.focus == focusList && len(m2.files) > 0 {
+		if m2.row >= len(m2.files) {
+			m2.row = len(m2.files) - 1
+		}
+		fid := m2.files[m2.row].id
+		m2.fileID = fid
+		if _, ok := m2.scroll[fid]; !ok {
+			for _, f := range m2.files {
+				if f.id == fid {
+					m2.scroll[fid] = walk.FirstChange(walk.Align(f.before, f.after))
+					break
+				}
+			}
+		}
+	}
 	return m2
 }
 
@@ -213,6 +250,7 @@ func (m ReviewScreen) OpenRisks() ReviewScreen {
 	if m.category == "Zachowanie" && m.row >= 0 && m.row < len(m.files) {
 		m2.risksOpen = true
 		m2.focus = focusRisks
+		m2.row = 0
 	}
 	return m2
 }
@@ -221,6 +259,12 @@ func (m ReviewScreen) CloseRisks() ReviewScreen {
 	m2 := m
 	m2.risksOpen = false
 	m2.focus = focusList
+	for i, f := range m2.files {
+		if f.id == m2.fileID {
+			m2.row = i
+			break
+		}
+	}
 	return m2
 }
 

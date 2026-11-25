@@ -28,6 +28,9 @@ func TestReviewScreenStartsOnTheChangedLine(t *testing.T) {
 	if next.category != "Cel" || next.fileTitle() != "Order.java" {
 		t.Fatalf("cel %s %s", next.category, next.fileTitle())
 	}
+	if !strings.Contains(next.sentence(), "Checkout zapisuje kwotę") {
+		t.Fatalf("cel row 0 %q", next.sentence())
+	}
 	intent := next.Move(1)
 	if intent.sentence() == start {
 		t.Fatal("cel intent sentence did not change")
@@ -43,6 +46,35 @@ func TestReviewScreenStartsOnTheChangedLine(t *testing.T) {
 	}
 	_ = g
 	_ = review.NodeTypeBehavior
+}
+
+func TestReviewScreenMoveKeepsFileWithRisks(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	m := NewReview(g, blobs)
+	if m.fileID != "f01" || m.fileTitle() != "Order.java" {
+		t.Fatalf("start file %s %s", m.fileID, m.fileTitle())
+	}
+	onOrder := m.OpenRisks()
+	if !strings.Contains(onOrder.sentence(), "Order.total") {
+		t.Fatalf("order risk sentence %q", onOrder.sentence())
+	}
+	onService := onOrder.CloseRisks().Move(1)
+	if onService.fileTitle() != "OrderService.java" || onService.fileID != "f02" || onService.row != 1 {
+		t.Fatalf("move file %s row %d title %s", onService.fileID, onService.row, onService.fileTitle())
+	}
+	opened := onService.OpenRisks()
+	if !strings.Contains(opened.sentence(), "OrderService.load") {
+		t.Fatalf("service risk sentence %q", opened.sentence())
+	}
+	noNotes := opened.CloseRisks()
+	for noNotes.fileTitle() != "OrderLine.java" {
+		noNotes = noNotes.Move(1)
+	}
+	empty := noNotes.OpenRisks()
+	if empty.sentence() != m.changeSummary {
+		t.Fatalf("no notes %q", empty.sentence())
+	}
+	_ = review.NodeTypeRisk
 }
 
 func rowHasTotal(m ReviewScreen) bool {
