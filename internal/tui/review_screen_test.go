@@ -100,6 +100,21 @@ func TestReviewScreenMoveKeepsFileWithRisks(t *testing.T) {
 	_ = review.NodeTypeRisk
 }
 
+func TestReviewScreenRisksColumnReplacesListAtMidWidth(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	body := NewReview(g, blobs).OpenRisks().Resize(100, 30).Render()
+	if strings.Contains(body, "Zachowanie") {
+		t.Fatalf("list category leaked %s", body)
+	}
+	if !strings.Contains(body, "int total") && !strings.Contains(body, "!") {
+		t.Fatalf("code sides missing %s", body)
+	}
+	hasNote := strings.Contains(body, "Jednostka total") || strings.Contains(body, "Waluta domyślna")
+	if !hasNote && !strings.Contains(body, "brak") {
+		t.Fatalf("expected f01 note title or brak %s", body)
+	}
+}
+
 func rowHasTotal(m ReviewScreen) bool {
 	lines := m.aligned()
 	i := m.scroll[m.fileID]

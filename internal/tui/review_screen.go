@@ -315,7 +315,7 @@ func (m ReviewScreen) renderWide() string {
 	if m.showList() {
 		budget -= listW + 1
 	}
-	if m.risksOpen && m.width >= 120 {
+	if m.risksOpen {
 		budget -= notesW + 1
 	}
 	sideW := budget / 2
@@ -327,7 +327,7 @@ func (m ReviewScreen) renderWide() string {
 		focused := m.focus == focusList
 		parts = append(parts, reviewRowsFrame(m.category, m.listRows(), m.row, focused, listW, h))
 	}
-	if m.risksOpen && m.width >= 120 {
+	if m.risksOpen {
 		focused := m.focus == focusRisks
 		parts = append(parts, reviewRowsFrame("Ryzyka", m.noteRows(), m.row, focused, notesW, h))
 	}
