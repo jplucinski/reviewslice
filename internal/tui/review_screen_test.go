@@ -20,14 +20,19 @@ func TestReviewScreenStartsOnTheChangedLine(t *testing.T) {
 	if !rowHasTotal(m) {
 		t.Fatalf("total not in view row %d", m.scroll[m.fileID])
 	}
+	start := m.sentence()
+	if !strings.Contains(start, "Checkout zapisuje kwotę") {
+		t.Fatalf("start sentence %q", start)
+	}
 	next := m.CycleCategory(-1)
 	if next.category != "Cel" || next.fileTitle() != "Order.java" {
 		t.Fatalf("cel %s %s", next.category, next.fileTitle())
 	}
-	if next.sentence() == m.sentence() {
-		t.Fatal("cel sentence did not change")
+	intent := next.Move(1)
+	if intent.sentence() == start {
+		t.Fatal("cel intent sentence did not change")
 	}
-	back := next.CycleCategory(1)
+	back := intent.CycleCategory(1)
 	opened := back.OpenRisks()
 	if !opened.risksOpen || opened.fileTitle() != "Order.java" {
 		t.Fatalf("risks %+v", opened.risksOpen)

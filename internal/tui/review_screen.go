@@ -176,10 +176,6 @@ func (m ReviewScreen) sentence() string {
 		if m.row == 1 {
 			return m.intentSummary
 		}
-	case "Zachowanie":
-		if m.row >= 0 && m.row < len(m.files) {
-			return m.files[m.row].summary
-		}
 	}
 	return m.changeSummary
 }
@@ -197,7 +193,15 @@ func (m ReviewScreen) selectedNote() (reviewNote, bool) {
 }
 
 func (m ReviewScreen) Move(delta int) ReviewScreen {
-	return m
+	if m.focus == focusCode {
+		return m
+	}
+	m2 := m
+	m2.row += delta
+	if m2.row < 0 {
+		m2.row = 0
+	}
+	return m2
 }
 
 func (m ReviewScreen) Tab(back bool) ReviewScreen {
