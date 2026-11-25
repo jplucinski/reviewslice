@@ -91,11 +91,32 @@ func TestPromptReview(t *testing.T) {
 
 func TestBareReviewWiring(t *testing.T) {
 	t.Run("not a terminal", func(t *testing.T) {
-		root, calls := bareRoot(t, false, "")
+		root, calls := bareRootDir(t, false, "", filepath.Join(t.TempDir(), "missing-state"))
 		err := root.Execute()
 		assertUsage(t, err)
 		if len(*calls) != 0 {
 			t.Fatalf("calls %v", *calls)
+		}
+		if _, statErr := os.Stat(root.Flags().Lookup("state-dir").Value.String()); statErr == nil || !os.IsNotExist(statErr) {
+			if statErr == nil {
+				t.Fatal("state dir was created without a terminal")
+			}
+			t.Fatalf("state dir stat: %v", statErr)
+		}
+	})
+	t.Run("not a terminal, broken session", func(t *testing.T) {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, cliSessionFile), []byte(`{"sessionId":""}`), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		root, calls := bareRootDir(t, false, "", dir)
+		err := root.Execute()
+		assertUsage(t, err)
+		if len(*calls) != 0 {
+			t.Fatalf("calls %v", *calls)
+		}
+		if strings.Contains(root.ErrOrStderr().(*bytes.Buffer).String(), "Nowa analiza?") {
+			t.Fatal("prompted without a terminal")
 		}
 	})
 	t.Run("missing session", func(t *testing.T) {
@@ -219,8 +240,15 @@ func TestNamedCommandsDoNotAsk(t *testing.T) {
 
 func bareRoot(t *testing.T, terminal bool, session string) (*cobra.Command, *[]string) {
 	t.Helper()
-	dir := t.TempDir()
+	return bareRootDir(t, terminal, session, t.TempDir())
+}
+
+func bareRootDir(t *testing.T, terminal bool, session string, dir string) (*cobra.Command, *[]string) {
+	t.Helper()
 	if session != "" {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
 		if err := os.WriteFile(filepath.Join(dir, cliSessionFile), []byte(session), 0o600); err != nil {
 			t.Fatal(err)
 		}

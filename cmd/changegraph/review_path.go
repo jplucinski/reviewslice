@@ -121,17 +121,19 @@ func runBareReview(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	state, err := classifySession(dir)
-	if err != nil {
-		return err
+	if !stdinIsTerminal() {
+		return usageError()
 	}
-	step, err := promptReview(stdinIsTerminal(), state, cmd.InOrStdin(), cmd.ErrOrStderr())
+	state, sessionErr := classifySession(dir)
+	step, err := promptReview(true, state, cmd.InOrStdin(), cmd.ErrOrStderr())
 	if err != nil {
 		return err
 	}
 	switch step {
 	case stepUsage:
 		return usageError()
+	case stepBrokenSession:
+		return sessionErr
 	case stepOpen:
 		return invokeReview(cmd, "tui")
 	case stepAnalyze:
