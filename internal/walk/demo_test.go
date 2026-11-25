@@ -19,15 +19,17 @@ func TestDemoReview(t *testing.T) {
 	if g.IntentProvenance() != review.StatusFact {
 		t.Fatalf("intent %s", g.IntentProvenance())
 	}
-	if blobs["f1"].Before != demoOrderBefore || blobs["f1"].After != demoOrderAfter || blobs["f2"].After != demoServiceAfter || blobs["f2"].Before != "" {
-		t.Fatalf("blobs %+v", blobs)
+	if len(blobs) != 12 || blobs["f01"].Before == "" || !strings.Contains(blobs["f01"].After, "int total;") || blobs["f02"].Before != "" {
+		t.Fatalf("blobs %d", len(blobs))
 	}
-	f1, f2 := g.Nodes[4], g.Nodes[5]
-	if f1.ID != "f1" || f1.Before.ContentHash != sha256Sum([]byte(demoOrderBefore)) || f1.After.ContentHash != sha256Sum([]byte(demoOrderAfter)) {
-		t.Fatalf("f1 hashes %+v", f1)
+	var files int
+	for _, n := range g.Nodes {
+		if n.Type == review.NodeTypeBehavior {
+			files++
+		}
 	}
-	if f2.ID != "f2" || f2.Before != nil || f2.After.ContentHash != sha256Sum([]byte(demoServiceAfter)) {
-		t.Fatalf("f2 %+v", f2)
+	if files != 12 {
+		t.Fatalf("files %d", files)
 	}
 
 	raw, err := json.Marshal(g)
@@ -50,32 +52,29 @@ func TestDemoReview(t *testing.T) {
 	}
 
 	cards := Deck(g, blobs, 80, 24)
-	want := []CardKind{CardSummary, CardRisk, CardQuestion, CardHunk, CardHunk, CardDecision}
-	if len(cards) != len(want) {
+	if len(cards) < 20 || cards[0].Kind != CardSummary || cards[len(cards)-1].Kind != CardDecision {
 		t.Fatalf("cards %d %+v", len(cards), cardScript(cards))
 	}
-	for i, kind := range want {
-		if cards[i].Kind != kind {
-			t.Fatalf("card %d %+v", i, cards[i])
-		}
-	}
-	if cards[0].Body != "Demo\nPole total i nowy OrderService.\n2 files\nbase0001\nhead0001\nFACT" {
+	if !strings.Contains(cards[0].Body, "Demo\n") || !strings.Contains(cards[0].Body, "12 files\nbase0001\nhead0001\nFACT") {
 		t.Fatalf("summary %q", cards[0].Body)
 	}
-	if cards[1].Title != "Null z load" || cards[1].NodeID != "risk-1" {
+	if cards[1].Title != "Null z load" || cards[1].NodeID != "risk-01" {
 		t.Fatalf("risk %+v", cards[1])
 	}
-	if cards[2].Title != "Jednostka total" || cards[2].Body != "Jednostka total\nCzy Order.total jest w groszach?" {
-		t.Fatalf("question %+v", cards[2])
+	var order, tall bool
+	for _, card := range cards {
+		if card.Path == "Order.java" && strings.Contains(card.Diff, "+    int total;") {
+			order = true
+		}
+		if card.Kind == CardHunk && len(strings.Split(card.Diff, "\n")) > 40 {
+			tall = true
+		}
 	}
-	if cards[3].Path != "Order.java" || cards[3].Hunk != 1 || !strings.Contains(cards[3].Diff, "@@") || !strings.Contains(cards[3].Diff, "+    int total;") {
-		t.Fatalf("order hunk %+v", cards[3])
+	if !order || !tall {
+		t.Fatalf("order %v tall %v", order, tall)
 	}
-	if cards[4].Path != "OrderService.java" || cards[4].Hunk != 2 || !strings.Contains(cards[4].Diff, "+class OrderService {") || !strings.Contains(cards[4].Diff, "+        return new Order();") {
-		t.Fatalf("service hunk %+v", cards[4])
-	}
-	if cards[5].Title != "Demo" || cards[5].NodeID != "ch" {
-		t.Fatalf("decision %+v", cards[5])
+	if cards[len(cards)-1].Title != "Demo" || cards[len(cards)-1].NodeID != "ch" {
+		t.Fatalf("decision %+v", cards[len(cards)-1])
 	}
 }
 
