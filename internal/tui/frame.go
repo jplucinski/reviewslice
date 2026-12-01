@@ -7,6 +7,7 @@ import (
 	"unicode"
 
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 type hunkRow struct {
@@ -234,7 +235,7 @@ func renderHunkRowWrapped(row hunkRow, mode string, width int, addStyle, delStyl
 	gutter := fmt.Sprintf("%-3s %s ", row.Num, row.Sign)
 	gutterW := lipgloss.Width(gutter)
 	if width <= gutterW {
-		line := gutter
+		line := clipCells(gutter, width)
 		if row.Added {
 			line = addStyle.Render(line)
 		} else if row.Removed {
@@ -349,6 +350,16 @@ func normalizeHunkText(s string) string {
 	}, s)
 }
 
+func clipCells(s string, width int) string {
+	if width < 1 {
+		width = 1
+	}
+	if lipgloss.Width(s) <= width {
+		return s
+	}
+	return ansi.Truncate(s, width, "")
+}
+
 func wrapCells(s string, width int) []string {
 	if width < 1 {
 		width = 1
@@ -357,11 +368,33 @@ func wrapCells(s string, width int) []string {
 	if s == "" {
 		return []string{""}
 	}
-	wrapped := lipgloss.Wrap(s, width, "")
-	if wrapped == "" {
-		return []string{""}
+	var lines []string
+	rest := s
+	for len(rest) > 0 {
+		var line strings.Builder
+		lineW := 0
+		for len(rest) > 0 {
+			cluster, cw := ansi.FirstGraphemeCluster(rest, ansi.GraphemeWidth)
+			if lineW == 0 && cw > width {
+				line.WriteString(cluster)
+				rest = rest[len(cluster):]
+				break
+			}
+			if lineW+cw > width {
+				break
+			}
+			line.WriteString(cluster)
+			lineW += cw
+			rest = rest[len(cluster):]
+		}
+		if line.Len() == 0 {
+			cluster, _ := ansi.FirstGraphemeCluster(rest, ansi.GraphemeWidth)
+			line.WriteString(cluster)
+			rest = rest[len(cluster):]
+		}
+		lines = append(lines, line.String())
 	}
-	return strings.Split(wrapped, "\n")
+	return lines
 }
 
 func wrapPlain(s string, width int) []string {

@@ -1,10 +1,12 @@
 package tui
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
 	"charm.land/lipgloss/v2"
+	"github.com/charmbracelet/x/ansi"
 )
 
 func TestHunkRowsDiffBaseHead(t *testing.T) {
@@ -141,6 +143,68 @@ func TestWrapLongLine(t *testing.T) {
 	parts := flattenWrap([]string{long}, 20)
 	if len(parts) != 3 || parts[0] != strings.Repeat("x", 20) || parts[2] != strings.Repeat("x", 10) {
 		t.Fatalf("wrap %+v", parts)
+	}
+}
+
+func joinHunkBody(lines []string, gutterW int) string {
+	var b strings.Builder
+	for _, line := range lines {
+		b.WriteString(skipCells(stripANSI(line), gutterW))
+	}
+	return b.String()
+}
+
+func skipCells(s string, cells int) string {
+	for cells > 0 && s != "" {
+		cluster, cw := ansi.FirstGraphemeCluster(s, ansi.GraphemeWidth)
+		if cw > cells {
+			break
+		}
+		cells -= cw
+		s = s[len(cluster):]
+	}
+	return s
+}
+
+func TestHunkHardWrapPreservesSource(t *testing.T) {
+	const width = 11
+	src := "\tw1"
+	want := normalizeHunkText(src)
+	addStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
+	delStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
+	diffRow := hunkRow{Num: "1", Sign: " ", Text: src, Src: 1, Side: "new"}
+	gutterW := lipgloss.Width(fmt.Sprintf("%-3s %s ", diffRow.Num, diffRow.Sign))
+	diffLines := renderHunkRowWrapped(diffRow, "DIFF", width, addStyle, delStyle)
+	if got := joinHunkBody(diffLines, gutterW); got != want {
+		t.Fatalf("diff body %q want %q lines %v", got, want, diffLines)
+	}
+	baseRow := hunkRow{Num: "40", Text: src, Src: 40, Side: "old"}
+	wantBase := normalizeHunkText("40 " + src)
+	var baseBody strings.Builder
+	for _, line := range renderHunkRowWrapped(baseRow, "BASE", width, addStyle, delStyle) {
+		baseBody.WriteString(stripANSI(line))
+	}
+	if baseBody.String() != wantBase {
+		t.Fatalf("base body %q want %q", baseBody.String(), wantBase)
+	}
+}
+
+func TestHunkNarrowGutterClips(t *testing.T) {
+	const width = 6
+	addStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("2"))
+	delStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("1"))
+	row := hunkRow{Num: "1234", Sign: "+", Text: "src", Added: true, Src: 1, Side: "new"}
+	lines := renderHunkRowWrapped(row, "DIFF", width, addStyle, delStyle)
+	for i, line := range lines {
+		if w := lipgloss.Width(stripANSI(line)); w > width {
+			t.Fatalf("line %d width %d > %d: %q", i, w, width, line)
+		}
+	}
+	got := hunkFrame("p", 1, 1, 1, "a", "DIFF", browseFooter, []hunkRow{row}, 0, width, 4)
+	for i, line := range strings.Split(got, "\n") {
+		if w := lipgloss.Width(stripANSI(line)); w > width {
+			t.Fatalf("frame line %d width %d > %d: %q", i, w, width, line)
+		}
 	}
 }
 
