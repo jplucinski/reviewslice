@@ -49,6 +49,8 @@ type ReviewScreen struct {
 	scroll        map[string]int
 	width, height int
 	showAfter     bool
+	formIn        FormInput
+	form          *Form
 }
 
 func NewReview(g review.Graph, blobs map[string]walk.Blob) ReviewScreen {
@@ -97,10 +99,26 @@ func NewReview(g review.Graph, blobs map[string]walk.Blob) ReviewScreen {
 	return m
 }
 
+func (m ReviewScreen) WithDecision(in FormInput) ReviewScreen {
+	m.formIn = in
+	return m
+}
+
 func (m ReviewScreen) Init() tea.Cmd { return nil }
 
 func (m ReviewScreen) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case EngineMsg:
+		if m.form == nil {
+			return m, nil
+		}
+		next, cmd := m.form.Update(msg)
+		if next.Closed() {
+			m.form = nil
+			return m, cmd
+		}
+		m.form = &next
+		return m, cmd
 	case tea.WindowSizeMsg:
 		w, h := m.width, m.height
 		if msg.Width > 0 {
@@ -118,6 +136,19 @@ func (m ReviewScreen) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m ReviewScreen) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
+	if m.form != nil {
+		if k.Code == tea.KeyEsc {
+			m.form = nil
+			return m, nil
+		}
+		next, cmd := m.form.Update(k)
+		if next.Closed() {
+			m.form = nil
+			return m, cmd
+		}
+		m.form = &next
+		return m, cmd
+	}
 	switch k.String() {
 	case "q", "ctrl+c":
 		return m, tea.Quit
@@ -149,8 +180,24 @@ func (m ReviewScreen) onKey(k tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.CycleCategory(-1), nil
 	case "]":
 		return m.CycleCategory(1), nil
+	case "r":
+		return m.openDecision(), nil
 	}
 	return m, nil
+}
+
+func (m ReviewScreen) openDecision() ReviewScreen {
+	if m.formIn.SessionID == "" {
+		return m
+	}
+	in := m.formIn
+	in.Target = "ch"
+	form, err := OpenForm(ActionReviewOpen, in)
+	if err != nil {
+		return m
+	}
+	m.form = &form
+	return m
 }
 
 func (m ReviewScreen) View() tea.View {
@@ -528,6 +575,9 @@ func (m ReviewScreen) ShowSide(after bool) ReviewScreen {
 
 func (m ReviewScreen) Render() string {
 	sentence := m.wrappedSentence()
+	if m.form != nil {
+		sentence = wrapCells(m.changeTitle, m.width)
+	}
 	panelH := m.height - len(sentence)
 	if panelH < 1 {
 		panelH = 1
@@ -563,6 +613,9 @@ func (m ReviewScreen) wrappedSentence() []string {
 
 func (m ReviewScreen) renderWide(panelH int) string {
 	h := panelH
+	if m.form != nil {
+		return m.renderDecisionWide(h)
+	}
 	listW := 24
 	notesW := 28
 	budget := m.width
@@ -595,6 +648,9 @@ func (m ReviewScreen) renderWide(panelH int) string {
 }
 
 func (m ReviewScreen) renderNarrow(panelH int) string {
+	if m.form != nil {
+		return m.renderDecisionNarrow(panelH)
+	}
 	used := 0
 	var head []string
 	if !m.risksOpen {
@@ -653,6 +709,51 @@ func (m ReviewScreen) narrowListLine() string {
 		text = m.category + ": " + text
 	}
 	return clipCells(mark+text, m.width)
+}
+
+func (m ReviewScreen) renderDecisionWide(h int) string {
+	formW := 36
+	if m.width < 100 {
+		formW = 28
+	}
+	sideW := (m.width - formW - 1) / 2
+	if sideW < 12 {
+		sideW = 12
+	}
+	before, after := m.codeSides(sideW-2, h-2)
+	return lipgloss.JoinHorizontal(lipgloss.Top,
+		m.decisionFrame(formW, h),
+		reviewFrame("przed", before, false, sideW),
+		reviewFrame("po", after, false, sideW),
+	)
+}
+
+func (m ReviewScreen) renderDecisionNarrow(panelH int) string {
+	formH := panelH / 2
+	if formH < 8 {
+		formH = 8
+	}
+	codeH := panelH - formH
+	if codeH < 3 {
+		codeH = 3
+	}
+	lab := "przed"
+	if m.showAfter {
+		lab = "po"
+	}
+	return m.decisionFrame(m.width, formH) + "\n" + reviewFrame(lab, m.singleSide(m.width-2, codeH-2), false, m.width)
+}
+
+func (m ReviewScreen) decisionFrame(width, height int) string {
+	inner := height - 2
+	if inner < 1 {
+		inner = 1
+	}
+	lines := decisionFormDisplay(*m.form, width-2)
+	if len(lines) > inner {
+		lines = lines[len(lines)-inner:]
+	}
+	return reviewFrame("decyzja", joinLines(padLines(lines, inner)), true, width)
 }
 
 func (m ReviewScreen) showList() bool {

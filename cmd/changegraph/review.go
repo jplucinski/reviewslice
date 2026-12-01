@@ -18,6 +18,7 @@ import (
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/source"
 	"github.com/jedrz/changegraph/internal/source/git"
+	"github.com/jedrz/changegraph/internal/transport/localapi"
 	"github.com/jedrz/changegraph/internal/tui"
 	"github.com/jedrz/changegraph/internal/walk"
 	"github.com/spf13/cobra"
@@ -81,7 +82,19 @@ func runTUI(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return workerError(err)
 	}
-	model := tui.NewReview(agg.Graph, blobs)
+	snap := agg.Snapshot
+	if snap.RepoID == "" {
+		snap = agg.Graph.Snapshot
+	}
+	model := tui.NewReview(agg.Graph, blobs).WithDecision(tui.FormInput{
+		Ctx:       ctx,
+		Commands:  deckCommands{svc: engine.NewSessionService(store, nil), store: store},
+		SessionID: agg.ID,
+		ActorID:   localapi.HumanActorID,
+		Target:    "ch",
+		Snapshot:  snap,
+		Version:   agg.Version,
+	})
 	program := tea.NewProgram(model)
 	if _, err := program.Run(); err != nil {
 		return &cli.Error{

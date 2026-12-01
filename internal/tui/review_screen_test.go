@@ -1,11 +1,14 @@
 package tui
 
 import (
+	"context"
+	"errors"
 	"strings"
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/jedrz/changegraph/internal/engine"
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/walk"
 )
@@ -249,6 +252,77 @@ func TestReviewScreenRyzykaCategoryAppliesNoteImmediately(t *testing.T) {
 	if !strings.Contains(m.sentence(), "OrderService.load") {
 		t.Fatalf("sentence %q", m.sentence())
 	}
+}
+
+func TestReviewScreenDecisionKeepsTheCode(t *testing.T) {
+	g, blobs := walk.DemoReview()
+	m := NewReview(g, blobs).WithDecision(FormInput{
+		Ctx:       context.Background(),
+		SessionID: "demo",
+		ActorID:   "local-human",
+		Target:    "ch",
+		Snapshot:  g.Snapshot,
+		Version:   1,
+		Commands:  reviewFail{err: errors.New("engine save failed")},
+	})
+	opened, _ := m.Update(keyString("r"))
+	m = opened.(ReviewScreen)
+	body := m.Render()
+	if !strings.Contains(body, "Demo") || !strings.Contains(body, "human_review") || !strings.Contains(body, "Save") || !strings.Contains(body, "int total") {
+		t.Fatalf("open %s", body)
+	}
+	file := m.fileTitle()
+	held, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	m = held.(ReviewScreen)
+	if m.fileTitle() != file || !strings.Contains(m.Render(), "int total") {
+		t.Fatal("down left the code")
+	}
+	for i := 0; i < 2; i++ {
+		next, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+		m = next.(ReviewScreen)
+	}
+	for _, c := range "kept" {
+		next, _ := m.Update(tea.KeyPressMsg{Code: c, Text: string(c)})
+		m = next.(ReviewScreen)
+	}
+	next, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyTab})
+	m = next.(ReviewScreen)
+	next, cmd := m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	m = next.(ReviewScreen)
+	if cmd == nil {
+		t.Fatal("save did not submit")
+	}
+	next, _ = m.Update(EngineMsg{Err: errors.New("engine save failed")})
+	m = next.(ReviewScreen)
+	body = m.Render()
+	if !strings.Contains(body, "engine save failed") || !strings.Contains(body, "kept") || !strings.Contains(body, "Save") || !strings.Contains(body, "int total") {
+		t.Fatalf("error %s", body)
+	}
+	closed, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	m = closed.(ReviewScreen)
+	body = m.Render()
+	if strings.Contains(body, "engine save failed") || !strings.Contains(body, "int total") {
+		t.Fatalf("esc %s", body)
+	}
+	moved, _ := m.Update(tea.KeyPressMsg{Code: tea.KeyDown})
+	if moved.(ReviewScreen).fileTitle() == file {
+		t.Fatal("down did not change the file after esc")
+	}
+}
+
+type reviewFail struct{ err error }
+
+func (f reviewFail) RecordDecision(context.Context, engine.DecisionCommand, engine.Actor) (engine.CommandResult, error) {
+	return engine.CommandResult{}, f.err
+}
+func (reviewFail) RecordFeedback(context.Context, engine.FeedbackCommand, engine.Actor) (engine.CommandResult, error) {
+	return engine.CommandResult{}, nil
+}
+func (reviewFail) RequestAnalysis(context.Context, engine.RequestAnalysisCommand) (engine.JobRef, error) {
+	return engine.JobRef{}, nil
+}
+func (reviewFail) LoadSession(context.Context, engine.SessionID) (engine.SessionAggregate, error) {
+	return engine.SessionAggregate{}, nil
 }
 
 func keyString(s string) tea.KeyPressMsg {
