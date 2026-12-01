@@ -20,6 +20,7 @@ func DemoReview() (review.Graph, map[string]Blob) {
 	files := demoFiles()
 	risks := demoRisks()
 	questions := demoQuestions()
+	topics := demoTopics()
 
 	nodes := []review.Node{
 		{
@@ -58,6 +59,16 @@ func DemoReview() (review.Graph, map[string]Blob) {
 		edges = append(edges, review.Edge{
 			ID: review.EdgeID("e-" + question.id), FromID: review.NodeID(question.id), Relation: "about",
 			ToID: review.NodeID(question.about), Provenance: questionProv,
+		})
+	}
+	for _, topic := range topics {
+		nodes = append(nodes, review.Node{
+			ID: review.NodeID(topic.id), Type: topic.kind, Title: topic.title,
+			Summary: topic.summary, Provenance: fact,
+		})
+		edges = append(edges, review.Edge{
+			ID: review.EdgeID("e-" + topic.id), FromID: review.NodeID(topic.id), Relation: "about",
+			ToID: review.NodeID(topic.about), Provenance: fact,
 		})
 	}
 
@@ -116,6 +127,26 @@ func demoRisks() []demoNote {
 		{"risk-06", "Pusty paragon", "ReceiptMailer wysyła treść nawet gdy linie są puste. Adres bierze z zamówienia bez sprawdzenia.", "f10"},
 		{"risk-07", "Wyścig zapisu", "OrderRepository.save nie ma wersji wiersza. Dwa checkouty nadpisują ten sam Order.", "f08"},
 		{"risk-08", "Timeout bramki", "PaymentGateway czeka bez limitu. Zawieszona bramka trzyma wątek kontrolera.", "f06"},
+	}
+}
+
+type demoTopic struct {
+	id, title, summary, about string
+	kind                      review.NodeType
+}
+
+func demoTopics() []demoTopic {
+	return []demoTopic{
+		{"arch-01", "Kontroler i porty", "CheckoutController trzyma serwis, bramkę, magazyn i pocztę.", "f05", review.NodeTypeArchitecture},
+		{"arch-02", "Money jako typ", "Kwota wychodzi z Order do osobnego typu Money.", "f04", review.NodeTypeArchitecture},
+		{"data-01", "Order.total", "Kwota, waluta i linie siedzą na Order.", "f01", review.NodeTypeData},
+		{"data-02", "Grosze", "Money trzyma kwotę w groszach.", "f04", review.NodeTypeData},
+		{"contract-01", "charge bez kontraktu", "PaymentGateway.charge nie ma ustalonego kontraktu ani klucza.", "f06", review.NodeTypeContract},
+		{"integ-01", "Magazyn", "InventoryClient rezerwuje stan poza zapisem zamówienia.", "f07", review.NodeTypeIntegration},
+		{"integ-02", "Poczta", "ReceiptMailer wysyła paragon poza transakcją zapisu.", "f10", review.NodeTypeIntegration},
+		{"runtime-01", "Wątek kontrolera", "Timeout bramki trzyma wątek CheckoutController.", "f06", review.NodeTypeRuntime},
+		{"impl-01", "checkout", "Podatek, rabat, płatność i paragon składają się w CheckoutController.checkout.", "f05", review.NodeTypeImplementation},
+		{"ev-01", "Brak testu Order", "Nowe total i currency nie mają testu.", "f01", review.NodeTypeEvidence},
 	}
 }
 

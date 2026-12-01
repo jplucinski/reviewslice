@@ -59,9 +59,13 @@ func TestReviewScreenShowsTheFileBesideBothSides(t *testing.T) {
 	if !strings.Contains(body, "!") || !strings.Contains(body, "int total") {
 		t.Fatalf("change %s", body)
 	}
-	empty := NewReview(g, blobs).CycleCategory(1).Render()
-	if !strings.Contains(empty, "Architektura") || !strings.Contains(empty, "dotyczy") {
-		t.Fatalf("empty %s", empty)
+	arch := NewReview(g, blobs).CycleCategory(1)
+	body = arch.Render()
+	if arch.category != "Architektura" || !strings.Contains(body, "Kontroler i porty") || !strings.Contains(body, "CheckoutController trzyma serwis") {
+		t.Fatalf("architecture %s", body)
+	}
+	if arch.fileTitle() != "CheckoutController.java" {
+		t.Fatalf("architecture file %s", arch.fileTitle())
 	}
 	fresh := NewReview(g, blobs)
 	for fresh.fileTitle() != "OrderService.java" {

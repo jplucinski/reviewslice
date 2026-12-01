@@ -38,6 +38,7 @@ type ReviewScreen struct {
 	files         []reviewFile
 	risks         []reviewNote
 	questions     []reviewNote
+	topics        map[string][]reviewNote
 	assess        map[string]string
 	category      string
 	row           int
@@ -52,6 +53,7 @@ type ReviewScreen struct {
 
 func NewReview(g review.Graph, blobs map[string]walk.Blob) ReviewScreen {
 	m := ReviewScreen{
+		topics:    map[string][]reviewNote{},
 		assess:    map[string]string{},
 		scroll:    map[string]int{},
 		width:     120,
@@ -78,6 +80,12 @@ func NewReview(g review.Graph, blobs map[string]walk.Blob) ReviewScreen {
 				m.risks = append(m.risks, note)
 			} else {
 				m.questions = append(m.questions, note)
+			}
+		default:
+			if cat := topicCategory(n.Type); cat != "" {
+				m.topics[cat] = append(m.topics[cat], reviewNote{
+					id: string(n.ID), title: n.Title, summary: n.Summary, fileID: noteFile(g, n.ID),
+				})
 			}
 		}
 	}
@@ -180,6 +188,27 @@ func assessments(g review.Graph) map[string]string {
 	return out
 }
 
+func topicCategory(t review.NodeType) string {
+	switch t {
+	case review.NodeTypeArchitecture:
+		return "Architektura"
+	case review.NodeTypeData:
+		return "Dane"
+	case review.NodeTypeContract:
+		return "Kontrakty"
+	case review.NodeTypeIntegration:
+		return "Integracje"
+	case review.NodeTypeRuntime:
+		return "Runtime"
+	case review.NodeTypeImplementation:
+		return "Implementacja"
+	case review.NodeTypeEvidence:
+		return "Dowody"
+	default:
+		return ""
+	}
+}
+
 func dimCategory(d review.AssessmentDimension) string {
 	switch d {
 	case review.DimBehavior:
@@ -256,6 +285,10 @@ func (m ReviewScreen) sentence() string {
 		if m.row == 1 {
 			return m.intentSummary
 		}
+	default:
+		if notes := m.topics[m.category]; len(notes) > 0 && m.row >= 0 && m.row < len(notes) {
+			return notes[m.row].summary
+		}
 	}
 	return m.changeSummary
 }
@@ -296,6 +329,12 @@ func (m ReviewScreen) selectedNote() (reviewNote, bool) {
 
 func (m ReviewScreen) applySelectedNoteFile() ReviewScreen {
 	m2 := m
+	if notes := m2.topics[m2.category]; len(notes) > 0 {
+		if m2.row >= 0 && m2.row < len(notes) && notes[m2.row].fileID != "" {
+			return m2.useFile(notes[m2.row].fileID)
+		}
+		return m2
+	}
 	if m2.category != "Ryzyka/Pytania" {
 		return m2
 	}
@@ -303,11 +342,16 @@ func (m ReviewScreen) applySelectedNoteFile() ReviewScreen {
 	if !ok || note.fileID == "" {
 		return m2
 	}
-	m2.fileID = note.fileID
-	if _, ok := m2.scroll[note.fileID]; !ok {
+	return m2.useFile(note.fileID)
+}
+
+func (m ReviewScreen) useFile(id string) ReviewScreen {
+	m2 := m
+	m2.fileID = id
+	if _, ok := m2.scroll[id]; !ok {
 		for _, f := range m2.files {
-			if f.id == note.fileID {
-				m2.scroll[note.fileID] = walk.FirstChange(walk.Align(f.before, f.after))
+			if f.id == id {
+				m2.scroll[id] = walk.FirstChange(walk.Align(f.before, f.after))
 				break
 			}
 		}
@@ -374,6 +418,9 @@ func (m ReviewScreen) Move(delta int) ReviewScreen {
 		rows := m.listRows()
 		if len(rows) > 0 && m2.row >= len(rows) {
 			m2.row = len(rows) - 1
+		}
+		if len(m2.topics[m2.category]) > 0 {
+			m2 = m2.applySelectedNoteFile()
 		}
 	}
 	return m2
@@ -632,6 +679,13 @@ func (m ReviewScreen) listRows() []string {
 		}
 		return rows
 	default:
+		if notes := m.topics[m.category]; len(notes) > 0 {
+			rows := make([]string, len(notes))
+			for i, n := range notes {
+				rows[i] = n.title
+			}
+			return rows
+		}
 		if line, ok := m.assess[m.category]; ok {
 			return []string{line}
 		}
