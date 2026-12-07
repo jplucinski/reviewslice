@@ -33,6 +33,7 @@ type TriageInput struct {
 	GuardFindings     []guard.Finding
 	Evidence          []review.Evidence
 	IrreversiblePaths []string
+	Adequacy          AdequacyPolicy
 }
 
 // TriageReport is the deterministic output of TriageChange.
@@ -98,7 +99,7 @@ func TriageChange(in TriageInput) TriageReport {
 		}
 	}
 
-	passedKinds := passedCheckKinds(in.Evidence)
+	passedKinds := passedCheckKinds(in.Evidence, in.Adequacy)
 	for _, chk := range matched.RequiredChecks {
 		if chk == definition.CheckHumanReview {
 			report.Escalations = append(report.Escalations, EscalationReason{
@@ -146,10 +147,10 @@ func forbiddenDimensionBlocked(assessments []review.Assessment, dim string) (rev
 	return "", false
 }
 
-func passedCheckKinds(evidence []review.Evidence) map[string]bool {
+func passedCheckKinds(evidence []review.Evidence, pol AdequacyPolicy) map[string]bool {
 	out := make(map[string]bool, len(evidence))
 	for _, ev := range evidence {
-		if ev.Outcome == review.OutcomePassed {
+		if ok, _ := CheckEvidenceSufficientForAutoAccept(ev, pol); ok {
 			out[string(ev.Kind)] = true
 		}
 	}
