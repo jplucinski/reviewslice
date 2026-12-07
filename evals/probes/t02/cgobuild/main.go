@@ -1,18 +1,25 @@
-//go:build cgo
-
-// Command cgobuild links tree-sitter Java (CGO) for T02.3 cross-platform build probes.
+// Command cgobuild verifies cross-platform pure-Go WASM Tree-sitter Java loading (T02.3).
 package main
 
 import (
-	tree_sitter "github.com/tree-sitter/go-tree-sitter"
-	tree_sitter_java "github.com/tree-sitter/tree-sitter-java/bindings/go"
+	"context"
+
+	"github.com/jedrz/changegraph/internal/source/syntax"
 )
 
 func main() {
-	parser := tree_sitter.NewParser()
-	defer parser.Close()
-	lang := tree_sitter.NewLanguage(tree_sitter_java.Language())
-	if err := parser.SetLanguage(lang); err != nil {
+	ctx := context.Background()
+	sess, err := syntax.DefaultRegistry().Open(ctx, "java")
+	if err != nil {
 		panic(err)
+	}
+	defer sess.Close()
+	tree, err := sess.Parse(ctx, []byte("class Probe {}"))
+	if err != nil {
+		panic(err)
+	}
+	defer tree.Close()
+	if tree.RootNode().HasError() {
+		panic("unexpected parse error in probe")
 	}
 }
