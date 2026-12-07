@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/jedrz/changegraph/internal/presentation"
 	"github.com/spf13/cobra"
 )
 
@@ -14,6 +15,8 @@ const (
 	ExitPolicyGap = 3
 	// ExitSnapshot is a report bound to a different HEAD than the revision under check.
 	ExitSnapshot = 5
+	// ExitBundleInvalid is a report whose proof bundle is blocked or fails independence checks.
+	ExitBundleInvalid = 6
 )
 
 // PipelineExample is a CI job that only checks a report. It does not post or merge.
@@ -78,6 +81,7 @@ type exportedReport struct {
 			HeadSHA string `json:"headSha"`
 		} `json:"snapshot"`
 	} `json:"coverage"`
+	ProofBundle *presentation.ProofBundle `json:"proofBundle,omitempty"`
 }
 
 // ValidateSnapshot checks a report SHA and policy. It does not post, approve, or rewrite the review.
@@ -136,9 +140,44 @@ func ValidateSnapshot(ctx context.Context, in SnapshotGateInput) (SnapshotGate, 
 		result.Code = "POLICY_GAP"
 		return result, nil
 	}
+	if doc.ProofBundle != nil {
+		if code, ok := validateProofBundle(*doc.ProofBundle, head); !ok {
+			if code == "SNAPSHOT_MISMATCH" {
+				result.Exit = ExitSnapshot
+			} else {
+				result.Exit = ExitBundleInvalid
+			}
+			result.Code = code
+			return result, nil
+		}
+	}
 	result.Exit = ExitOK
 	result.Code = "OK"
 	return result, nil
+}
+
+func validateProofBundle(b presentation.ProofBundle, head string) (string, bool) {
+	if strings.TrimSpace(b.HeadSHA) != head {
+		return "SNAPSHOT_MISMATCH", false
+	}
+	switch b.AcceptanceMode {
+	case presentation.ModeBlocked:
+		return "BUNDLE_BLOCKED", false
+	case presentation.ModeAutoAccepted:
+		if strings.TrimSpace(b.MatchedClass) == "" || strings.TrimSpace(b.AuthorizedBy) == "" || len(b.Escalations) > 0 || len(b.Evidence) == 0 {
+			return "BUNDLE_INVALID", false
+		}
+		for _, ev := range b.Evidence {
+			if ev.Outcome != "PASSED" || !ev.AuthorityOK || !ev.ExecutionOK || !ev.ReasoningOK {
+				return "BUNDLE_INVALID", false
+			}
+		}
+		return "", true
+	case presentation.ModeHumanException:
+		return "", true
+	default:
+		return "BUNDLE_INVALID", false
+	}
 }
 
 // NewCICommand checks an exported report against a HEAD. The command does not change the review.
@@ -192,6 +231,13 @@ func ciError(result SnapshotGate) error {
 			Code:            "SNAPSHOT_MISMATCH",
 			Description:     "report HEAD does not match the checked revision",
 			SuggestedAction: "export the report for this HEAD",
+		}
+	case ExitBundleInvalid:
+		return &Error{
+			Exit:            ExitBundleInvalid,
+			Code:            result.Code,
+			Description:     "proof bundle did not satisfy verification requirements",
+			SuggestedAction: "resolve escalations or re-run independent checks and re-export",
 		}
 	default:
 		return &Error{
