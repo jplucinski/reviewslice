@@ -36,18 +36,6 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: C compiler
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y build-essential
-
-      - name: MinGW
-        if: runner.os == 'Windows'
-        uses: msys2/setup-msys2@v2
-        with:
-          update: false
-          install: mingw-w64-x86_64-gcc
-          path-type: inherit
-
       - name: Build this target
         uses: goreleaser/goreleaser-action@v6
         with:

@@ -7,13 +7,11 @@ builds:
     main: ./cmd/changegraph
     binary: changegraph
     env:
-      - CGO_ENABLED=1
+      - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
       - -X main.releaseVersion={{ .Version }}
-      - -linkmode=external
-      - -extldflags=-static
     goos:
       - windows
     goarch:
@@ -22,12 +20,11 @@ builds:
     main: ./cmd/changegraph
     binary: changegraph
     env:
-      - CGO_ENABLED=1
+      - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
       - -X main.releaseVersion={{ .Version }}
-      - -linkmode=external
     goos:
       - linux
     goarch:
@@ -36,12 +33,11 @@ builds:
     main: ./cmd/changegraph
     binary: changegraph
     env:
-      - CGO_ENABLED=1
+      - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
       - -X main.releaseVersion={{ .Version }}
-      - -linkmode=external
     goos:
       - linux
     goarch:
@@ -50,12 +46,11 @@ builds:
     main: ./cmd/changegraph
     binary: changegraph
     env:
-      - CGO_ENABLED=1
+      - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
       - -X main.releaseVersion={{ .Version }}
-      - -linkmode=external
     goos:
       - darwin
     goarch:
@@ -64,12 +59,11 @@ builds:
     main: ./cmd/changegraph
     binary: changegraph
     env:
-      - CGO_ENABLED=1
+      - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
       - -X main.releaseVersion={{ .Version }}
-      - -linkmode=external
     goos:
       - darwin
     goarch:
@@ -84,6 +78,9 @@ archives:
       - goos: windows
         formats:
           - zip
+    files:
+      - src: internal/source/syntax/grammars/THIRD_PARTY_NOTICES.txt
+        dst: THIRD_PARTY_NOTICES.txt
 
 checksum:
   name_template: checksums.txt

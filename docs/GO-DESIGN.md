@@ -31,7 +31,7 @@ Te zasady opierają się na [Effective Go](https://go.dev/doc/effective_go) oraz
 | CLI | `github.com/spf13/cobra` | Komendy/help/completion; jedna konfiguracja z flags/env/pliku, bez Viper jako domyślnej dodatkowej zależności. |
 | HTTP/JSON | `net/http`, `encoding/json` | Bez SDK LLM i rozbudowanego frameworka; kontrola deadline, body limits i redakcji. |
 | SQLite | `database/sql` + `modernc.org/sqlite` | Trwałość i transakcje; driver bez CGO. |
-| Java składnia | `github.com/tree-sitter/go-tree-sitter` + `github.com/tree-sitter/tree-sitter-java/bindings/go` | Parser/grammar w executable; binding wymaga CGO przy buildzie. |
+| Java składnia | `github.com/zema1/wasitter` + `github.com/tetratelabs/wazero` + osadzony `wasitter-java.wasm` (`tree-sitter-java v0.23.5`) | Czysty Go (WASM wykonywany przez wazero), bez CGO. Wspólny cache kompilacji modułu WASM; `Session.Close()` zamyka parser/drzewa/zapytania. |
 | JSON Schema | `github.com/santhosh-tekuri/jsonschema/v6` | Walidacja standardowego schematu, osobna walidacja semantyczna domeny. |
 | MCP | `github.com/modelcontextprotocol/go-sdk` | Oficjalny Go SDK, stdio i kontekst; real host test. |
 | Git | Zewnętrzny Git CLI, `os/exec.CommandContext` | Gotowa semantyka diff/revisions; argumenty bez shell interpolation, jawna zależność instalacji. |
@@ -65,7 +65,7 @@ POST Chat Completions, stream=false, model i wymagany strict JSON Schema; locall
 ## 7. Jeden program i instalacja
 Artefakty GA: Windows amd64 `changegraph.exe`, Linux amd64/arm64 oraz macOS amd64/arm64 `changegraph`. Archiwa ZIP/tar.gz zawierają program, licencje i instrukcję; runtime zasoby są wbudowane. Brak JDK/Go/C compiler i własnych dynamicznych DLL/.so u użytkownika. Git jest jawną zależnością analizy; offline odczyt sesji nie wymaga Git. Windows ARM64 nie jest deklarowany jako wspierany bez osobnej kwalifikacji.
 
-Tree-sitter wymusza `CGO_ENABLED=1` podczas builda. T02/T51 używają natywnych runnerów dla OS/arch, ewentualnie osobno kwalifikowanego cross toolchain. Nie zakładamy prostego crossbuild ani pełnej statyczności. Parser/grammar są linkowane do programu; systemowe biblioteki OS są dozwolone i opisane. Linux baseline Ubuntu24.04/libc; minimalny macOS i Windows są zapisane przy buildzie. Kontrola dumpbin/ldd/otool i clean machine jest obowiązkowa. [Ograniczenia CGO w GoReleaser](https://goreleaser.com/resources/limitations/cgo/).
+Build działa z `CGO_ENABLED=0`: Tree-sitter Java jest wykonywany jako WASM przez wazero, więc nie potrzeba kompilatora C ani MinGW, a GoReleaser cross-kompiluje wszystkie 5 targetów OS/arch. Archiwa zawierają `THIRD_PARTY_NOTICES.txt` gramatyk. Kontrola dumpbin/ldd/otool i clean machine pozostaje w kwalifikacji.
 
 T60 dostarcza własny Homebrew tap z Formula obsługującą macOS oraz Linux i odpowiednie arch/SHA256; nie zastępujemy Linux kanału caskiem macOS. Windows: Scoop bucket z manifestem .exe i Git, alternatywnie ZIP. Przykładowe polecenia po ustaleniu właściciela: `brew install <owner>/tap/changegraph`, `scoop bucket add <bucket> <url>` i `scoop install <bucket>/changegraph`; placeholders nie są opublikowanym kanałem. Winget manifest jest przygotowany i sprawdzony; przyjęcie do publicznego katalogu jest zewnętrznym procesem.
 

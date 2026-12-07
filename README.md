@@ -204,7 +204,7 @@ evals/                evaluation fixtures and qualification records
 
 ## Building and Testing
 
-Requires Go `1.27.1` (see `go.mod`). The compiled binary does not require Go or a JDK at runtime; Git is required to inspect revisions. `changegraph index` requires CGO and a C compiler at build time (non-CGO builds return `CGO_REQUIRED`).
+Requires Go 1.27.1 (see go.mod). Builds with CGO_ENABLED=0 (no C compiler required); Tree-sitter runs in WebAssembly via wazero. The compiled binary does not require Go or a JDK at runtime; Git is required to inspect revisions.
 
 ```bash
 # Build (Linux / macOS)
