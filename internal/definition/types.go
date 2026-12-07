@@ -9,6 +9,10 @@ const (
 	CheckTestRun          CheckType = "test_run"
 	CheckStaticAnalysis   CheckType = "static_analysis"
 	CheckCompatibility    CheckType = "compatibility_check"
+	CheckPropertyCheck    CheckType = "property_check"
+	CheckFormalProof      CheckType = "formal_proof"
+	CheckMutationCheck    CheckType = "mutation_check"
+	CheckStagedRollout    CheckType = "staged_rollout_monitor"
 )
 
 // Applicability is whether an obligation counts in the coverage denominator.
@@ -47,6 +51,26 @@ type ReviewDefinition struct {
 	Dimensions []DimensionClause
 	Actuals    []Actual
 	Protected  []ProtectedArtifactRule
+	Classes    []AuthorizedClass
+}
+
+// Reversibility classifies whether a change's production effects can be rolled back automatically.
+type Reversibility string
+
+const (
+	Reversible   Reversibility = "reversible"
+	Irreversible Reversibility = "irreversible"
+)
+
+// AuthorizedClass defines one class of change eligible for automated acceptance under review by exception.
+type AuthorizedClass struct {
+	Name                string
+	AllowedPaths        []string
+	ForbiddenDimensions []string
+	Reversibility       Reversibility
+	RequiredChecks      []CheckType
+	AuthorizedBy        string
+	AuthorizedAt        string
 }
 
 // ProtectedCategory classifies an artifact that implementation agents must not modify without review.
@@ -91,4 +115,5 @@ type ReviewPolicy struct {
 	Obligations   []Obligation
 	Actuals       []Actual
 	Protected     []ProtectedArtifactRule
+	Classes       []AuthorizedClass
 }

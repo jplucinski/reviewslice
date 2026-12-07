@@ -99,12 +99,16 @@ func compileDefinition(def ReviewDefinition) (ReviewPolicy, error) {
 			return ReviewPolicy{}, ErrInvalidPolicy
 		}
 	}
+	if err := validateClasses(def.Classes); err != nil {
+		return ReviewPolicy{}, err
+	}
 	return ReviewPolicy{
 		PolicyVersion: def.ID,
 		RequiredDepth: def.Depth,
 		Obligations:   obligations,
 		Actuals:       def.Actuals,
 		Protected:     append([]ProtectedArtifactRule(nil), def.Protected...),
+		Classes:       append([]AuthorizedClass(nil), def.Classes...),
 	}, nil
 }
 
@@ -167,6 +171,12 @@ func parsePolicy(text string) (ReviewDefinition, error) {
 				return ReviewDefinition{}, err
 			}
 			def.Protected = append(def.Protected, rule)
+		case "class":
+			cls, err := parseClass(lx)
+			if err != nil {
+				return ReviewDefinition{}, err
+			}
+			def.Classes = append(def.Classes, cls)
 		default:
 			name := lx.next()
 			if !validPolicyIdent(name) {
@@ -300,7 +310,8 @@ func parseNotApplicable(lx *policyLexer, dimension string) (DimensionClause, err
 
 func parseCheck(name string) (CheckType, bool) {
 	switch CheckType(name) {
-	case CheckSemanticAnalysis, CheckHumanReview, CheckTestRun, CheckStaticAnalysis, CheckCompatibility:
+	case CheckSemanticAnalysis, CheckHumanReview, CheckTestRun, CheckStaticAnalysis, CheckCompatibility,
+		CheckPropertyCheck, CheckFormalProof, CheckMutationCheck, CheckStagedRollout:
 		return CheckType(name), true
 	default:
 		return "", false
