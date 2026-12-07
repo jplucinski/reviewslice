@@ -1,0 +1,184 @@
+name: docker
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - go.mod
+      - go.sum
+      - cmd/**
+      - internal/**
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+    inputs:
+      push:
+        description: Push the multi-arch image to Docker Hub
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: linux/${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    env:
+      PUSH: ${{ (github.event_name == 'workflow_dispatch' && inputs.push) || startsWith(github.ref, 'refs/tags/v') }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then
+            printf 'version=%s\n' "${REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            printf 'version=%s\n' "0.0.0-dev" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: changegraph:smoke
+          build-args: |
+            VERSION=${{ steps.version.outputs.version }}
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+      - name: Smoke
+        run: |
+          set -euo pipefail
+          docker run --rm changegraph:smoke version
+
+          repo="$(mktemp -d)"
+          trap 'rm -rf "$repo"' EXIT
+          git init -q -b main "$repo"
+          git -C "$repo" config user.email "ci@example.com"
+          git -C "$repo" config user.name "ci"
+          mkdir -p "$repo/src"
+          printf 'package demo;\nclass A {\n  int n;\n}\n' > "$repo/src/A.java"
+          git -C "$repo" add src/A.java
+          git -C "$repo" commit -q -m base
+          printf 'package demo;\nclass A {\n  int n;\n  int total() { return n; }\n}\n' > "$repo/src/A.java"
+          git -C "$repo" add src/A.java
+          git -C "$repo" commit -q -m head
+
+          report="$(docker run --rm -v "$repo:/repo" changegraph:smoke index --base HEAD~1 --head HEAD)"
+          printf '%s\n' "$report"
+          python3 -c 'import json,sys; r=json.loads(sys.argv[1]); assert r["files"] >= 1 and r["symbols"] > 0, r' "$report"
+
+          docker run --rm -v "$repo:/repo" changegraph:smoke doctor
+
+      - name: Login to Docker Hub
+        if: env.PUSH == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push by digest
+        id: push
+        if: env.PUSH == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.title=changegraph
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+          outputs: type=image,name=${{ secrets.DOCKERHUB_USERNAME }}/changegraph,push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.arch }}
+
+      - name: Export digest
+        if: env.PUSH == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/digests"
+          digest="${{ steps.push.outputs.digest }}"
+          touch "$RUNNER_TEMP/digests/${digest#sha256:}"
+
+      - uses: actions/upload-artifact@v4
+        if: env.PUSH == 'true'
+        with:
+          name: digests-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    name: manifest
+    needs: build
+    if: >-
+      ${{
+        !cancelled() &&
+        needs.build.result == 'success' &&
+        ((github.event_name == 'workflow_dispatch' && inputs.push) || startsWith(github.ref, 'refs/tags/v'))
+      }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/changegraph
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' && !contains(github.ref_name, '-') }}
+
+      - name: Create and push multi-arch manifest
+        working-directory: ${{ runner.temp }}/digests
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+        run: |
+          set -euo pipefail
+          image="${DOCKERHUB_USERNAME}/changegraph"
+          args=()
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            args+=(-t "$tag")
+          done <<< "${DOCKER_METADATA_OUTPUT_TAGS}"
+          for digest in *; do
+            [ -f "$digest" ] || continue
+            args+=("${image}@sha256:${digest}")
+          done
+          docker buildx imagetools create "${args[@]}"

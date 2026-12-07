@@ -1,0 +1,14 @@
+.git
+.changegraph
+**/.changegraph
+.superpowers
+dist
+bin
+.env
+nul
+*.exe
+*.test
+*.out
+handoffs
+docs/tasks
+docs/contexts

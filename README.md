@@ -40,6 +40,59 @@ The screen opens directly on a line-aligned `before` / `after` code view (`Order
 
 ---
 
+## Docker (Cross-Platform Demo)
+
+The published image is a Linux binary built with CGO, so the same `docker run` works on Windows, macOS, and Linux. Docker Desktop (or another engine that runs Linux containers) is enough — Go and a C compiler stay on the build machine.
+
+Image name: `<dockerhub-user>/changegraph` (the Docker Hub account in the `DOCKERHUB_USERNAME` repository secret).
+
+```bash
+# Built-in review screen. No repository and no API key.
+docker run --rm -it <dockerhub-user>/changegraph demo
+```
+
+Mount the current directory at `/repo`. State stays in `/repo/.changegraph`, the same default as a local binary.
+
+```bash
+# macOS and Linux
+docker run --rm -v "$PWD:/repo" <dockerhub-user>/changegraph index --base HEAD~1 --head HEAD
+docker run --rm -v "$PWD:/repo" <dockerhub-user>/changegraph digest --base HEAD~10 --head HEAD
+docker run --rm -it -v "$PWD:/repo" <dockerhub-user>/changegraph
+```
+
+```powershell
+# Windows PowerShell. ${PWD} is required: $PWD: is not a valid variable reference.
+docker run --rm -v "${PWD}:/repo" <dockerhub-user>/changegraph index --base HEAD~1 --head HEAD
+docker run --rm -it -v "${PWD}:/repo" <dockerhub-user>/changegraph
+```
+
+Forward an OpenRouter key and model from the host when the interactive review should annotate a real diff:
+
+```bash
+docker run --rm -it \
+  -e CHANGEGRAPH_OPENROUTER_API_KEY \
+  -e CHANGEGRAPH_OPENROUTER_MODEL \
+  -v "$PWD:/repo" \
+  <dockerhub-user>/changegraph
+```
+
+A read-only mount cannot hold `/repo/.changegraph`. Point the state directory at a writable path inside the container:
+
+```bash
+docker run --rm -it -v "$PWD:/repo:ro" <dockerhub-user>/changegraph --state-dir /tmp/cg
+```
+
+Build the same image locally:
+
+```bash
+docker build -t changegraph .
+docker run --rm -it changegraph demo
+```
+
+Publishing from GitHub Actions (tag `v*` or a manual run with **push** enabled) needs repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. The token is a Docker Hub access token with write access. The workflow builds `linux/amd64` and `linux/arm64` on native runners and pushes one multi-arch manifest.
+
+---
+
 ## Reviewing Your Own Repository
 
 Git and a built `changegraph` binary are required. Automated change annotations use OpenRouter — provide an API key and model via environment variables or enter them on the `tui` startup screen (stored locally in `.changegraph/openrouter.json` with mode `0600`).
