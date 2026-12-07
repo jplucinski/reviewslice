@@ -141,6 +141,8 @@ func NewRoot(deps Dependencies) *cobra.Command {
 		commandValidate(deps),
 		commandFeedback(deps),
 		commandServe(deps),
+		NewAuditCommand(deps),
+		NewDigestCommand(deps),
 		commandStub("mcp", "mcp handler is not registered"),
 		commandStub("doctor", "doctor handler is not registered"),
 	)
