@@ -1,37 +1,42 @@
-# Change Graph — pakiet PRD, implementacji i QA
-6 października 2026 • dokumentacja pełnego produktu do codziennego review Java/Spring.
+# Dokumentacja Change Graph
 
-## Dokumenty główne
-1. [PRD](PRD.md) — problem, użytkownicy, zakres, 26 FR, 8 NFR, UX, semantyka coverage i warunki GA.
-2. [Szczegółowy plan implementacji](IMPLEMENTATION-PLAN.md) — 8 obszarów, milestones, zależności, 70 kart, estymacja i ryzyka.
-3. [Plan QA](QA-PLAN.md) — Q01–Q70, 15 rozszerzonych krytycznych scenariuszy, modele, OS, performance, usability i release gates.
+Indeks dokumentacji produktu, architektury, kontraktów, review-by-exception oraz archiwum planowania kart `T01–T70`.
 
-Dokumenty uzupełniające: [harness i role](HARNESS.md), [architektura i kontrakty](CONTRACTS.md), [idiomatyczne Go i biblioteki](GO-DESIGN.md), [kontrakty wykonawcze Go](GO-EXECUTION.md), [projekt klawiatury](KEYBINDINGS.md), [zamknięcie review](REVIEW-RESOLUTION.md), [powiązania FR → task → QA](TRACEABILITY.md), [słownik](GLOSSARY.md), [źródła i ograniczenia odczytu](SOURCES.md).
+## Przewodniki produktu
+- [README projektu](../README.md) — szybki start, demo, komendy CLI, zmienne modelu, budowa i struktura repozytorium.
+- [Review by Exception](REVIEW-BY-EXCEPTION.md) — chronione artefakty, autoryzowane klasy zmian, 3 wymiary niezależności dowodów, `ProofBundle`, `changegraph ci`, `audit` i `digest`.
+- [PRD](PRD.md) — problem, zakres lokalnego narzędzia, wymagania `FR01–FR26`, `NFR01–NFR08`, semantyka coverage i warunki gotowości do wydania (§12).
+- [Projekt klawiatury](KEYBINDINGS.md) — pełna mapa skrótów i fallback bez Alt/myszy.
 
-## Jak czyta człowiek
-Zacznij od PRD §2–5 oraz §11–12, następnie planu §3/6. Zobacz, czy zakres lokalnego produktu oraz rekomendacje D01–D06 są właściwe. QA pokazuje, jaki dowód będzie potrzebny przed wydaniem. Szacunek **484–756 h**, z20% rezerwą **581–907 h**, dotyczy pełnego zakresu, nie MVP.
+## Architektura i kontrakty
+- [Architektura i kontrakty](CONTRACTS.md) — granice modułów, cykl życia sesji i komendy.
+- [Projekt Go](GO-DESIGN.md) oraz [Kontrakty wykonawcze Go](GO-EXECUTION.md) — idiomy, pojedynczy moduł, SQLite/worker, OpenRouter, MCP i CGO/Tree-sitter.
+- [Przepływ danych](DATA-FLOW.md) — rozdział kontraktów od dowodów i bramek.
+- [Gramatyka CGL](cgl/grammar.md) oraz [Schematy JSON](schemas/) — język polityk i kanoniczny IR.
+- [Słownik](GLOSSARY.md) — terminologia domenowa.
 
-## Jak pracuje model
-Instrukcja Cursor (ręcznie `/task`, autopilot **„pracuj”**, commity): [README w katalogu głównym](../README.md) i [AGENTS.md](../AGENTS.md).
+## Specyfikacje i plany rozwojowe (`docs/superpowers/`)
+Najnowsze cięcia ponad bazowy manifest `T01–T70`:
+- [Przegląd od opisu do diffa](superpowers/specs/2026-11-16-review-walk-design.md)
+- [Token i model OpenRouter przy starcie TUI](superpowers/specs/2026-11-17-openrouter-setup-design.md)
+- [Jedna komenda review](superpowers/specs/2026-11-24-one-command-design.md)
+- [Ekran review przed/po](superpowers/specs/2026-11-25-review-screen-design.md)
+- Plany wdrożenia *Review by Exception* (`2026-12-07`, zaimplementowane):
+  1. [Protected Artifacts & Execution Independence](superpowers/plans/2026-12-07-protected-artifacts-and-execution-independence.md)
+  2. [Authorized Classes & Triage](superpowers/plans/2026-12-07-authorized-classes-and-triage.md)
+  3. [Evidence Independence & Adequacy](superpowers/plans/2026-12-07-evidence-independence-and-adequacy.md)
+  4. [Exception-First Review Screen](superpowers/plans/2026-12-07-exception-first-review-screen.md)
+  5. [Proof-Carrying Evidence Bundle](superpowers/plans/2026-12-07-proof-carrying-evidence-bundle.md)
+  6. [Post-Merge Audit & Behavioral Digest](superpowers/plans/2026-12-07-post-merge-audit-and-behavioral-digest.md)
 
-1. Wybierz jedną kartę z [listy tasków](IMPLEMENTATION-PLAN.md#5-karty-zadań), której blockery są zakończone.
-2. Czytaj `docs/tasks/Tnn.md`. Z `docs/contexts/Tnn.json` tylko `allowedPaths` i `requiredChecks`.
-3. Poprawiaj kod w tych ścieżkach, aż check skończy się kodem 0. Check, którego nie uruchomiono, zostaje pending.
+## QA i kwalifikacje
+- [Plan QA](QA-PLAN.md) — katalog `Q01–Q70`, krytyczne scenariusze Given/When/Then, wydajność i bramki wydania.
+- [Raporty kwalifikacji](qualification/) — zapisy kwalifikacji (`T02`, `T48`, `T52`, `T57`, `T58`, `T60`) i stan bramek wydaniowych.
+- [Powiązania FR → task → QA](TRACEABILITY.md) oraz [Zamknięcie review](REVIEW-RESOLUTION.md).
 
-Karty, manifesty i pakiety etapów zostają dokumentacją planistyczną. Sesja implementacji nie wczytuje protokołu kontekstu, HARNESS ani schematu handoffu.
-
-## Najważniejsze rozstrzygnięcia
-- Implementacja w Go: Bubble Tea v2/Lip Gloss/Bubbles, jeden executable, Homebrew/Scoop; OpenRouter jest produkcyjnym adapterem. Tree-sitter Java używa CGO przy budowie; użytkownik nie potrzebuje Go/JDK. Git jest wymagany do kolekcji zmian.
-- CGL służy do semantycznego authoringu, JSON IR do kanonicznego zapisu, View Model do interfejsów.
-- Lewa lista kategorii i płaskie pojawiające się kolumny prowadzą do kodu; wejście z wybranej perspektywy.
-- Visited, analysis, human review i evidence verification są oddzielne.
-- Coverage ma jawny mianownik i macierz; waiver nie podnosi strict coverage.
-- Nowy commit unieważnia zależne ustalenia; restart nie gubi potwierdzonych decyzji.
-- Harness budowy produktu i harness runtime mają osobne skille, role i uprawnienia.
-- Port LLM ma od pierwszego wydania produkcyjny openrouter.Client; wybór modelu jest konfigurowalny.
-- Pełny produkt zawiera instalację, aktualizację, recovery, QA, wsparcie i koszt/bezpieczeństwo analizy.
-
-## Zakres materiałów i stan
-Podstawą jest siedem odnalezionych rozmów projektu „Review plarform”, w tym udostępniony link. Ograniczenia odczytu i nowe rekomendacje są jawne w SOURCES oraz PRD. Nie odczytano Notion; koniec jednego historycznego PRD był ucięty.
-
-Pakiet jest gotową dokumentacją planistyczną, nie wdrożoną aplikacją. Zadania i testy przyszłego produktu pozostają planned. Sprawdzenie tego pakietu obejmuje strukturę, lokalne linki, brak cykli zależności, mapping wymagań oraz zgodność estymacji; nie oznacza wykonania opisanych testów.
+## Archiwum planowania kart (`T01–T70`) i harness
+Wszystkie 70 kart z bazowego manifestu mają status `done` (patrz [autopilot-ledger](../handoffs/autopilot-ledger.md)). Materiały planistyczne pozostają jako dokumentacja referencyjna:
+- [Plan implementacji](IMPLEMENTATION-PLAN.md) i [TASK-MANIFEST.json](TASK-MANIFEST.json)
+- [Harness i role](HARNESS.md), [Protokół kontekstu](CONTEXT-PROTOCOL.md), [Audyt kontekstu](CONTEXT-AUDIT.md), [Kontrakt handoffu](HANDOFF-CONTRACT.md)
+- [Źródła i ograniczenia odczytu](SOURCES.md)
+- Zasady pracy agentów: [AGENTS.md](../AGENTS.md)

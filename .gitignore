@@ -18,12 +18,18 @@
 go.work
 go.work.sum
 
-# Local build of the main executable (repo root)
+# Local build outputs
 /changegraph
+/bin/
 
 # GoReleaser release artifacts
 /dist/
 
-# Local secrets and env
+# Local runtime state, secrets, and agent workspace scratch files
 .env
-.changegraph/openrouter.json
+.changegraph/
+**/.changegraph/
+.superpowers/
+
+# Accidental Windows NUL redirect file
+nul
