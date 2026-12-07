@@ -104,6 +104,7 @@ func compileDefinition(def ReviewDefinition) (ReviewPolicy, error) {
 		RequiredDepth: def.Depth,
 		Obligations:   obligations,
 		Actuals:       def.Actuals,
+		Protected:     append([]ProtectedArtifactRule(nil), def.Protected...),
 	}, nil
 }
 
@@ -160,6 +161,12 @@ func parsePolicy(text string) (ReviewDefinition, error) {
 				return ReviewDefinition{}, err
 			}
 			def.Actuals = append(def.Actuals, actual)
+		case "protected":
+			rule, err := parseProtected(lx)
+			if err != nil {
+				return ReviewDefinition{}, err
+			}
+			def.Protected = append(def.Protected, rule)
 		default:
 			name := lx.next()
 			if !validPolicyIdent(name) {

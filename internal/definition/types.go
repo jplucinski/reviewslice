@@ -46,6 +46,26 @@ type ReviewDefinition struct {
 	Rules      []Rule
 	Dimensions []DimensionClause
 	Actuals    []Actual
+	Protected  []ProtectedArtifactRule
+}
+
+// ProtectedCategory classifies an artifact that implementation agents must not modify without review.
+type ProtectedCategory string
+
+const (
+	ProtectedSpec             ProtectedCategory = "spec"
+	ProtectedVerificationTest ProtectedCategory = "verification_test"
+	ProtectedBuildCI          ProtectedCategory = "build_and_ci"
+	ProtectedTestDiscovery    ProtectedCategory = "test_discovery"
+	ProtectedAgentPermissions ProtectedCategory = "agent_permissions"
+	ProtectedPolicyDefinition ProtectedCategory = "policy_definition"
+	ProtectedDeployMonitor    ProtectedCategory = "deployment_monitor"
+)
+
+// ProtectedArtifactRule binds one path glob to a protected category.
+type ProtectedArtifactRule struct {
+	Category ProtectedCategory
+	Pattern  string
 }
 
 // Rule binds check types to a dimension and optional subtype.
@@ -70,4 +90,5 @@ type ReviewPolicy struct {
 	RequiredDepth string
 	Obligations   []Obligation
 	Actuals       []Actual
+	Protected     []ProtectedArtifactRule
 }
