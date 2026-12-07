@@ -1,5 +1,3 @@
-//go:build cgo
-
 package java
 
 import (
@@ -9,11 +7,11 @@ import (
 	"slices"
 	"strings"
 
-	tree_sitter "github.com/tree-sitter/go-tree-sitter"
-	tree_sitter_java "github.com/tree-sitter/tree-sitter-java/bindings/go"
+	"github.com/zema1/wasitter"
 
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/source"
+	"github.com/jedrz/changegraph/internal/source/syntax"
 )
 
 const maxResolveCacheEntries = 4096
@@ -28,7 +26,15 @@ func Resolve(ctx context.Context, catalog source.Catalog) (source.DependencyInde
 		return source.DependencyIndex{}, err
 	}
 
-	lang := tree_sitter.NewLanguage(tree_sitter_java.Language())
+	files := jc.Files()
+	if len(files) == 0 {
+		return source.DependencyIndex{Snapshot: jc.Snapshot}, nil
+	}
+	sess, err := syntax.DefaultRegistry().Open(ctx, "java")
+	if err != nil {
+		return source.DependencyIndex{}, fmt.Errorf("java syntax session: %w", err)
+	}
+	defer sess.Close()
 
 	tables := buildSymbolTables(jc.Symbols())
 	for _, file := range jc.Files() {
@@ -55,7 +61,7 @@ func Resolve(ctx context.Context, catalog source.Catalog) (source.DependencyInde
 			continue
 		}
 		fileCtx := makeFileContext(jc.Snapshot, file, tables)
-		invocations, err := findInvocations(ctx, lang, file.Bytes)
+		invocations, err := findInvocations(ctx, sess, file.Bytes)
 		if err != nil {
 			return source.DependencyIndex{}, err
 		}
@@ -217,66 +223,61 @@ type invocation struct {
 	CallerID review.SymbolID
 }
 
-func findInvocations(ctx context.Context, lang *tree_sitter.Language, body []byte) ([]invocation, error) {
-	parser := tree_sitter.NewParser()
-	defer parser.Close()
-	if err := parser.SetLanguage(lang); err != nil {
+func findInvocations(ctx context.Context, sess *syntax.Session, body []byte) ([]invocation, error) {
+	tree, err := sess.Parse(ctx, body)
+	if err != nil {
 		return nil, err
 	}
-	tree := parser.Parse(body, nil)
 	defer tree.Close()
 
+	root := tree.RootNode()
 	var out []invocation
-	var walk func(n tree_sitter.Node)
-	walk = func(n tree_sitter.Node) {
-		if err := ctx.Err(); err != nil {
+	var walk func(n wasitter.Node)
+	walk = func(n wasitter.Node) {
+		if n.IsNull() || ctx.Err() != nil {
 			return
 		}
-		if n.Kind() == "method_invocation" {
+		if n.Type() == "method_invocation" {
 			nameNode := n.ChildByFieldName("name")
-			if nameNode == nil {
+			if nameNode.IsNull() {
 				goto children
 			}
 			line, _ := lineCol(body, int(nameNode.StartByte()))
 			obj := ""
-			if objNode := n.ChildByFieldName("object"); objNode != nil {
+			if objNode := n.ChildByFieldName("object"); !objNode.IsNull() {
 				obj = strings.TrimSpace(objNode.Utf8Text(body))
 			}
-			args := n.ChildByFieldName("arguments")
-			var argsNode tree_sitter.Node
-			if args != nil {
-				argsNode = *args
-			}
+			argsNode := n.ChildByFieldName("arguments")
 			out = append(out, invocation{
 				Name:     strings.TrimSpace(nameNode.Utf8Text(body)),
 				ArgCount: argCount(argsNode, body),
 				Object:   obj,
 				Line:     line,
-				CallerID: enclosingMethodID(line, body, *tree.RootNode()),
+				CallerID: enclosingMethodID(line, body, root),
 			})
 		}
 	children:
-		for i := 0; i < int(n.ChildCount()); i++ {
-			if c := n.Child(uint(i)); c != nil {
-				walk(*c)
+		for i := 0; i < n.ChildCount(); i++ {
+			if c := n.Child(i); !c.IsNull() {
+				walk(c)
 			}
 		}
 	}
-	walk(*tree.RootNode())
+	walk(root)
 	return out, nil
 }
 
-func argCount(argsNode tree_sitter.Node, body []byte) int {
-	if argsNode.Kind() == "" {
+func argCount(argsNode wasitter.Node, body []byte) int {
+	if argsNode.IsNull() || argsNode.Type() == "" {
 		return 0
 	}
 	count := 0
-	for i := 0; i < int(argsNode.ChildCount()); i++ {
-		child := argsNode.Child(uint(i))
-		if child == nil {
+	for i := 0; i < argsNode.ChildCount(); i++ {
+		child := argsNode.Child(i)
+		if child.IsNull() {
 			continue
 		}
-		switch child.Kind() {
+		switch child.Type() {
 		case "(", ")", ",":
 			continue
 		default:
@@ -286,13 +287,16 @@ func argCount(argsNode tree_sitter.Node, body []byte) int {
 	return count
 }
 
-func enclosingMethodID(line int, body []byte, root tree_sitter.Node) review.SymbolID {
+func enclosingMethodID(line int, body []byte, root wasitter.Node) review.SymbolID {
 	var found review.SymbolID
-	var walk func(n tree_sitter.Node)
-	walk = func(n tree_sitter.Node) {
-		if n.Kind() == "method_declaration" {
+	var walk func(n wasitter.Node)
+	walk = func(n wasitter.Node) {
+		if n.IsNull() {
+			return
+		}
+		if n.Type() == "method_declaration" {
 			name := n.ChildByFieldName("name")
-			if name == nil {
+			if name.IsNull() {
 				return
 			}
 			start, _ := lineCol(body, int(n.StartByte()))
@@ -306,9 +310,9 @@ func enclosingMethodID(line int, body []byte, root tree_sitter.Node) review.Symb
 				found = review.SymbolID(ownerQName + "." + methodName + "(" + params + ")")
 			}
 		}
-		for i := 0; i < int(n.ChildCount()); i++ {
-			if c := n.Child(uint(i)); c != nil {
-				walk(*c)
+		for i := 0; i < n.ChildCount(); i++ {
+			if c := n.Child(i); !c.IsNull() {
+				walk(c)
 			}
 		}
 	}
@@ -316,19 +320,22 @@ func enclosingMethodID(line int, body []byte, root tree_sitter.Node) review.Symb
 	return found
 }
 
-func packageNameAt(root tree_sitter.Node, body []byte, offset int) string {
+func packageNameAt(root wasitter.Node, body []byte, offset int) string {
 	var pkg string
-	var walk func(n tree_sitter.Node)
-	walk = func(n tree_sitter.Node) {
-		if n.Kind() == "package_declaration" && int(n.EndByte()) <= offset {
+	var walk func(n wasitter.Node)
+	walk = func(n wasitter.Node) {
+		if n.IsNull() {
+			return
+		}
+		if n.Type() == "package_declaration" && int(n.EndByte()) <= offset {
 			text := strings.TrimSpace(n.Utf8Text(body))
 			text = strings.TrimPrefix(text, "package ")
 			text = strings.TrimSuffix(text, ";")
 			pkg = strings.TrimSpace(text)
 		}
-		for i := 0; i < int(n.ChildCount()); i++ {
-			if c := n.Child(uint(i)); c != nil {
-				walk(*c)
+		for i := 0; i < n.ChildCount(); i++ {
+			if c := n.Child(i); !c.IsNull() {
+				walk(c)
 			}
 		}
 	}

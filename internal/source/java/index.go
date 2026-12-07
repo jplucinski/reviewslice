@@ -1,5 +1,3 @@
-//go:build cgo
-
 package java
 
 import (
@@ -11,12 +9,12 @@ import (
 	"slices"
 	"strings"
 
-	tree_sitter "github.com/tree-sitter/go-tree-sitter"
-	tree_sitter_java "github.com/tree-sitter/tree-sitter-java/bindings/go"
+	"github.com/zema1/wasitter"
 
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/source"
 	"github.com/jedrz/changegraph/internal/source/git"
+	"github.com/jedrz/changegraph/internal/source/syntax"
 )
 
 // SymbolKind classifies an indexed Java construct.
@@ -146,10 +144,19 @@ func indexWithReader(ctx context.Context, changes source.ChangeSet, profile sour
 		Snapshot: changes.Snapshot,
 		files:    make(map[string]IndexedFile, len(jobs)),
 	}
-	lang := tree_sitter.NewLanguage(tree_sitter_java.Language())
-	query, qerr := tree_sitter.NewQuery(lang, indexQuerySource)
-	if qerr != nil {
-		return nil, fmt.Errorf("java index query: %s", qerr.Error())
+	if len(jobs) == 0 {
+		return cat, nil
+	}
+
+	sess, err := syntax.DefaultRegistry().Open(ctx, "java")
+	if err != nil {
+		return nil, fmt.Errorf("java syntax session: %w", err)
+	}
+	defer sess.Close()
+
+	query, err := sess.NewQuery(indexQuerySource)
+	if err != nil {
+		return nil, fmt.Errorf("java index query: %w", err)
 	}
 	defer query.Close()
 
@@ -168,7 +175,7 @@ func indexWithReader(ctx context.Context, changes source.ChangeSet, profile sour
 			})
 			continue
 		}
-		file, syms, err := indexJavaFile(ctx, lang, query, changes.Snapshot, job.side, job.path, body)
+		file, syms, err := indexJavaFile(ctx, sess, query, changes.Snapshot, job.side, job.path, body)
 		if err != nil {
 			return nil, err
 		}
@@ -241,30 +248,28 @@ func errorsIsNotFound(err error) bool {
 
 func indexJavaFile(
 	ctx context.Context,
-	lang *tree_sitter.Language,
-	query *tree_sitter.Query,
+	sess *syntax.Session,
+	query *wasitter.Query,
 	snap review.SnapshotRef,
 	side review.Side,
 	path string,
 	body []byte,
 ) (IndexedFile, []Symbol, error) {
-	parser := tree_sitter.NewParser()
-	defer parser.Close()
-	if err := parser.SetLanguage(lang); err != nil {
+	tree, err := sess.Parse(ctx, body)
+	if err != nil {
 		return IndexedFile{}, nil, err
 	}
-	tree := parser.Parse(body, nil)
 	defer tree.Close()
 
 	file := IndexedFile{
-		File: source.File{Path: path, Side: side, ContentHash: hashBytes(body)},
+		File:  source.File{Path: path, Side: side, ContentHash: hashBytes(body)},
 		Bytes: slices.Clone(body),
 	}
 	root := tree.RootNode()
 	completeness := "complete"
 	if root.HasError() {
 		completeness = "unknown"
-		pos := root.StartPosition()
+		pos := root.StartPoint()
 		file.Diagnostics = append(file.Diagnostics, Diagnostic{
 			Path: path, Side: side,
 			Line: int(pos.Row) + 1, Column: int(pos.Column) + 1,
@@ -284,31 +289,30 @@ func indexJavaFile(
 
 func extractSymbols(
 	ctx context.Context,
-	query *tree_sitter.Query,
-	tree *tree_sitter.Tree,
+	query *wasitter.Query,
+	tree *wasitter.Tree,
 	body []byte,
 	snap review.SnapshotRef,
 	side review.Side,
 	path string,
 ) ([]Symbol, error) {
 	var pkgName string
-	var typeOwners = make(map[string]review.SymbolID)
+	typeOwners := make(map[string]review.SymbolID)
 	var syms []Symbol
-	testFramework := importsJUnit(tree.RootNode(), body)
+	root := tree.RootNode()
+	testFramework := importsJUnit(root, body)
 
-	cursor := tree_sitter.NewQueryCursor()
+	cursor := wasitter.NewQueryCursor()
 	defer cursor.Close()
-	captures := cursor.Captures(query, tree.RootNode(), body)
-	for {
+	captures, err := cursor.Captures(query, root, body)
+	if err != nil {
+		return nil, err
+	}
+	names := query.CaptureNames()
+	for _, cap := range captures {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		match, idx := captures.Next()
-		if match == nil {
-			break
-		}
-		cap := match.Captures[idx]
-		names := query.CaptureNames()
 		var name string
 		if int(cap.Index) < len(names) {
 			name = names[cap.Index]
@@ -385,20 +389,23 @@ func extractSymbols(
 	return syms, nil
 }
 
-func importsJUnit(root *tree_sitter.Node, body []byte) bool {
-	stack := []*tree_sitter.Node{root}
+func importsJUnit(root wasitter.Node, body []byte) bool {
+	if root.IsNull() {
+		return false
+	}
+	stack := []wasitter.Node{root}
 	for len(stack) > 0 {
 		n := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
-		if n.Kind() == "import_declaration" {
+		if n.Type() == "import_declaration" {
 			text := strings.TrimSpace(n.Utf8Text(body))
 			if strings.Contains(text, "junit") {
 				return true
 			}
 			continue
 		}
-		for i := 0; i < int(n.ChildCount()); i++ {
-			if c := n.Child(uint(i)); c != nil {
+		for i := 0; i < n.ChildCount(); i++ {
+			if c := n.Child(i); !c.IsNull() {
 				stack = append(stack, c)
 			}
 		}
@@ -435,21 +442,21 @@ func lineCol(src []byte, byteOffset int) (line, col int) {
 	return line, col
 }
 
-func methodDeclaration(node tree_sitter.Node) tree_sitter.Node {
-	for cur := &node; cur != nil; cur = cur.Parent() {
-		if cur.Kind() == "method_declaration" {
-			return *cur
+func methodDeclaration(node wasitter.Node) wasitter.Node {
+	for cur := node; !cur.IsNull(); cur = cur.Parent() {
+		if cur.Type() == "method_declaration" {
+			return cur
 		}
 	}
 	return node
 }
 
-func enclosingType(node tree_sitter.Node, body []byte) string {
-	for cur := &node; cur != nil; cur = cur.Parent() {
-		switch cur.Kind() {
+func enclosingType(node wasitter.Node, body []byte) string {
+	for cur := node; !cur.IsNull(); cur = cur.Parent() {
+		switch cur.Type() {
 		case "class_declaration", "interface_declaration", "enum_declaration", "record_declaration":
 			name := cur.ChildByFieldName("name")
-			if name != nil {
+			if !name.IsNull() {
 				return strings.TrimSpace(name.Utf8Text(body))
 			}
 		}
@@ -457,19 +464,19 @@ func enclosingType(node tree_sitter.Node, body []byte) string {
 	return ""
 }
 
-func methodParams(methodNode tree_sitter.Node, body []byte) string {
+func methodParams(methodNode wasitter.Node, body []byte) string {
 	params := methodNode.ChildByFieldName("parameters")
-	if params == nil {
+	if params.IsNull() {
 		return ""
 	}
 	var parts []string
-	for i := 0; i < int(params.ChildCount()); i++ {
-		child := params.Child(uint(i))
-		if child == nil || child.Kind() != "formal_parameter" {
+	for i := 0; i < params.ChildCount(); i++ {
+		child := params.Child(i)
+		if child.IsNull() || child.Type() != "formal_parameter" {
 			continue
 		}
 		typ := child.ChildByFieldName("type")
-		if typ == nil {
+		if typ.IsNull() {
 			continue
 		}
 		parts = append(parts, strings.TrimSpace(typ.Utf8Text(body)))
@@ -477,7 +484,7 @@ func methodParams(methodNode tree_sitter.Node, body []byte) string {
 	return strings.Join(parts, ",")
 }
 
-func hasTestAnnotation(methodNode tree_sitter.Node, body []byte) bool {
+func hasTestAnnotation(methodNode wasitter.Node, body []byte) bool {
 	decl := methodDeclaration(methodNode)
 	return strings.Contains(decl.Utf8Text(body), "@Test")
 }
