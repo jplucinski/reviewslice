@@ -6,6 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
+	"github.com/jedrz/changegraph/internal/engine"
 	"github.com/jedrz/changegraph/internal/review"
 	"github.com/jedrz/changegraph/internal/walk"
 )
@@ -35,6 +36,7 @@ type ReviewScreen struct {
 	changeSummary string
 	intentTitle   string
 	intentSummary string
+	invariants    []reviewNote
 	files         []reviewFile
 	risks         []reviewNote
 	questions     []reviewNote
@@ -51,6 +53,7 @@ type ReviewScreen struct {
 	showAfter     bool
 	formIn        FormInput
 	form          *Form
+	triage        *engine.TriageReport
 }
 
 func NewReview(g review.Graph, blobs map[string]walk.Blob) ReviewScreen {
@@ -70,6 +73,10 @@ func NewReview(g review.Graph, blobs map[string]walk.Blob) ReviewScreen {
 			m.changeTitle, m.changeSummary = n.Title, n.Summary
 		case review.NodeTypeIntent:
 			m.intentTitle, m.intentSummary = n.Title, n.Summary
+		case review.NodeTypeInvariant:
+			m.invariants = append(m.invariants, reviewNote{
+				id: string(n.ID), title: n.Title, summary: n.Summary, fileID: noteFile(g, n.ID),
+			})
 		case review.NodeTypeBehavior:
 			b := blobs[string(n.ID)]
 			m.files = append(m.files, reviewFile{
@@ -329,8 +336,15 @@ func (m ReviewScreen) sentence() string {
 			return note.summary
 		}
 	case "Cel":
-		if m.row == 1 {
-			return m.intentSummary
+		if m.intentTitle != "" {
+			if m.row == 1 {
+				return m.intentSummary
+			}
+			if idx := m.row - 2; idx >= 0 && idx < len(m.invariants) {
+				return m.invariants[idx].summary
+			}
+		} else if idx := m.row - 1; idx >= 0 && idx < len(m.invariants) {
+			return m.invariants[idx].summary
 		}
 	default:
 		if notes := m.topics[m.category]; len(notes) > 0 && m.row >= 0 && m.row < len(notes) {
@@ -574,11 +588,18 @@ func (m ReviewScreen) ShowSide(after bool) ReviewScreen {
 }
 
 func (m ReviewScreen) Render() string {
+	var header []string
+	if m.triage != nil {
+		if banner := formatTriageBanner(*m.triage); banner != "" {
+			header = append(header, wrapCells(banner, m.width)...)
+		}
+	}
 	sentence := m.wrappedSentence()
 	if m.form != nil {
 		sentence = wrapCells(m.changeTitle, m.width)
 	}
-	panelH := m.height - len(sentence)
+	header = append(header, sentence...)
+	panelH := m.height - len(header)
 	if panelH < 1 {
 		panelH = 1
 	}
@@ -588,7 +609,7 @@ func (m ReviewScreen) Render() string {
 	} else {
 		body = m.renderWide(panelH)
 	}
-	out := strings.Join(append(sentence, strings.Split(body, "\n")...), "\n")
+	out := strings.Join(append(header, strings.Split(body, "\n")...), "\n")
 	return clipToHeight(out, m.height)
 }
 
@@ -763,7 +784,14 @@ func (m ReviewScreen) showList() bool {
 func (m ReviewScreen) listRows() []string {
 	switch m.category {
 	case "Cel":
-		return []string{m.changeTitle, m.intentTitle}
+		rows := []string{m.changeTitle}
+		if m.intentTitle != "" {
+			rows = append(rows, m.intentTitle)
+		}
+		for _, inv := range m.invariants {
+			rows = append(rows, inv.title)
+		}
+		return rows
 	case "Zachowanie":
 		rows := make([]string, len(m.files))
 		for i, f := range m.files {
