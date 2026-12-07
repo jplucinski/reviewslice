@@ -1,64 +1,64 @@
 # Change Graph
 
-**Lokalne review zmian w repozytoriach Java/Spring — z grafem semantycznym, ekranem przed/po i trybem *review by exception*.**
+**Local code review for Java/Spring repositories — combining a semantic change graph, a side-by-side before/after review screen, and *review by exception*.**
 
-Change Graph bierze dwie rewizje Gita, buduje z nich deterministyczny graf zmiany (intencja, inwarianty, zachowanie, ryzyka, pytania, dowody) i otwiera widok review w terminalu. Model (OpenRouter) może dopisać interpretację i opis zmiany; **decyzję i akceptację wyjątków zapisuje człowiek**.
+Change Graph takes two Git revisions, builds a deterministic change graph (intent, invariants, behavior, risks, open questions, and evidence), and opens an interactive terminal review screen. An LLM (via OpenRouter) can annotate and summarize the change; **humans own decisions and exception approvals**.
 
-> Graf nie jest dowodem poprawności kodu — jest mapą tego, co wymaga uwagi, oraz nośnikiem weryfikowalnych dowodów.
+> A change graph is not proof that code is correct — it is a map of what needs attention and a carrier of verifiable evidence.
 
 ```text
 Git (base..head)
-  ├─► source/guard      chronione artefakty, build/CI, wyłączone testy, ubytek asercji
-  ├─► source/java       indeks AST (Tree-sitter) + detektory Spring / HTTP / SQL / Kafka
-  ├─► engine/triage     klasyfikacja: auto_acceptable vs manual_review_required
-  └─► review screen     zdanie zmiany + lista kategorii + kod przed/po + decyzja
-        └─► export / ci proof-carrying JSON bundle (SHA + 3 niezależności)
-        └─► audit / digest  próbkowanie po merge'u i wykrywanie dryfu modułów
+  ├─► source/guard      protected artifacts, build/CI, disabled tests, dropped assertions
+  ├─► source/java       AST index (Tree-sitter) + Spring / HTTP / SQL / Kafka detectors
+  ├─► engine/triage     classification: auto_acceptable vs manual_review_required
+  └─► review screen     change summary + category list + side-by-side code + decision form
+        ├─► export / ci     proof-carrying JSON bundle (SHA + 3 independence checks)
+        └─► audit / digest  post-merge sampling audits and cross-module drift summaries
 ```
 
 ---
 
-## Szybki start (Demo)
+## Quick Start (Demo)
 
-Bez repozytorium, klucza API i modelu:
+No repository, API key, or model required:
 
 ```bash
 go run ./cmd/changegraph demo
 ```
 
-Ekran startuje od razu z podglądem `przed` i `po` wyrównanym linia do linii (`Order.java` otwiera się na pierwszej zmienionej linii z `total`), listą kategorii po lewej i kolumną ryzyk/pytań pliku.
+The screen opens directly on a line-aligned `before` / `after` code view (`Order.java` positioned at the first changed line containing `total`), with the category list on the left and a per-file risks/questions column.
 
-| Klawisz | Efekt |
+| Key | Action |
 | --- | --- |
-| `↑` `↓` | Wybór wiersza na liście albo zsynchronizowane przewijanie kodu |
-| `Tab` / `Shift+Tab` | Przełączanie fokusu: lista → ryzyka pliku → kod |
-| `→` | Otwarcie kolumny ryzyk i pytań wybranego pliku |
-| `←` | Zamknięcie kolumny ryzyk (na wąskim ekranie `<80` kolumn: przełączenie `przed`/`po`) |
-| `[` `]` | Przełączenie kategorii (`Cel`, `Zachowanie`, `Architektura`, `Dane`, `Kontrakty`, `Integracje`, `Runtime`, `Implementacja`, `Dowody`, `Ryzyka/Pytania`, `Coverage`) |
-| `r` | Otwarcie formularza decyzji bez zasłaniania kodu |
-| `q` / `Ctrl+C` | Wyjście |
+| `↑` `↓` | Move selection in the list or scroll both code panes together |
+| `Tab` / `Shift+Tab` | Cycle focus: list → file risks → code |
+| `→` | Open the risks & questions column for the selected file |
+| `←` | Close the risks column (on narrow `<80`-column terminals: toggle `before`/`after`) |
+| `[` `]` | Switch category (`Cel`, `Zachowanie`, `Architektura`, `Dane`, `Kontrakty`, `Integracje`, `Runtime`, `Implementacja`, `Dowody`, `Ryzyka/Pytania`, `Coverage`) |
+| `r` | Open the decision form without hiding the code |
+| `q` / `Ctrl+C` | Quit |
 
 ---
 
-## Review własnego repozytorium
+## Reviewing Your Own Repository
 
-Wymagany jest Git oraz zbudowana binarka `changegraph`. Opis zmiany korzysta z OpenRouter — klucz i model można podać zmiennymi środowiskowymi albo wpisać na ekranie startowym `tui` (zapisywane lokalnie w `.changegraph/openrouter.json` z uprawnieniami `0600`).
+Git and a built `changegraph` binary are required. Automated change annotations use OpenRouter — provide an API key and model via environment variables or enter them on the `tui` startup screen (stored locally in `.changegraph/openrouter.json` with mode `0600`).
 
 ```bash
 go build -trimpath -o bin/changegraph ./cmd/changegraph
 ```
 
-### Jedna komenda (w terminalu)
+### One-Command Entry (Interactive Terminal)
 
 ```bash
 changegraph
 ```
 
-- Jeśli nie ma zapisanej sesji — uruchamia `analyze` dla bieżącego zakresu (`HEAD~1..HEAD` albo `--base`/`--head`) i otwiera ekran review.
-- Jeśli sesja istnieje — pyta na stderr `Nowa analiza? [t/n]` (`t`/`tak`/`y`/`yes` zleca nową analizę, `n`/`nie`/`no`/Enter otwiera zapisaną sesję).
-- Poza terminalem zwraca błąd użycia (`USAGE`, kod wyjścia `2`).
+- When no session exists, runs `analyze` for the current range (`HEAD~1..HEAD` or `--base`/`--head`) and opens the review screen.
+- When a session already exists, prompts on stderr (`Nowa analiza? [t/n]`): `t`/`tak`/`y`/`yes` starts a fresh analysis; `n`/`nie`/`no`/Enter opens the stored session.
+- Outside a terminal, exits with `USAGE` (exit code `2`).
 
-### Ścieżka ręczna
+### Manual Workflow
 
 ```bash
 changegraph init
@@ -66,118 +66,118 @@ changegraph analyze --base HEAD~1 --head HEAD
 changegraph tui
 ```
 
-Stan sesji, kolejki i audytów leży w `<repo>/.changegraph` (do nadpisania przez `--state-dir`). Inne repozytorium wskazujesz przez `--repo`.
+Session state, checkpoints, and post-merge audits are stored in `<repo>/.changegraph` (override with `--state-dir`). Point to another repository with `--repo`.
 
-### Zmienne środowiskowe modelu
+### Model Environment Variables
 
-| Zmienna | Znaczenie |
+| Variable | Description |
 | --- | --- |
-| `CHANGEGRAPH_OPENROUTER_API_KEY` | Klucz API OpenRouter |
-| `CHANGEGRAPH_OPENROUTER_MODEL` | Identyfikator modelu |
-| `CHANGEGRAPH_OPENROUTER_ENDPOINT` | Opcjonalny adres API (domyślnie `openrouter.ai` lub loopback) |
-| `CHANGEGRAPH_MODEL_MAX_TOKENS` | Limit tokenów odpowiedzi (domyślnie `2000` dla adnotacji) |
-| `CHANGEGRAPH_MODEL_TIMEOUT` | Timeout wywołania HTTP |
-| `CHANGEGRAPH_BUDGET_LIMIT_MICROS` | Twardy limit kosztu w mikrojednostkach |
+| `CHANGEGRAPH_OPENROUTER_API_KEY` | OpenRouter API key |
+| `CHANGEGRAPH_OPENROUTER_MODEL` | Model identifier |
+| `CHANGEGRAPH_OPENROUTER_ENDPOINT` | Optional API base URL (restricted to `openrouter.ai` or loopback) |
+| `CHANGEGRAPH_MODEL_MAX_TOKENS` | Output token cap (default `2000` for annotations) |
+| `CHANGEGRAPH_MODEL_TIMEOUT` | HTTP call timeout |
+| `CHANGEGRAPH_BUDGET_LIMIT_MICROS` | Hard cost ceiling in micro-units |
 
 ---
 
-## Review by Exception (sprawdzaj checki, nie każdy diff)
+## Review by Exception (Review the Checks Instead of Code)
 
-Zgodnie z podejściem *Review the Checks Instead of Code* (`arXiv:2612.01434v1`), Change Graph rozróżnia rutynowe zmiany mieszczące się w autoryzowanych klasach od wyjątków wymagających uwagi człowieka:
+Inspired by *Software Engineering After Human Comprehension? Review the Checks Instead of Code* (`arXiv:2612.01434v1`), Change Graph separates routine changes within authorized classes from exceptions that require human inspection:
 
-- **Chronione artefakty (`protected`) i detektor obejść (`internal/source/guard`)** — deterministycznie (bez LLM i bez uruchamiania kodu repo) wykrywa zmiany w specyfikacjach, testach, konfiguracji build/CI, dodanie `@Disabled`/`@Ignore`, ubytek asercji oraz modyfikacje `equals`/`hashCode`/`compareTo`.
-- **Autoryzowane klasy zmian (`class`) i odwracalność (`reversibility`)** — klasyfikacja `engine.TriageChange` zależy wyłącznie od faktycznego diffu, faktów grafu i dowodów (nigdy od opisu PR ani deklaracji agenta). Każda klasa wymaga jawnego `authorizedBy`, a klasa `irreversible` musi mieć weryfikację przed merge'em.
-- **Trzy wymiary niezależności dowodów** — `authority` (check z `BASE` / zewnętrznej referencji, nie z `HEAD`), `execution` (nienaruszony build i harness testów) oraz `reasoning` (flaga `correlated_reasoning`, gdy ta sama rodzina modeli generowała kod i AI-review) plus progi adekwatności (np. `mutationScore`).
-- **Proof-Carrying Evidence Bundle** — eksport JSON może nieść sekcję `proofBundle` weryfikowaną read-only przez `changegraph ci` (kod wyjścia `6` przy niespełnionej niezależności lub blokadzie).
-- **Po merge'u: `audit` i `digest`** — nieblokujące próbkowanie automatycznie przyjętych zmian z 4 przyczynami ucieczki defektu (`inadequate_check`, `wrong_spec`, `env_assumption_violated`, `verification_infra_failure`) oraz wielocommitowy raport hot-pathów i dryfu granic między modułami.
+- **Protected artifacts (`protected`) & circumvention guard (`internal/source/guard`)** — deterministically (no LLM, never executing repo code) detects edits to specs, verification tests, build/CI/test-discovery files, added `@Disabled`/`@Ignore` markers, dropped assertions, and modified `equals`/`hashCode`/`compareTo` methods.
+- **Authorized classes (`class`) & reversibility (`reversibility`)** — `engine.TriageChange` classifies every change strictly from actual diff paths, graph facts, guard findings, and evidence (never from PR descriptions or agent claims). Every class requires an explicit `authorizedBy` owner, and `irreversible` classes must include pre-merge verification.
+- **Three dimensions of evidence independence** — `authority` (check sourced from `BASE` or an external reference, not `HEAD`), `execution` (untouched build/CI and test harness), and `reasoning` (`correlated_reasoning` flagged when the same model family authored code and ran AI review), plus adequacy thresholds (such as `mutationScore`).
+- **Proof-Carrying Evidence Bundle** — JSON exports can attach a deterministic `proofBundle` verified read-only by `changegraph ci` (exit code `6` when blocked or independence fails).
+- **Post-merge `audit` & `digest`** — non-blocking sampling audits tracking the four escaped-defect root causes (`inadequate_check`, `wrong_spec`, `env_assumption_violated`, `verification_infra_failure`) alongside multi-commit hot-path and cross-boundary drift digests.
 
-Pełna składnia CGL, przykłady polityk i kody wyjścia: **[docs/REVIEW-BY-EXCEPTION.md](docs/REVIEW-BY-EXCEPTION.md)**.
+Full CGL syntax, policy examples, and CI exit codes: **[docs/REVIEW-BY-EXCEPTION.md](docs/REVIEW-BY-EXCEPTION.md)**.
 
 ---
 
-## Polecenia CLI
+## CLI Commands
 
-Wspólne flagi: `--repo`, `--state-dir`.
+Global flags: `--repo`, `--state-dir`.
 
-| Polecenie | Co robi |
+| Command | Description |
 | --- | --- |
-| `changegraph` | W terminalu: analiza zakresu i otwarcie ekranu review |
-| `demo` | Gotowy ekran review bez repozytorium i klucza API |
-| `init` | Weryfikuje repozytorium Git i tworzy katalog stanu |
-| `analyze` | Zapisuje snapshot, otwiera sesję i zleca analizę lokalnemu workerowi |
-| `tui` | Otwiera ekran review dla zapisanej sesji |
-| `agent` | Buduje opis zmiany i zwraca JSON na stdout |
-| `index` | Indeks zmienionych plików Java między rewizjami (wymaga CGO) |
-| `status` | Stan sesji, snapshotu, zadania i feedbacku |
-| `feedback --target ID --verdict correct\|incorrect\|missing` | Ocena konkretnego twierdzenia |
-| `export --output plik --format json\|markdown\|cgl` | Deterministyczny eksport sesji (z opcjonalnym `proofBundle`) |
-| `validate --file eksport.json` | Sprawdza zgodność eksportu ze snapshotem (`ARTIFACT_SHA`) |
-| `ci --file raport.json --head SHA` | Read-only bramka CI: SHA, luki polityki i integralność `proofBundle` |
-| `audit record` / `audit summary` | Zapis i podsumowanie nieblokujących audytów po merge'u (SQLite) |
-| `digest --base SHA --head SHA` | Wielocommitowe podsumowanie hot-pathów i dryfu granic modułów |
-| `resume` | Wznawia zapisane zadanie analizy z checkpointu |
-| `serve` | Uruchamia lokalnego workera do czasu przerwania |
-| `doctor` | Lokalny raport diagnostyczny (nic nie wysyła) |
-| `mcp` | Semantyczne API po stdio (MCP) |
-| `version` | Wersja binarki |
+| `changegraph` | Interactive terminal flow: analyze range and open the review screen |
+| `demo` | Built-in review screen with no repository or API key required |
+| `init` | Verify the Git repository and initialize the state directory |
+| `analyze` | Record snapshot, open a session, and schedule local worker analysis |
+| `tui` | Open the review screen for the stored session |
+| `agent` | Build and emit the annotated change summary as JSON on stdout |
+| `index` | Index changed Java files between two revisions (requires CGO) |
+| `status` | Show session, snapshot, job, and feedback state |
+| `feedback --target ID --verdict correct\|incorrect\|missing` | Record feedback on a specific claim |
+| `export --output FILE --format json\|markdown\|cgl` | Deterministic session export (with optional `proofBundle`) |
+| `validate --file EXPORT.json` | Check whether an export matches the current snapshot (`ARTIFACT_SHA`) |
+| `ci --file REPORT.json --head SHA` | Read-only CI gate: verify HEAD SHA, policy gaps, and `proofBundle` integrity |
+| `audit record` / `audit summary` | Persist and summarize non-blocking post-merge audits (SQLite) |
+| `digest --base SHA --head SHA` | Multi-commit summary of hot paths and cross-module boundary drift |
+| `resume` | Resume a saved analysis job from its checkpoint |
+| `serve` | Run the local worker process until interrupted |
+| `doctor` | Local diagnostic report (sends nothing over the network) |
+| `mcp` | Semantic review API over stdio (MCP) |
+| `version` | Print binary version |
 
-Każdy błąd na stderr zwraca stabilny kod oraz sugerowaną następną czynność (`next: ...`).
+Errors on stderr include a stable error code and a suggested next action (`next: ...`).
 
 ---
 
-## Struktura repozytorium
+## Repository Layout
 
 ```text
-cmd/changegraph/      punkt wejścia CLI, kompozycja workera, demo i komenda review
+cmd/changegraph/      CLI entrypoint, worker composition root, demo, and bare review command
 internal/
-  review/             kanoniczny model domeny (Graph, Node, Edge, Evidence, Provenance)
-  definition/         kompilator polityk CGL (obligations, protected artifacts, authorized classes)
-  source/             kolekcja Git, indeks Java (Tree-sitter), detektory i source/guard
-  engine/             sesje, coverage, triage, adekwatność, decyzje, invalidation, audyty
-  agent/              weryfikator grafu autora i ocena 3 wymiarów niezależności
-  walk/               graf bazowy, wyrównanie diffu, adnotacje modelu, demo i digest
-  tui/                ekran review (Bubble Tea v2 / Lip Gloss v2), baner triage, formularz decyzji
-  presentation/       deterministyczne eksporty (JSON/Markdown/CGL) i ProofBundle
-  cli/                komendy Cobra, bramka CI, audit, digest, doctor
-  adapters/           SQLite (sesje, budżet, checkpointy, audyty), OpenRouter, MCP stdio
-  transport/localapi/ lokalne HTTP API między CLI/TUI/MCP a workerem
-  worker/             lifecycle i lock pojedynczego procesu writera
-docs/                 dokumentacja produktu, kontraktów, review-by-exception i plany
-build/                konfiguracja pakowania i release manifest schema
-evals/                fixtures i kwalifikacje jakościowe
+  review/             canonical domain types (Graph, Node, Edge, Evidence, Provenance)
+  definition/         CGL policy compiler (obligations, protected artifacts, authorized classes)
+  source/             Git collector, Java AST indexer (Tree-sitter), detectors, and source/guard
+  engine/             sessions, coverage, triage, adequacy, decisions, invalidation, and audits
+  agent/              author-graph verifier and 3-dimension independence assessment
+  walk/               base graph projection, diff alignment, model annotation, demo, and digest
+  tui/                Bubble Tea v2 / Lip Gloss v2 review screen, triage banner, decision form
+  presentation/       deterministic JSON/Markdown/CGL exports and ProofBundle builder
+  cli/                Cobra commands, CI gate, audit, digest, and doctor
+  adapters/           SQLite (sessions, budget, checkpoints, audits), OpenRouter, MCP stdio
+  transport/localapi/ local HTTP API between CLI/TUI/MCP and the single-writer worker
+  worker/             worker lifecycle and process locking
+docs/                 product docs, contracts, review-by-exception guide, and implementation plans
+build/                packaging config and release manifest schema
+evals/                evaluation fixtures and qualification records
 ```
 
 ---
 
-## Budowa i testy
+## Building and Testing
 
-Wymagane Go `1.27.1` (zgodnie z `go.mod`). Zbudowana binarka nie wymaga Go ani JDK; do zbierania diffów potrzebny jest Git. Polecenie `index` wymaga CGO oraz kompilatora C (bez CGO zwraca `CGO_REQUIRED`).
+Requires Go `1.27.1` (see `go.mod`). The compiled binary does not require Go or a JDK at runtime; Git is required to inspect revisions. `changegraph index` requires CGO and a C compiler at build time (non-CGO builds return `CGO_REQUIRED`).
 
 ```bash
-# Budowa (Linux / macOS)
+# Build (Linux / macOS)
 go build -trimpath -o bin/changegraph ./cmd/changegraph
 
-# Budowa (Windows PowerShell)
+# Build (Windows PowerShell)
 go build -trimpath -o bin\changegraph.exe .\cmd\changegraph
 
-# Testy
+# Run tests
 go test ./...
 
-# Deterministyczny guard bez CGO
+# Pure-Go guard detector without CGO
 CGO_ENABLED=0 go test ./internal/source/guard -count=1
 ```
 
 ---
 
-## Dokumentacja
+## Documentation
 
-- [docs/REVIEW-BY-EXCEPTION.md](docs/REVIEW-BY-EXCEPTION.md) — polityki `protected` / `class`, 3 niezależności, `ProofBundle`, `audit` i `digest`
-- [docs/README.md](docs/README.md) — pełny indeks dokumentacji projektu
-- [docs/PRD.md](docs/PRD.md) — wymagania funkcjonalne (`FR01–FR26`), semantyka coverage i warunki gotowości
-- [docs/CONTRACTS.md](docs/CONTRACTS.md) — architektura i kontrakty między modułami
-- [docs/KEYBINDINGS.md](docs/KEYBINDINGS.md) — pełna mapa skrótów klawiaturowych
-- [AGENTS.md](AGENTS.md) — zasady pracy nad kodem tego repozytorium
+- [docs/REVIEW-BY-EXCEPTION.md](docs/REVIEW-BY-EXCEPTION.md) — `protected` & `class` policies, 3 independence dimensions, `ProofBundle`, `changegraph ci`, `audit`, and `digest`
+- [docs/README.md](docs/README.md) — full documentation index
+- [docs/PRD.md](docs/PRD.md) — functional requirements (`FR01–FR26`), coverage semantics, and release criteria
+- [docs/CONTRACTS.md](docs/CONTRACTS.md) — module architecture and contracts
+- [docs/KEYBINDINGS.md](docs/KEYBINDINGS.md) — complete keyboard map
+- [AGENTS.md](AGENTS.md) — contributor and agent workflow rules for this repository
 
-## Zakres
+## Scope
 
-Narzędzie lokalne dla jednej osoby i jednego repozytorium na sesję. Nie uruchamia kodu analizowanego repozytorium, nie modyfikuje kodu, nie merguje PR-ów i nie wysyła telemetrii.
+Local single-user tool scoped to one repository per session. It never executes analyzed repository code, never edits source files, never merges pull requests, and sends no telemetry.
