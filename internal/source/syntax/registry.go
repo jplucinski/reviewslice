@@ -43,6 +43,18 @@ func NewRegistry() *Registry {
 	}
 }
 
+// Close releases the shared wazero compilation cache.
+func (r *Registry) Close(ctx context.Context) error {
+	r.mu.Lock()
+	cache := r.cache
+	r.cache = nil
+	r.mu.Unlock()
+	if cache == nil {
+		return nil
+	}
+	return cache.Close(ctx)
+}
+
 var (
 	defaultOnce sync.Once
 	defaultReg  *Registry
@@ -68,7 +80,7 @@ func (r *Registry) Register(spec GrammarSpec) error {
 	}
 	normalized := GrammarSpec{
 		Name:       name,
-		WASM:       spec.WASM,
+		WASM:       slices.Clone(spec.WASM),
 		ExportName: strings.TrimSpace(spec.ExportName),
 	}
 	if normalized.ExportName == "" {
@@ -82,12 +94,19 @@ func (r *Registry) Register(spec GrammarSpec) error {
 		if !strings.HasPrefix(e, ".") {
 			e = "." + e
 		}
-		normalized.Extensions = append(normalized.Extensions, e)
+		if !slices.Contains(normalized.Extensions, e) {
+			normalized.Extensions = append(normalized.Extensions, e)
+		}
 	}
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.specs[name] = normalized
+	for ext, lang := range r.extLang {
+		if lang == name {
+			delete(r.extLang, ext)
+		}
+	}
 	for _, ext := range normalized.Extensions {
 		r.extLang[ext] = name
 	}
@@ -153,6 +172,9 @@ func (r *Registry) Open(ctx context.Context, language string) (*Session, error) 
 	r.mu.RUnlock()
 	if !ok {
 		return nil, fmt.Errorf("%w: %s", ErrUnknownLanguage, language)
+	}
+	if cache == nil {
+		return nil, errors.New("syntax: registry is closed")
 	}
 
 	opts := wasitter.RuntimeOptions{

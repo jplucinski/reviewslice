@@ -257,7 +257,7 @@ func indexJavaFile(
 ) (IndexedFile, []Symbol, error) {
 	tree, err := sess.Parse(ctx, body)
 	if err != nil {
-		return IndexedFile{}, nil, err
+		return IndexedFile{}, nil, fmt.Errorf("parse %s %s: %w", side, path, err)
 	}
 	defer tree.Close()
 

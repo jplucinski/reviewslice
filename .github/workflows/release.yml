@@ -54,9 +54,17 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: internal/source/syntax/grammars/THIRD_PARTY_NOTICES.txt
+          sparse-checkout-cone-mode: false
+
       - uses: actions/download-artifact@v4
         with:
           path: dist
+
+      - name: Add third-party notices
+        run: cp internal/source/syntax/grammars/THIRD_PARTY_NOTICES.txt dist/THIRD_PARTY_NOTICES.txt
 
       - name: sha256
         run: |

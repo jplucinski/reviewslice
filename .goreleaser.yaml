@@ -79,8 +79,10 @@ archives:
         formats:
           - zip
     files:
+      - README*
+      - LICENSE*
       - src: internal/source/syntax/grammars/THIRD_PARTY_NOTICES.txt
-        dst: THIRD_PARTY_NOTICES.txt
+        strip_parent: true
 
 checksum:
   name_template: checksums.txt

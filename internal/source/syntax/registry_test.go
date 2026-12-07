@@ -96,3 +96,36 @@ func TestRegistryUnknownLanguageAndCustomRegistration(t *testing.T) {
 		t.Fatalf("expected valid JSON parse")
 	}
 }
+
+func TestRegisterReplacesStaleExtensionsAndClose(t *testing.T) {
+	ctx := context.Background()
+	reg := syntax.NewRegistry()
+	wasm := []byte{0, 'a', 's', 'm'}
+	if err := reg.Register(syntax.GrammarSpec{Name: "Demo", Extensions: []string{"a", ".A", " .b "}, WASM: wasm}); err != nil {
+		t.Fatalf("Register: %v", err)
+	}
+	wasm[0] = 9
+	if lang, ok := reg.LanguageForPath("x.b"); !ok || lang != "demo" {
+		t.Fatalf("expected demo for .b, got (%q, %v)", lang, ok)
+	}
+	if err := reg.Register(syntax.GrammarSpec{Name: "demo", Extensions: []string{".c"}, WASM: wasm}); err != nil {
+		t.Fatalf("re-Register: %v", err)
+	}
+	for _, p := range []string{"x.a", "x.b"} {
+		if _, ok := reg.LanguageForPath(p); ok {
+			t.Fatalf("stale extension for %s still registered", p)
+		}
+	}
+	if lang, ok := reg.LanguageForPath("x.c"); !ok || lang != "demo" {
+		t.Fatalf("expected demo for .c, got (%q, %v)", lang, ok)
+	}
+	if err := reg.Close(ctx); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if err := reg.Close(ctx); err != nil {
+		t.Fatalf("second Close: %v", err)
+	}
+	if _, err := reg.Open(ctx, "demo"); err == nil {
+		t.Fatalf("expected Open after Close to fail")
+	}
+}

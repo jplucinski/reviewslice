@@ -37,7 +37,7 @@ func Resolve(ctx context.Context, catalog source.Catalog) (source.DependencyInde
 	defer sess.Close()
 
 	tables := buildSymbolTables(jc.Symbols())
-	for _, file := range jc.Files() {
+	for _, file := range files {
 		explicit, wild := parseImportsFromJava(file.Bytes)
 		key := fileKey(file.Side, file.Path)
 		if tables.imports[key] == nil {
@@ -53,7 +53,7 @@ func Resolve(ctx context.Context, catalog source.Catalog) (source.DependencyInde
 	seenUnresolved := make(map[string]struct{})
 	cache := make(map[string]resolveOutcome, maxResolveCacheEntries)
 
-	for _, file := range jc.Files() {
+	for _, file := range files {
 		if err := ctx.Err(); err != nil {
 			return source.DependencyIndex{}, err
 		}
@@ -63,7 +63,7 @@ func Resolve(ctx context.Context, catalog source.Catalog) (source.DependencyInde
 		fileCtx := makeFileContext(jc.Snapshot, file, tables)
 		invocations, err := findInvocations(ctx, sess, file.Bytes)
 		if err != nil {
-			return source.DependencyIndex{}, err
+			return source.DependencyIndex{}, fmt.Errorf("parse %s %s: %w", file.Side, file.Path, err)
 		}
 		for _, inv := range invocations {
 			out := resolveInvocation(fileCtx, tables, inv, cache)
