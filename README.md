@@ -38,6 +38,26 @@ The screen opens directly on a line-aligned `before` / `after` code view (`Order
 | `r` | Open the decision form without hiding the code |
 | `q` / `Ctrl+C` | Quit |
 
+### Try It on a Real Spring Diff
+
+Shallow-fetch a single real commit from [`spring-projects/spring-petclinic`](https://github.com/spring-projects/spring-petclinic/commit/e0db9b184e028d41bcb626f3cbf03a942f67e104) (*"Enforce unique pet names per owner"* — `PetController.java`, 3 SQL schemas, concurrency tests, plus a real PostgreSQL `IF NOT EXISTS` bug fixed later in `88e37c15cf`). No JDK or Maven build required:
+
+```bash
+mkdir demo-petclinic && cd demo-petclinic
+git init -q
+git remote add origin https://github.com/spring-projects/spring-petclinic.git
+git fetch -q --depth=2 origin e0db9b184e028d41bcb626f3cbf03a942f67e104
+git checkout -q FETCH_HEAD
+
+# Deterministic AST + Spring/SQL fact extraction (no API key needed; requires CGO build)
+changegraph --repo . index --base HEAD~1 --head HEAD
+
+# Full interactive review screen (uses OpenRouter key + model)
+changegraph --repo .
+```
+
+More curated open-source scenarios (OpenAPI/JPA contracts, `digest`, and build/test guard escalations): **[docs/DEMO.md](docs/DEMO.md)**.
+
 ---
 
 ## Docker (Cross-Platform Demo)
@@ -115,8 +135,8 @@ changegraph
 
 ```bash
 changegraph init
-changegraph analyze --base HEAD~1 --head HEAD
-changegraph tui
+changegraph analyze
+changegraph tui --base HEAD~1 --head HEAD
 ```
 
 Session state, checkpoints, and post-merge audits are stored in `<repo>/.changegraph` (override with `--state-dir`). Point to another repository with `--repo`.
@@ -224,6 +244,7 @@ CGO_ENABLED=0 go test ./internal/source/guard -count=1
 
 ## Documentation
 
+- [docs/DEMO.md](docs/DEMO.md) — real open-source Java/Spring demo diffs with shallow-fetch instructions
 - [docs/REVIEW-BY-EXCEPTION.md](docs/REVIEW-BY-EXCEPTION.md) — `protected` & `class` policies, 3 independence dimensions, `ProofBundle`, `changegraph ci`, `audit`, and `digest`
 - [docs/README.md](docs/README.md) — full documentation index
 - [docs/PRD.md](docs/PRD.md) — functional requirements (`FR01–FR26`), coverage semantics, and release criteria

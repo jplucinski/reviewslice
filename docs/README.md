@@ -4,6 +4,7 @@ Index of product guides, architecture contracts, review-by-exception documentati
 
 ## Product Guides
 - [Project README](../README.md) — quick start, demo, CLI commands, model env vars, build & test commands, and repository layout.
+- [Real-World OSS Demo Guide](DEMO.md) — curated Java/Spring commits with `git fetch --depth=2` commands to try Change Graph on real diffs.
 - [Review by Exception](REVIEW-BY-EXCEPTION.md) — `protected` & `class` policies, circumvention guard, 3 dimensions of independence, `ProofBundle`, `changegraph ci`, `audit`, and `digest`.
 - [PRD](PRD.md) — problem statement, local product scope, `FR01–FR26`, `NFR01–NFR08`, coverage semantics, and release readiness criteria (§12).
 - [Keybindings](KEYBINDINGS.md) — complete keyboard map and portable fallback without Alt/mouse.
