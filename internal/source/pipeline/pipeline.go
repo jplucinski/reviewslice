@@ -1,5 +1,3 @@
-//go:build cgo
-
 // Package pipeline orchestrates git collection, Java indexing, resolution,
 // detectors, and test evidence import without importing back into source.
 package pipeline
