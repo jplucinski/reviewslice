@@ -40,6 +40,7 @@ type ReportOptions struct {
 	Format         ReportFormat
 	OmitTimestamps bool
 	CanarySecrets  []string
+	ProofBundle    *ProofBundle
 }
 
 var (
@@ -76,7 +77,7 @@ func RenderReport(w io.Writer, graph review.Graph, coverage engine.CoverageRepor
 	case FormatMarkdown:
 		text = renderMarkdown(g, cov)
 	case FormatJSON:
-		text, err = renderJSON(g, cov)
+		text, err = renderJSON(g, cov, opts.ProofBundle)
 	case FormatCGL:
 		text, err = renderCGL(g, cov)
 	default:
@@ -544,7 +545,7 @@ func escapeMD(s string) string {
 	return b.String()
 }
 
-func renderJSON(g review.Graph, cov engine.CoverageReport) (string, error) {
+func renderJSON(g review.Graph, cov engine.CoverageReport, bundle *ProofBundle) (string, error) {
 	doc := reportDoc{
 		ExportVersion: ExportVersion,
 		Format:        string(FormatJSON),
@@ -565,6 +566,7 @@ func renderJSON(g review.Graph, cov engine.CoverageReport) (string, error) {
 		Edges:       []edgeDoc{},
 		Assessments: []assessmentDoc{},
 		Coverage:    coverageToDoc(cov),
+		ProofBundle: bundle,
 	}
 	for _, n := range g.Nodes {
 		if n.Before == nil && n.After == nil {
@@ -746,6 +748,7 @@ type reportDoc struct {
 	Edges         []edgeDoc       `json:"edges"`
 	Assessments   []assessmentDoc `json:"assessments"`
 	Coverage      coverageDoc     `json:"coverage"`
+	ProofBundle   *ProofBundle    `json:"proofBundle,omitempty"`
 }
 
 type snapshotDoc struct {
